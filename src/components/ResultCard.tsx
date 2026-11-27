@@ -11,6 +11,8 @@ export interface ResultData {
   comment: string;
   gradeEmoji: string;
   scoreLabel?: string; // e.g. "레벨" or "점"
+  customScoreDisplay?: string; // e.g. "21세" (기본 "레벨 X" 대신 표시)
+  customShareText?: string; // URL을 제외한 커스텀 공유 문구 (자동으로 뒤에 URL 붙음)
 }
 
 export default function ResultCard({
@@ -25,6 +27,7 @@ export default function ResultCard({
   const [saving, setSaving] = useState(false);
 
   const scoreLabel = result.scoreLabel || '레벨';
+  const mainScoreText = result.customScoreDisplay || `${scoreLabel} ${result.score}`;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -53,7 +56,9 @@ export default function ResultCard({
 
   const copyShareText = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
-    const text = `내 ${result.testTitle} 결과는 ${result.grade} (상위 ${result.percentile}%)! 너는 몇 점 나옴? 👉 ${url}`;
+    const text = result.customShareText
+      ? `${result.customShareText} ${url}`
+      : `내 ${result.testTitle} 결과는 ${result.grade} (상위 ${result.percentile}%)! 너는 몇 점 나옴? 👉 ${url}`;
     try {
       await navigator.clipboard.writeText(text);
       showToast('복사 완료! 친구에게 보내보세요 💬');
@@ -77,7 +82,7 @@ export default function ResultCard({
       <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 max-w-md mx-auto text-center">
         <div className="text-6xl mb-4">{result.gradeEmoji}</div>
         <h2 className="text-2xl font-extrabold text-slate-800 mb-2">
-          {scoreLabel} {result.score} 달성!
+          {mainScoreText} 달성!
         </h2>
         <div className="inline-flex items-center gap-2 px-5 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-full text-sm font-bold mb-3">
           {result.grade} · 상위 {result.percentile}%
@@ -137,7 +142,7 @@ export default function ResultCard({
           {result.testTitle}
         </div>
         <div style={{ fontSize: 48, fontWeight: 900, marginBottom: 16 }}>
-          {scoreLabel} {result.score}
+          {mainScoreText}
         </div>
         <div
           style={{

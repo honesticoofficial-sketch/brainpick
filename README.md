@@ -40,8 +40,11 @@ src/
 ├── data/
 │   └── tests.ts                # ⭐ 테스트 메타데이터 중앙 관리 배열
 └── tests/
-    └── visual-memory/          # 1번 테스트: 시각 기억력 테스트
-        ├── VisualMemoryGame.tsx
+    ├── visual-memory/          # 1번 테스트: 시각 기억력 테스트
+    │   ├── VisualMemoryGame.tsx
+    │   └── SEOContent.tsx
+    └── brain-age/              # 2번 테스트: 스마트폰 도파민 & 실제 뇌 나이 측정기
+        ├── BrainAgeGame.tsx
         └── SEOContent.tsx
 ```
 
@@ -58,6 +61,15 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 3 (2026-11-27) — 2호 테스트 '스마트폰 도파민 & 실제 뇌 나이 측정기' 추가
+- `src/data/tests.ts`에 `brain-age` 테스트 등록 (`isNew: true`, 카테고리 `brain`)
+- `src/components/ResultCard.tsx` 확장: `customScoreDisplay`, `customShareText` 옵션 추가 (기존 테스트 100% 호환)
+- `src/tests/brain-age/BrainAgeGame.tsx` 구현:
+  - 총 5라운드 진행 (1~2R 0.8초 6자리 숫자 기억, 3~4R 2초 스트룹 O/X 판별, 5R 초록색 반응속도 측정)
+  - 종합 점수 기반 18~64세 뇌 나이 산출 및 등급/팩폭 코멘트, 커스텀 공유 문구 적용
+- `src/tests/brain-age/SEOContent.tsx` 작성 (1,200자+ 과학적 원리, 기준표, 도파민 디톡스 팁)
+- `src/app/test/[slug]/page.tsx` 레지스트리에 `brain-age` 등록 완료
 
 ### Chapter 2 (2026-11-27) — 시각 기억력 테스트 격자 전환 오류 수정
 - Vercel 배포 주소 확인: `https://brainpick-six.vercel.app`

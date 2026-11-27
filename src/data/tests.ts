@@ -29,14 +29,13 @@ export const tests: TestInfo[] = [
     icon: '🧠',
     isHot: true,
   },
-  // 🔽 새 테스트 추가 예시:
-  // {
-  //   id: 'reaction-speed',
-  //   slug: 'reaction-speed',
-  //   title: '반응속도 테스트',
-  //   description: '화면이 초록색으로 바뀌면 최대한 빠르게 클릭!',
-  //   category: 'sense',
-  //   icon: '⚡',
-  //   isNew: true,
-  // },
+  {
+    id: 'brain-age',
+    slug: 'brain-age',
+    title: '스마트폰 도파민 & 실제 뇌 나이 측정기',
+    description: '3초 순간 기억력과 반응속도로 측정하는 내 진짜 뇌 나이',
+    category: 'brain',
+    icon: '📱',
+    isNew: true,
+  },
 ];

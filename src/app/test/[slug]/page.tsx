@@ -5,15 +5,19 @@ import AdBanner from '@/components/AdBanner';
 import RecommendedTests from '@/components/RecommendedTests';
 import VisualMemoryGame from '@/tests/visual-memory/VisualMemoryGame';
 import VisualMemorySEO from '@/tests/visual-memory/SEOContent';
+import BrainAgeGame from '@/tests/brain-age/BrainAgeGame';
+import BrainAgeSEO from '@/tests/brain-age/SEOContent';
 
 // ✅ 게임 컴포넌트 레지스트리 — 새 테스트 추가 시 여기에 등록
 const gameComponents: Record<string, React.ComponentType> = {
   'visual-memory': VisualMemoryGame,
+  'brain-age': BrainAgeGame,
 };
 
 // ✅ SEO 가이드 콘텐츠 레지스트리
 const seoComponents: Record<string, React.ComponentType> = {
   'visual-memory': VisualMemorySEO,
+  'brain-age': BrainAgeSEO,
 };
 
 // 정적 생성 대상 슬러그

@@ -31,6 +31,13 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 3 — 2호 테스트 '스마트폰 도파민 & 실제 뇌 나이 측정기 (brain-age)' 추가 (2026-11-27)
+- `src/data/tests.ts`에 `brain-age` 추가, `src/app/test/[slug]/page.tsx` 레지스트리 등록
+- `ResultCard.tsx`에 `customScoreDisplay`, `customShareText` optional props 추가
+- `src/tests/brain-age/BrainAgeGame.tsx` 구현 (1~2R 0.8초 6자리 기억 / 3~4R 2초 스트룹 O·X / 5R 반응속도 → 18~64세 뇌 나이 산출)
+- `src/tests/brain-age/SEOContent.tsx` 작성 (과학적 원리, 평균 기록 기준표, 도파민 디톡스 팁 1,200자+)
+- 메인 페이지(`/`) 카드 노출 및 `/test/visual-memory` ↔ `/test/brain-age` 하단 추천 테스트 상호 연동 확인 완료
+
 ### Chapter 2 — 시각 기억력 테스트 격자 확장 오류 수정 (2026-11-27)
 - 배포 사이트 URL: `https://brainpick-six.vercel.app`
 - `VisualMemoryGame.tsx` 수정:

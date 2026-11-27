@@ -43,8 +43,12 @@ src/
     ├── visual-memory/          # 1번 테스트: 시각 기억력 테스트
     │   ├── VisualMemoryGame.tsx
     │   └── SEOContent.tsx
-    └── brain-age/              # 2번 테스트: 스마트폰 도파민 & 실제 뇌 나이 측정기
-        ├── BrainAgeGame.tsx
+    ├── brain-age/              # 2번 테스트: 스마트폰 도파민 & 실제 뇌 나이 측정기
+    │   ├── BrainAgeGame.tsx
+    │   └── SEOContent.tsx
+    └── sudoku/                 # 3번 테스트: 클래식 스도쿠 (두뇌 논리 퍼즐)
+        ├── sudokuEngine.ts
+        ├── SudokuGame.tsx
         └── SEOContent.tsx
 ```
 
@@ -61,6 +65,14 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 8 (2026-11-27) — 3호 게임 '클래식 스도쿠' 추가 & 상세 상단 배너·랜덤 검색 예시 적용
+- **개별 테스트 상단 배너 (`src/app/test/[slug]/page.tsx`)**: 지락실 스타일의 다크 그라데이션 히어로 배너(좌측 게임 미리보기 썸네일 + 우측 제목·태그·설명) 적용
+- **검색창 랜덤 예시 (`src/components/Header.tsx`)**: `tests` 목록에서 무작위 게임 이름을 뽑아 `ex) ...` 형태로 플레이스홀더 표시
+- **클래식 스도쿠 (`sudoku`) 구현**:
+  - `src/tests/sudoku/sudokuEngine.ts`: MRV 휴리스틱 기반 유일해(Unique Solution) 보장 퍼즐 생성 (쉬움 35 / 보통 45 / 어려움 52 / 전문가 58 빈칸)
+  - `src/tests/sudoku/SudokuGame.tsx`: 난이도 선택, 실수 0/3 게임오버, 타이머·일시정지, 스마트 하이라이트, 실행취소/지우개/메모(자동제거)/힌트(3회), 숫자패드 남은 개수, 키보드 단축키, `ResultCard` 연동
+  - `src/tests/sudoku/SEOContent.tsx`: 1,300자+ 스도쿠 규칙·풀이 공식·기준표·뇌 건강 효과 가이드
 
 ### Chapter 7 (2026-11-27) — 지락실(jiraksil.com) 스타일 포털 레이아웃 전면 개편
 - 전체 배경을 차분한 쿨그레이 그라데이션으로 변경하고 순백색 컴팩트 카드(`16:10` 게임 미리보기 썸네일 + 우측 하단 카테고리 칩 + 별표 즐겨찾기) 적용

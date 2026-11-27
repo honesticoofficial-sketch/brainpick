@@ -45,6 +45,30 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'sudoku') {
+    const sampleNums = ['5', '', '8', '', '3', '1', '9', '', '4'];
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 p-2.5 flex items-center justify-center relative overflow-hidden select-none">
+        <div className="bg-white/95 rounded-lg p-1.5 shadow-md grid grid-cols-3 gap-0.5 border border-white/60">
+          {sampleNums.map((n, i) => (
+            <div
+              key={i}
+              className={`w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] flex items-center justify-center text-[10px] sm:text-xs font-extrabold ${
+                i === 4
+                  ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500'
+                  : n
+                  ? 'bg-slate-100 text-slate-800'
+                  : 'bg-slate-50 text-transparent'
+              }`}
+            >
+              {n || '0'}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

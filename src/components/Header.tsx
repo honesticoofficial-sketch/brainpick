@@ -1,14 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Gamepad2, Search, ArrowRight, Flame } from 'lucide-react';
+import { tests } from '@/data/tests';
 
 export default function Header() {
   const [query, setQuery] = useState('');
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [placeholder, setPlaceholder] = useState('ex) 시각 기억력 테스트');
   const router = useRouter();
+
+  useEffect(() => {
+    if (tests.length > 0) {
+      const pick = tests[Math.floor(Math.random() * tests.length)];
+      setPlaceholder(`ex) ${pick.title}`);
+    }
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +53,7 @@ export default function Header() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="테스트 검색"
+            placeholder={placeholder}
             className="bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 outline-none flex-1 min-w-0"
           />
           <button
@@ -88,7 +97,7 @@ export default function Header() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="테스트 검색"
+              placeholder={placeholder}
               autoFocus
               className="bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none flex-1"
             />

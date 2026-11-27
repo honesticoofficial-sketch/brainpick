@@ -39,4 +39,13 @@ export const tests: TestInfo[] = [
     icon: 'smartphone',
     isNew: true,
   },
+  {
+    id: 'sudoku',
+    slug: 'sudoku',
+    title: '클래식 스도쿠 (두뇌 논리 퍼즐)',
+    description: '빈칸을 채워 논리력과 집중력을 테스트하는 클래식 9x9 스도쿠',
+    category: 'brain',
+    icon: 'grid',
+    isNew: true,
+  },
 ];

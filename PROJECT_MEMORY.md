@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 8 — 3호 게임 '클래식 스도쿠(sudoku)' 추가 & 상세 배너·랜덤 검색 예시 (2026-11-27)
+- `src/app/test/[slug]/page.tsx`: 상단 다크 그라데이션 히어로 배너 추가 (미리보기 썸네일 + 제목 + 태그 + 설명)
+- `Header.tsx`: 검색창 플레이스홀더에 `ex) <랜덤 게임명>` 표시
+- `src/data/tests.ts`: `sudoku` 추가 (`isNew: true`, `brain`)
+- `src/tests/sudoku/`: `sudokuEngine.ts` (유일해 보장 생성기), `SudokuGame.tsx` (난이도 4종, 실수 3회, 타이머/일시정지, 스마트 하이라이트, Undo/Erase/Notes/Hint, 키보드 단축키, `ResultCard` 연동), `SEOContent.tsx` (1,300자+ 가이드)
+
 ### Chapter 7 — 지락실 스타일 포털 레이아웃 적용 (2026-11-27)
 - `globals.css`: 쿨그레이 배경(`#e2e6ec`~`#edf0f5`) + `word-break: keep-all`
 - `Header.tsx`: 중앙 알약형 검색창(`/?q=...` 연동) + 모바일 검색 토글 + 인기게임 버튼

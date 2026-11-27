@@ -1,0 +1,268 @@
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import ResultCard from '@/components/ResultCard';
+
+type GameState = 'idle' | 'showing' | 'playing' | 'levelup' | 'gameover';
+
+interface LevelConfig {
+  gridSize: number;
+  tileCount: number;
+}
+
+function getLevelConfig(level: number): LevelConfig {
+  const configs: LevelConfig[] = [
+    { gridSize: 3, tileCount: 3 },   // Level 1
+    { gridSize: 3, tileCount: 4 },   // Level 2
+    { gridSize: 4, tileCount: 4 },   // Level 3
+    { gridSize: 4, tileCount: 5 },   // Level 4
+    { gridSize: 4, tileCount: 6 },   // Level 5
+    { gridSize: 5, tileCount: 6 },   // Level 6
+    { gridSize: 5, tileCount: 7 },   // Level 7
+    { gridSize: 5, tileCount: 8 },   // Level 8
+    { gridSize: 6, tileCount: 8 },   // Level 9
+    { gridSize: 6, tileCount: 9 },   // Level 10
+    { gridSize: 6, tileCount: 10 },  // Level 11
+    { gridSize: 7, tileCount: 10 },  // Level 12
+    { gridSize: 7, tileCount: 11 },  // Level 13
+    { gridSize: 7, tileCount: 12 },  // Level 14
+  ];
+  if (level <= configs.length) return configs[level - 1];
+  return { gridSize: 7, tileCount: Math.min(12 + (level - configs.length), 20) };
+}
+
+function getGrade(level: number) {
+  if (level <= 0)
+    return { grade: '도전!', percentile: 90, comment: '다시 해보면 분명 더 잘할 거예요! 💪', emoji: '🫠' };
+  if (level <= 2)
+    return { grade: '초보', percentile: 70, comment: '아직 뇌가 준비운동 중이에요 🥱', emoji: '😅' };
+  if (level <= 4)
+    return { grade: '평균', percentile: 50, comment: '나쁘지 않아요! 보통 사람 수준이에요 👍', emoji: '😊' };
+  if (level <= 6)
+    return { grade: '우수', percentile: 25, comment: '꽤 좋은 기억력! 감자칩 위치는 기억하시겠네요 🍟', emoji: '🤩' };
+  if (level <= 8)
+    return { grade: '최상위', percentile: 10, comment: '뇌가 SSD급! 주변에서 기억력 좋다는 말 듣죠? 🧠💾', emoji: '🏆' };
+  if (level <= 10)
+    return { grade: '천재', percentile: 3, comment: '혹시 사진기억(포토그래픽 메모리) 보유자? 📸', emoji: '🦾' };
+  return { grade: '초인', percentile: 1, comment: '인간이 맞으신가요...? 🤖', emoji: '👽' };
+}
+
+function generateRandomTiles(total: number, count: number): Set<number> {
+  const tiles = new Set<number>();
+  while (tiles.size < count) {
+    tiles.add(Math.floor(Math.random() * total));
+  }
+  return tiles;
+}
+
+export default function VisualMemoryGame() {
+  const [gameState, setGameState] = useState<GameState>('idle');
+  const [level, setLevel] = useState(1);
+  const [lives, setLives] = useState(3);
+  const [activeTiles, setActiveTiles] = useState<Set<number>>(new Set());
+  const [selectedTiles, setSelectedTiles] = useState<Set<number>>(new Set());
+  const [wrongTile, setWrongTile] = useState<number | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [lostLife, setLostLife] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const config = getLevelConfig(level);
+  const totalTiles = config.gridSize * config.gridSize;
+
+  // 클린업
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const startLevel = useCallback((lvl: number) => {
+    const cfg = getLevelConfig(lvl);
+    const total = cfg.gridSize * cfg.gridSize;
+    const tiles = generateRandomTiles(total, cfg.tileCount);
+    setActiveTiles(tiles);
+    setSelectedTiles(new Set());
+    setCorrectCount(0);
+    setWrongTile(null);
+    setLostLife(false);
+    setGameState('showing');
+
+    const showDuration = 1200 + cfg.tileCount * 120;
+    timeoutRef.current = setTimeout(() => {
+      setGameState('playing');
+    }, showDuration);
+  }, []);
+
+  const startGame = useCallback(() => {
+    setLevel(1);
+    setLives(3);
+    startLevel(1);
+  }, [startLevel]);
+
+  const handleTileClick = useCallback(
+    (index: number) => {
+      if (gameState !== 'playing') return;
+      if (selectedTiles.has(index)) return;
+      if (wrongTile !== null) return; // 에니메이션 중 클릭 방지
+
+      if (activeTiles.has(index)) {
+        // ✅ 정답!
+        const newSelected = new Set(selectedTiles);
+        newSelected.add(index);
+        setSelectedTiles(newSelected);
+        const newCorrectCount = correctCount + 1;
+        setCorrectCount(newCorrectCount);
+
+        if (newCorrectCount === activeTiles.size) {
+          // 레벨 클리어!
+          setGameState('levelup');
+          const nextLevel = level + 1;
+          setLevel(nextLevel);
+          timeoutRef.current = setTimeout(() => {
+            startLevel(nextLevel);
+          }, 900);
+        }
+      } else {
+        // ❌ 오답!
+        setWrongTile(index);
+        setLostLife(true);
+        const newLives = lives - 1;
+        setLives(newLives);
+
+        if (newLives <= 0) {
+          timeoutRef.current = setTimeout(() => {
+            setGameState('gameover');
+          }, 600);
+        } else {
+          timeoutRef.current = setTimeout(() => {
+            setWrongTile(null);
+            setLostLife(false);
+          }, 450);
+        }
+      }
+    },
+    [gameState, selectedTiles, activeTiles, correctCount, level, lives, startLevel, wrongTile]
+  );
+
+  // ===== 게임 오버 → 결과 카드 =====
+  if (gameState === 'gameover') {
+    const finalLevel = level - 1;
+    const gradeInfo = getGrade(finalLevel);
+    return (
+      <ResultCard
+        result={{
+          testTitle: '시각 기억력 테스트',
+          testSlug: 'visual-memory',
+          score: finalLevel,
+          grade: gradeInfo.grade,
+          percentile: gradeInfo.percentile,
+          comment: gradeInfo.comment,
+          gradeEmoji: gradeInfo.emoji,
+          scoreLabel: '레벨',
+        }}
+        onRetry={() => setGameState('idle')}
+      />
+    );
+  }
+
+  // ===== 시작 화면 =====
+  if (gameState === 'idle') {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 sm:py-16 animate-fade-in-up">
+        <div className="text-7xl mb-6 animate-float">🧠</div>
+        <h2 className="text-xl font-bold text-slate-700 mb-3">시각 기억력 테스트</h2>
+        <div className="text-slate-500 text-sm text-center mb-8 max-w-xs leading-relaxed space-y-1">
+          <p>반짝이는 타일의 위치를 기억한 뒤</p>
+          <p>같은 타일을 클릭하세요!</p>
+          <p className="text-xs text-slate-400 mt-2">
+            ❤️ 목숨 3개를 모두 잃으면 종료됩니다
+          </p>
+        </div>
+        <button
+          onClick={startGame}
+          className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200"
+        >
+          시작하기 🚀
+        </button>
+      </div>
+    );
+  }
+
+  // ===== 게임 진행 화면 =====
+  const gridMaxWidth = Math.min(config.gridSize * 72 + 24, 440);
+
+  return (
+    <div className="flex flex-col items-center py-4">
+      {/* 상태바: 목숨 + 레벨 */}
+      <div className="flex items-center justify-between w-full px-2 mb-5" style={{ maxWidth: gridMaxWidth }}>
+        <div className="flex items-center gap-0.5">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <span
+              key={i}
+              className={`text-xl transition-all duration-300 ${
+                i < lives ? 'opacity-100' : 'opacity-20 grayscale'
+              } ${i === lives && lostLife ? 'animate-heart-pop' : ''}`}
+            >
+              ❤️
+            </span>
+          ))}
+        </div>
+        <div className="bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-bold border border-indigo-100">
+          레벨 {level}
+        </div>
+      </div>
+
+      {/* 레벨업 알림 */}
+      {gameState === 'levelup' && (
+        <div className="text-indigo-600 font-bold text-lg mb-3 animate-scale-in">
+          ✨ 레벨 {level}!
+        </div>
+      )}
+
+      {/* 게임 그리드 */}
+      <div
+        className="grid gap-1.5 sm:gap-2 p-3 bg-slate-100/80 rounded-2xl backdrop-blur-sm mx-auto"
+        style={{
+          gridTemplateColumns: `repeat(${config.gridSize}, 1fr)`,
+          maxWidth: gridMaxWidth,
+          width: '100%',
+        }}
+      >
+        {Array.from({ length: totalTiles }).map((_, index) => {
+          const isActive = activeTiles.has(index);
+          const isSelected = selectedTiles.has(index);
+          const isWrong = wrongTile === index;
+          const isShowing = gameState === 'showing' && isActive;
+
+          let tileClasses = 'bg-slate-200/80 hover:bg-slate-300/80';
+          if (isShowing) tileClasses = 'bg-indigo-500 shadow-lg shadow-indigo-300/50 animate-pulse-glow';
+          else if (isSelected) tileClasses = 'bg-emerald-500 shadow-md shadow-emerald-200 animate-tile-reveal';
+          else if (isWrong) tileClasses = 'bg-rose-500 shadow-md shadow-rose-200 animate-shake';
+
+          return (
+            <button
+              key={index}
+              onClick={() => handleTileClick(index)}
+              disabled={gameState !== 'playing' || isSelected}
+              className={`aspect-square rounded-xl transition-all duration-200 ${tileClasses} ${
+                gameState === 'playing' && !isSelected
+                  ? 'cursor-pointer active:scale-90'
+                  : 'cursor-default'
+              }`}
+              aria-label={`타일 ${index + 1}`}
+            />
+          );
+        })}
+      </div>
+
+      {/* 하단 안내 */}
+      <p className="text-slate-400 text-xs mt-4 h-5">
+        {gameState === 'showing'
+          ? '👀 타일 위치를 기억하세요...'
+          : gameState === 'playing'
+          ? `🎯 ${activeTiles.size - correctCount}개 남음`
+          : ''}
+      </p>
+    </div>
+  );
+}

@@ -61,27 +61,33 @@ export default function SEOContent() {
         <tbody>
           <tr>
             <td>쉬움 (Easy)</td>
-            <td>35개</td>
+            <td>34개 (목숨 5 · 힌트 3)</td>
             <td>3분 ~ 5분</td>
             <td>2분 30초 이내</td>
           </tr>
           <tr>
             <td>보통 (Normal)</td>
-            <td>45개</td>
+            <td>44개 (목숨 3 · 힌트 2)</td>
             <td>6분 ~ 9분</td>
             <td>4분 30초 이내</td>
           </tr>
           <tr>
             <td>어려움 (Hard)</td>
-            <td>52개</td>
+            <td>52개 (목숨 3 · 힌트 1)</td>
             <td>10분 ~ 15분</td>
             <td>7분 이내</td>
           </tr>
           <tr>
             <td>전문가 (Expert)</td>
-            <td>58개</td>
+            <td>58개 (목숨 2 · 힌트 1)</td>
             <td>15분 이상</td>
             <td>10분 이내</td>
+          </tr>
+          <tr>
+            <td>헬 (HELL)</td>
+            <td>62개 (목숨 1 · 노힌트)</td>
+            <td>20분 이상</td>
+            <td>클리어 시 상위 1%</td>
           </tr>
         </tbody>
       </table>

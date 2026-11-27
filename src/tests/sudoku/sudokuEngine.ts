@@ -1,13 +1,20 @@
-export type SudokuDifficulty = 'easy' | 'normal' | 'hard' | 'expert';
+export type SudokuDifficulty = 'easy' | 'normal' | 'hard' | 'expert' | 'hell';
 
 export const DIFFICULTY_CONFIG: Record<
   SudokuDifficulty,
-  { label: string; holes: number; weight: number }
+  {
+    label: string;
+    holes: number;
+    maxMistakes: number;
+    maxHints: number;
+    weight: number;
+  }
 > = {
-  easy: { label: '쉬움', holes: 35, weight: 1 },
-  normal: { label: '보통', holes: 45, weight: 1.4 },
-  hard: { label: '어려움', holes: 52, weight: 1.9 },
-  expert: { label: '전문가', holes: 58, weight: 2.5 },
+  easy: { label: '쉬움', holes: 34, maxMistakes: 5, maxHints: 3, weight: 1 },
+  normal: { label: '보통', holes: 44, maxMistakes: 3, maxHints: 2, weight: 1.4 },
+  hard: { label: '어려움', holes: 52, maxMistakes: 3, maxHints: 1, weight: 1.9 },
+  expert: { label: '전문가', holes: 58, maxMistakes: 2, maxHints: 1, weight: 2.5 },
+  hell: { label: '헬', holes: 62, maxMistakes: 1, maxHints: 0, weight: 3.5 },
 };
 
 function shuffle<T>(arr: T[]): T[] {
@@ -128,8 +135,10 @@ export function generateSudokuPuzzle(difficulty: SudokuDifficulty): SudokuPuzzle
   let bestSolution: number[] = [];
   let bestHoleCount = -1;
 
-  // 최대 5회 시도로 목표 빈칸 수에 최대한 가깝고 유일해가 보장되는 퍼즐 생성
-  for (let attempt = 0; attempt < 5; attempt++) {
+  const maxAttempts = difficulty === 'hell' ? 12 : 5;
+
+  // 목표 빈칸 수에 최대한 가깝고 유일해가 보장되는 퍼즐 생성
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const solution = new Array(81).fill(0);
     solveRandom(solution);
 

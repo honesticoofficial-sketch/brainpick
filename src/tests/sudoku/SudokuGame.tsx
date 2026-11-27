@@ -43,13 +43,24 @@ function evaluateSudokuResult(
     normal: 420,
     hard: 660,
     expert: 960,
+    hell: 1200,
   };
   const basePercentile: Record<SudokuDifficulty, number> = {
     easy: 35,
     normal: 20,
     hard: 10,
     expert: 4,
+    hell: 1,
   };
+
+  if (difficulty === 'hell') {
+    return {
+      percentile: 1,
+      grade: '상위 1% 스도쿠 신(GOD)',
+      comment: '원코인 노힌트 헬 난이도를 깨셨다고요?! 경이로운 논리력이에요!',
+      icon: 'trophy',
+    };
+  }
 
   const ratio = seconds / targetSec[difficulty];
   let percentile = basePercentile[difficulty];
@@ -117,6 +128,9 @@ export default function SudokuGame() {
   const [combo, setCombo] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
+  const maxMistakes = DIFFICULTY_CONFIG[difficulty].maxMistakes;
+  const maxHints = DIFFICULTY_CONFIG[difficulty].maxHints;
+
   const startNewGame = useCallback((diff: SudokuDifficulty) => {
     const puzzle = generateSudokuPuzzle(diff);
     setDifficulty(diff);
@@ -129,7 +143,7 @@ export default function SudokuGame() {
     setSelectedIdx(null);
     setNotesMode(false);
     setMistakes(0);
-    setHintsLeft(3);
+    setHintsLeft(DIFFICULTY_CONFIG[diff].maxHints);
     setSeconds(0);
     setIsPaused(false);
     setStatus('playing');
@@ -334,7 +348,7 @@ export default function SudokuGame() {
 
         const nextMistakes = mistakes + 1;
         setMistakes(nextMistakes);
-        if (nextMistakes >= 3) {
+        if (nextMistakes >= maxMistakes) {
           setStatus('failed');
         }
       }
@@ -350,6 +364,7 @@ export default function SudokuGame() {
       notesMode,
       wrongCells,
       mistakes,
+      maxMistakes,
       checkWin,
       triggerCompletionFlash,
     ]
@@ -491,7 +506,7 @@ export default function SudokuGame() {
           customScoreDisplay: `${diffLabel} · ${timeStr}`,
           grade: evalRes.grade,
           percentile: evalRes.percentile,
-          comment: `${evalRes.comment} (실수 ${mistakes}/3)`,
+          comment: `${evalRes.comment} (실수 ${mistakes}/${maxMistakes})`,
           gradeEmoji: evalRes.icon,
           customShareText: `스도쿠 ${diffLabel} 난이도 ${timeStr} 만에 클리어 🧩 상위 ${evalRes.percentile}% 논리 두뇌 인증! 너도 깨볼래? 👉`,
         }}
@@ -509,18 +524,23 @@ export default function SudokuGame() {
   return (
     <div className="max-w-[460px] mx-auto select-none">
       {/* 1. 난이도 알약 탭 + 새 게임 버튼 */}
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-0.5">
           {(Object.keys(DIFFICULTY_CONFIG) as SudokuDifficulty[]).map((key) => {
             const active = difficulty === key;
+            const isHell = key === 'hell';
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => startNewGame(key)}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? 'bg-white text-indigo-600 shadow-xs'
+                    ? isHell
+                      ? 'bg-rose-600 text-white shadow-xs'
+                      : 'bg-white text-indigo-600 shadow-xs'
+                    : isHell
+                    ? 'text-rose-600 hover:bg-rose-50'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -544,16 +564,25 @@ export default function SudokuGame() {
       {/* 2. 상태 바: 실수 / 진행률 / 콤보 / 타이머 / 일시정지 */}
       <div className="flex items-center justify-between gap-2 mb-2.5 px-0.5">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
-            <span className="text-[11px] font-bold text-slate-500">실수</span>
+          <div
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg ${
+              difficulty === 'hell' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100'
+            }`}
+          >
+            <span className="text-[11px] font-bold opacity-75">실수</span>
             <span
               className={`text-xs font-black ${
-                mistakes >= 2 ? 'text-rose-600' : 'text-slate-800'
+                mistakes >= maxMistakes - 1 ? 'text-rose-600' : 'text-slate-800'
               }`}
             >
-              {mistakes}/3
+              {mistakes}/{maxMistakes}
             </span>
           </div>
+          {maxHints === 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">
+              노힌트
+            </span>
+          )}
           {combo >= 3 && (
             <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold animate-scale-in">
               {combo} 콤보!
@@ -710,7 +739,9 @@ export default function SudokuGame() {
             <div className="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
               <AlertTriangle className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-extrabold mb-1">실수 3회 초과!</h3>
+            <h3 className="text-xl font-extrabold mb-1">
+              실수 {maxMistakes}회 초과!
+            </h3>
             <p className="text-xs sm:text-sm text-slate-300 mb-5">
               아쉽지만 이번 판은 여기까지예요. 다시 도전해 볼까요?
             </p>

@@ -61,40 +61,50 @@ export default function VisualMemoryGame() {
   const [lives, setLives] = useState(3);
   const [activeTiles, setActiveTiles] = useState<Set<number>>(new Set());
   const [selectedTiles, setSelectedTiles] = useState<Set<number>>(new Set());
-  const [wrongTile, setWrongTile] = useState<number | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongTiles, setWrongTiles] = useState<Set<number>>(new Set());
+  const [shakingTile, setShakingTile] = useState<number | null>(null);
   const [lostLife, setLostLife] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const config = getLevelConfig(level);
   const totalTiles = config.gridSize * config.gridSize;
 
+  const clearPendingTimeout = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
+
   // 클린업
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
+    return () => clearPendingTimeout();
+  }, [clearPendingTimeout]);
 
-  const startLevel = useCallback((lvl: number) => {
-    const cfg = getLevelConfig(lvl);
-    const total = cfg.gridSize * cfg.gridSize;
-    const tiles = generateRandomTiles(total, cfg.tileCount);
-    setActiveTiles(tiles);
-    setSelectedTiles(new Set());
-    setCorrectCount(0);
-    setWrongTile(null);
-    setLostLife(false);
-    setGameState('showing');
+  const startLevel = useCallback(
+    (lvl: number) => {
+      clearPendingTimeout();
+      const cfg = getLevelConfig(lvl);
+      const total = cfg.gridSize * cfg.gridSize;
+      const tiles = generateRandomTiles(total, cfg.tileCount);
 
-    const showDuration = 1200 + cfg.tileCount * 120;
-    timeoutRef.current = setTimeout(() => {
-      setGameState('playing');
-    }, showDuration);
-  }, []);
+      setLevel(lvl);
+      setActiveTiles(tiles);
+      setSelectedTiles(new Set());
+      setWrongTiles(new Set());
+      setShakingTile(null);
+      setLostLife(false);
+      setGameState('showing');
+
+      const showDuration = 1200 + cfg.tileCount * 120;
+      timeoutRef.current = setTimeout(() => {
+        setGameState('playing');
+      }, showDuration);
+    },
+    [clearPendingTimeout]
+  );
 
   const startGame = useCallback(() => {
-    setLevel(1);
     setLives(3);
     startLevel(1);
   }, [startLevel]);
@@ -102,46 +112,59 @@ export default function VisualMemoryGame() {
   const handleTileClick = useCallback(
     (index: number) => {
       if (gameState !== 'playing') return;
-      if (selectedTiles.has(index)) return;
-      if (wrongTile !== null) return; // 에니메이션 중 클릭 방지
+      if (selectedTiles.has(index) || wrongTiles.has(index)) return;
+      if (shakingTile !== null) return; // 오답 애니메이션 중 클릭 방지
 
       if (activeTiles.has(index)) {
         // ✅ 정답!
         const newSelected = new Set(selectedTiles);
         newSelected.add(index);
         setSelectedTiles(newSelected);
-        const newCorrectCount = correctCount + 1;
-        setCorrectCount(newCorrectCount);
 
-        if (newCorrectCount === activeTiles.size) {
-          // 레벨 클리어!
+        if (newSelected.size === activeTiles.size) {
+          // 레벨 클리어! (현재 격자를 유지한 채 클리어 표시 후 다음 레벨 시작)
+          clearPendingTimeout();
           setGameState('levelup');
           const nextLevel = level + 1;
-          setLevel(nextLevel);
           timeoutRef.current = setTimeout(() => {
             startLevel(nextLevel);
-          }, 900);
+          }, 850);
         }
       } else {
         // ❌ 오답!
-        setWrongTile(index);
+        clearPendingTimeout();
+        const newWrong = new Set(wrongTiles);
+        newWrong.add(index);
+        setWrongTiles(newWrong);
+        setShakingTile(index);
         setLostLife(true);
+
         const newLives = lives - 1;
         setLives(newLives);
 
         if (newLives <= 0) {
           timeoutRef.current = setTimeout(() => {
             setGameState('gameover');
-          }, 600);
+          }, 650);
         } else {
           timeoutRef.current = setTimeout(() => {
-            setWrongTile(null);
+            setShakingTile(null);
             setLostLife(false);
-          }, 450);
+          }, 420);
         }
       }
     },
-    [gameState, selectedTiles, activeTiles, correctCount, level, lives, startLevel, wrongTile]
+    [
+      gameState,
+      selectedTiles,
+      wrongTiles,
+      activeTiles,
+      level,
+      lives,
+      startLevel,
+      shakingTile,
+      clearPendingTimeout,
+    ]
   );
 
   // ===== 게임 오버 → 결과 카드 =====
@@ -160,7 +183,10 @@ export default function VisualMemoryGame() {
           gradeEmoji: gradeInfo.emoji,
           scoreLabel: '레벨',
         }}
-        onRetry={() => setGameState('idle')}
+        onRetry={() => {
+          clearPendingTimeout();
+          setGameState('idle');
+        }}
       />
     );
   }
@@ -189,12 +215,22 @@ export default function VisualMemoryGame() {
   }
 
   // ===== 게임 진행 화면 =====
-  const gridMaxWidth = Math.min(config.gridSize * 72 + 24, 440);
+  const gridMaxWidth = 380;
+  const tileRadiusClass =
+    config.gridSize >= 6
+      ? 'rounded-lg'
+      : config.gridSize >= 5
+      ? 'rounded-xl'
+      : 'rounded-xl sm:rounded-2xl';
+  const gridGapClass = config.gridSize >= 6 ? 'gap-1.5' : 'gap-2';
 
   return (
     <div className="flex flex-col items-center py-4">
       {/* 상태바: 목숨 + 레벨 */}
-      <div className="flex items-center justify-between w-full px-2 mb-5" style={{ maxWidth: gridMaxWidth }}>
+      <div
+        className="flex items-center justify-between w-full px-1 mb-3"
+        style={{ maxWidth: gridMaxWidth }}
+      >
         <div className="flex items-center gap-0.5">
           {Array.from({ length: 3 }).map((_, i) => (
             <span
@@ -212,16 +248,27 @@ export default function VisualMemoryGame() {
         </div>
       </div>
 
-      {/* 레벨업 알림 */}
-      {gameState === 'levelup' && (
-        <div className="text-indigo-600 font-bold text-lg mb-3 animate-scale-in">
-          ✨ 레벨 {level}!
-        </div>
-      )}
+      {/* 고정 높이 상태 메시지 (화면 덜컹거림 방지) */}
+      <div className="h-7 flex items-center justify-center mb-2">
+        {gameState === 'levelup' ? (
+          <span className="text-indigo-600 font-bold text-base animate-scale-in">
+            ✨ 레벨 {level} 클리어!
+          </span>
+        ) : gameState === 'showing' ? (
+          <span className="text-indigo-500 font-medium text-xs">
+            👀 타일 위치를 기억하세요...
+          </span>
+        ) : (
+          <span className="text-slate-400 text-xs">
+            🎯 {activeTiles.size - selectedTiles.size}개 남음
+          </span>
+        )}
+      </div>
 
-      {/* 게임 그리드 */}
+      {/* 게임 그리드 (key={level}로 격자 크기 전환 시 잔상/상태 완전 초기화) */}
       <div
-        className="grid gap-1.5 sm:gap-2 p-3 bg-slate-100/80 rounded-2xl backdrop-blur-sm mx-auto"
+        key={level}
+        className={`grid ${gridGapClass} p-3 bg-slate-100/80 rounded-2xl backdrop-blur-sm mx-auto`}
         style={{
           gridTemplateColumns: `repeat(${config.gridSize}, 1fr)`,
           maxWidth: gridMaxWidth,
@@ -231,38 +278,37 @@ export default function VisualMemoryGame() {
         {Array.from({ length: totalTiles }).map((_, index) => {
           const isActive = activeTiles.has(index);
           const isSelected = selectedTiles.has(index);
-          const isWrong = wrongTile === index;
+          const isWrong = wrongTiles.has(index);
+          const isShaking = shakingTile === index;
           const isShowing = gameState === 'showing' && isActive;
 
           let tileClasses = 'bg-slate-200/80 hover:bg-slate-300/80';
-          if (isShowing) tileClasses = 'bg-indigo-500 shadow-lg shadow-indigo-300/50 animate-pulse-glow';
-          else if (isSelected) tileClasses = 'bg-emerald-500 shadow-md shadow-emerald-200 animate-tile-reveal';
-          else if (isWrong) tileClasses = 'bg-rose-500 shadow-md shadow-rose-200 animate-shake';
+          if (isShowing) {
+            tileClasses = 'bg-indigo-500 shadow-lg shadow-indigo-300/50 animate-pulse-glow';
+          } else if (isSelected) {
+            tileClasses = 'bg-emerald-500 shadow-md shadow-emerald-200 animate-tile-reveal';
+          } else if (isWrong) {
+            tileClasses = `bg-rose-400/90 shadow-md shadow-rose-200 ${
+              isShaking ? 'animate-shake' : 'opacity-70'
+            }`;
+          }
+
+          const isClickable = gameState === 'playing' && !isSelected && !isWrong;
 
           return (
             <button
               key={index}
+              type="button"
               onClick={() => handleTileClick(index)}
-              disabled={gameState !== 'playing' || isSelected}
-              className={`aspect-square rounded-xl transition-all duration-200 ${tileClasses} ${
-                gameState === 'playing' && !isSelected
-                  ? 'cursor-pointer active:scale-90'
-                  : 'cursor-default'
+              disabled={!isClickable}
+              className={`aspect-square ${tileRadiusClass} transition-all duration-200 ${tileClasses} ${
+                isClickable ? 'cursor-pointer active:scale-90' : 'cursor-default'
               }`}
               aria-label={`타일 ${index + 1}`}
             />
           );
         })}
       </div>
-
-      {/* 하단 안내 */}
-      <p className="text-slate-400 text-xs mt-4 h-5">
-        {gameState === 'showing'
-          ? '👀 타일 위치를 기억하세요...'
-          : gameState === 'playing'
-          ? `🎯 ${activeTiles.size - correctCount}개 남음`
-          : ''}
-      </p>
     </div>
   );
 }

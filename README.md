@@ -59,6 +59,13 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 2 (2026-11-27) — 시각 기억력 테스트 격자 전환 오류 수정
+- Vercel 배포 주소 확인: `https://brainpick-six.vercel.app`
+- `src/tests/visual-memory/VisualMemoryGame.tsx` 버그 수정:
+  - 레벨 클리어 순간 다음 레벨 숫자를 먼저 올려버려 격자(3×3→4×4 등)가 미리 넓어지며 이전 타일 색상이 잘못 남아 보이던 오류 수정 (`startLevel` 내부에서 레벨 갱신 + 그리드 `key={level}` 적용)
+  - 레벨업 알림 텍스트로 인해 격자가 위아래로 덜컹거리던 레이아웃 밀림 현상 해결 (고정 높이 상태 표시줄)
+  - 같은 오답 타일 중복 클릭 감점 방지(`wrongTiles` 관리) 및 타이머 중복 실행 방지
+
 ### Chapter 1 (2026-11-27) — 초기 플랫폼 구축 및 1호 테스트 배포
 - Next.js 16 + TypeScript + Tailwind CSS 기반 `brainpick` 플랫폼 구축
 - 중앙 테스트 관리(`src/data/tests.ts`), 메인 허브(`/`) 카테고리 필터(전체, 두뇌·기억력, 감각·반응속도, 소비·성향 진단) 구현

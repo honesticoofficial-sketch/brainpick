@@ -10,6 +10,7 @@
 - **목적**: 지락실(jiraksil.com) 스타일의 미니 테스트·두뇌·성향 게임 무한 확장 플랫폼
 - **사용자 성향**: 코딩 지식이 없는 비개발자 사장님. **항상 친절하고 쉬운 한국어**로 대화해야 함.
 - **GitHub 저장소**: `https://github.com/honesticoofficial-sketch/brainpick` (branch: `main`)
+- **배포 주소 (Vercel)**: `https://brainpick-six.vercel.app`
 - **기존 프로젝트와의 관계**: `phone-price`(시세관리 시스템)와는 **완전히 별개**의 프로젝트이며, 절대 서로 영향을 주면 안 됨.
 
 ---
@@ -29,6 +30,13 @@
 ---
 
 ## 3. 작업 챕터 기록
+
+### Chapter 2 — 시각 기억력 테스트 격자 확장 오류 수정 (2026-11-27)
+- 배포 사이트 URL: `https://brainpick-six.vercel.app`
+- `VisualMemoryGame.tsx` 수정:
+  - `levelup` 직후 `setLevel(nextLevel)`을 먼저 호출하던 문제로 3×3→4×4→5×5→6×6→7×7 전환 시 0.8~0.9초간 격자가 먼저 커지고 이전 `selectedTiles`가 엉뚱한 칸에 매핑되던 오류 수정
+  - 그리드에 `key={level}`을 부여하여 레벨 전환 시 DOM 잔상 제거
+  - 고정 높이 상태 표시줄로 레이아웃 밀림 방지, `wrongTiles` Set으로 동일 오답 타일 중복 감점 방지, `clearPendingTimeout()` 정리 강화
 
 ### Chapter 1 — 플랫폼 구축 및 첫 테스트(시각 기억력) 배포 (2026-11-27)
 - `brain-tests` 폴더에 Next.js 프로젝트 생성 및 `html-to-image` 설치

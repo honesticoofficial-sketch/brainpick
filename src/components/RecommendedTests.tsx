@@ -19,7 +19,7 @@ export default function RecommendedTests({
         </span>
         다른 테스트도 해보세요!
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-3.5">
         {otherTests.map((test) => (
           <TestCard key={test.id} test={test} />
         ))}

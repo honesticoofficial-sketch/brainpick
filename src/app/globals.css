@@ -12,10 +12,11 @@ html {
 }
 
 body {
-  background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 40%, #f0f9ff 100%);
+  background: linear-gradient(135deg, #e2e6ec 0%, #edf0f5 50%, #e5e9f0 100%);
   color: var(--color-foreground);
   font-family: var(--font-sans);
   min-height: 100vh;
+  word-break: keep-all;
 }
 
 /* ===== Custom Animations ===== */

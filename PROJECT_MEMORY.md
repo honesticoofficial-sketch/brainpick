@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 7 — 지락실 스타일 포털 레이아웃 적용 (2026-11-27)
+- `globals.css`: 쿨그레이 배경(`#e2e6ec`~`#edf0f5`) + `word-break: keep-all`
+- `Header.tsx`: 중앙 알약형 검색창(`/?q=...` 연동) + 모바일 검색 토글 + 인기게임 버튼
+- `TestHub.tsx`, `TestCard.tsx`, `GamePreview.tsx`: 최대 980px 컨테이너, 2단 흰색 카테고리 바, PC 4열/모바일 2열 그리드, 16:10 게임 미리보기 썸네일, 우측 상단 `localStorage` 즐겨찾기 별표, `HOT`/`NEW` 섹션별 구성
+- `Footer.tsx`: 지락실 스타일 공유 유도 버튼 + 정책 링크
+
 ### Chapter 6 — 캐주얼 오락실 UI 개편 및 카드 게임 프리뷰 추가 (2026-11-27)
 - `src/components/GamePreview.tsx` 추가: 각 테스트 카드에 실제 게임 화면 축소 미리보기 노출
 - `TestCard.tsx`, `page.tsx`, `Header.tsx`: 딱딱한 랩실 톤을 벗고 캐주얼 오락실 스타일(2px 보더, 직관적인 플레이 버튼, 상단 바로가기)로 개편

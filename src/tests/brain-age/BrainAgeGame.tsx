@@ -267,17 +267,25 @@ export default function BrainAgeGame() {
   useEffect(() => {
     if (phase !== 'stroop-play') return;
     const started = performance.now();
-    intervalRef.current = setInterval(() => {
+    const id = setInterval(() => {
       const elapsed = performance.now() - started;
       const remaining = Math.max(0, 2000 - elapsed);
       setStroopTimeLeft(remaining);
       if (remaining <= 0) {
-        clearTimers();
+        clearInterval(id);
+        intervalRef.current = null;
         advanceAfterFeedback(false, '시간 초과! (2초 안에 눌러야 해요)', 0);
       }
     }, 30);
-    return () => clearTimers();
-  }, [phase, clearTimers, advanceAfterFeedback]);
+    intervalRef.current = id;
+    return () => {
+      clearInterval(id);
+      if (intervalRef.current === id) {
+        intervalRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   const handleStroopAnswer = (userSaysMatch: boolean) => {
     if (phase !== 'stroop-play' || !stroop) return;

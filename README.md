@@ -62,6 +62,9 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 5 (2026-11-27) — 뇌 나이 측정기 3라운드 이후 멈춤 버그 수정
+- `src/tests/brain-age/BrainAgeGame.tsx`: 스트룹 라운드(`stroop-play`) 종료 시 `useEffect` cleanup이 `clearTimers()`를 호출하여 다음 라운드로 넘어가는 `setTimeout`까지 지워버리던 버그 수정 (`clearInterval`만 개별 정리하도록 분리)
+
 ### Chapter 4 (2026-11-27) — 전체 UI 아이콘을 세련된 SVG(`lucide-react`)로 전면 교체
 - **디자인 규칙 확정**: 윈도우 기본 이모지 대신 `lucide-react` 기반 벡터 아이콘 사용
 - `src/components/TestIcon.tsx` 공통 아이콘 컴포넌트 추가

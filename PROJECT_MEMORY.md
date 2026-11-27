@@ -31,6 +31,9 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 5 — 뇌 나이 측정기 3라운드 이후 정지 버그 수정 (2026-11-27)
+- `BrainAgeGame.tsx`에서 `stroop-play` `useEffect` cleanup이 `clearTimers()`를 호출해 `advanceAfterFeedback`이 등록한 라운드 전환 `timerRef`를 취소시키던 문제 해결 (interval id만 독립적으로 `clearInterval` 처리)
+
 ### Chapter 4 — 전체 UI 이모지 제거 및 `lucide-react` SVG 아이콘 전면 적용 (2026-11-27)
 - `lucide-react` 설치 및 `src/components/TestIcon.tsx` 신설
 - `tests.ts`의 `icon` 필드를 이모지 대신 아이콘 키(`'brain'`, `'smartphone'` 등)로 전환

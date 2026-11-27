@@ -1,6 +1,19 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  Smartphone,
+  Play,
+  CheckCircle2,
+  XCircle,
+  Eye,
+  Delete,
+  Circle,
+  X,
+  Zap,
+  Hand,
+  AlertCircle,
+} from 'lucide-react';
 import ResultCard from '@/components/ResultCard';
 
 type Phase =
@@ -56,7 +69,6 @@ function generateStroopQuestion(): StroopQuestion {
 
 function calculateBrainAgeResult(totalScore: number) {
   const clamped = Math.max(0, Math.min(100, Math.round(totalScore)));
-  // 100점 -> 18세, 0점 -> 64세 선형 매핑 기반 구간 보정
   const brainAge = Math.max(18, Math.min(64, Math.round(64 - clamped * 0.46)));
 
   if (clamped >= 90) {
@@ -64,8 +76,8 @@ function calculateBrainAgeResult(totalScore: number) {
       brainAge,
       grade: '20대 초반 최상위 두뇌 (도파민 청정구역)',
       percentile: 4,
-      comment: '도파민 청정구역! 숏폼 알고리즘도 당신의 집중력을 못 뚫네요 🧠✨',
-      emoji: '🧬',
+      comment: '도파민 청정구역! 숏폼 알고리즘도 당신의 집중력을 못 뚫네요',
+      icon: 'trophy',
     };
   }
   if (clamped >= 74) {
@@ -73,8 +85,8 @@ function calculateBrainAgeResult(totalScore: number) {
       brainAge,
       grade: '실제 나이 ±2세 (쾌적 두뇌)',
       percentile: 22,
-      comment: '집중력과 순발력이 아주 균형 잡힌 상태예요! 👍',
-      emoji: '😎',
+      comment: '집중력과 순발력이 아주 균형 잡힌 상태예요!',
+      icon: 'sparkles',
     };
   }
   if (clamped >= 55) {
@@ -82,8 +94,8 @@ function calculateBrainAgeResult(totalScore: number) {
       brainAge,
       grade: '실제 나이 ±2세 (평범한 현대인)',
       percentile: 48,
-      comment: '지극히 평범한 현대인 두뇌! 자기 전 릴스만 조금 줄여보세요 📱',
-      emoji: '🙂',
+      comment: '지극히 평범한 현대인 두뇌! 자기 전 릴스만 조금 줄여보세요',
+      icon: 'brain',
     };
   }
   if (clamped >= 35) {
@@ -91,37 +103,33 @@ function calculateBrainAgeResult(totalScore: number) {
       brainAge,
       grade: '40대 후반 위험군 (지금 당장 릴스·쇼츠 끄세요)',
       percentile: 76,
-      comment: '지금 당장 릴스·쇼츠 끄세요! 뇌가 도파민에 절여지고 있어요 🚨',
-      emoji: '😵‍💫',
+      comment: '지금 당장 릴스·쇼츠 끄세요! 뇌가 도파민에 절여지고 있어요',
+      icon: 'alert',
     };
   }
   return {
     brainAge,
     grade: '60대 경고등 (도파민 디톡스 시급!)',
     percentile: 92,
-    comment: '방금 전까지 쇼츠 보다가 오셨죠? 오늘 하루만 폰 멀리 두기 추천 🫠',
-    emoji: '🪫',
+    comment: '방금 전까지 쇼츠 보다가 오셨죠? 오늘 하루만 폰 멀리 두기 추천',
+    icon: 'battery-warning',
   };
 }
 
 export default function BrainAgeGame() {
   const [phase, setPhase] = useState<Phase>('idle');
-  const [round, setRound] = useState(1); // 1~5
+  const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
 
-  // Round 1~2: 0.8초 6자리 숫자 기억
   const [targetDigits, setTargetDigits] = useState('');
   const [userDigits, setUserDigits] = useState('');
 
-  // Round 3~4: 스트룹 2초 O/X
   const [stroop, setStroop] = useState<StroopQuestion | null>(null);
   const [stroopTimeLeft, setStroopTimeLeft] = useState(2000);
 
-  // Round 5: 반응속도
   const [reactionMs, setReactionMs] = useState<number | null>(null);
   const reactionStartRef = useRef<number>(0);
 
-  // 라운드 피드백
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -142,7 +150,6 @@ export default function BrainAgeGame() {
     return () => clearTimers();
   }, [clearTimers]);
 
-  // ===== 라운드 시작 컨트롤러 =====
   const startRound = useCallback(
     (nextRound: number) => {
       clearTimers();
@@ -158,7 +165,7 @@ export default function BrainAgeGame() {
           setPhase('memory-show');
           timerRef.current = setTimeout(() => {
             setPhase('memory-input');
-          }, 800); // 0.8초 노출
+          }, 800);
         }, 700);
       } else if (nextRound === 3 || nextRound === 4) {
         const q = generateStroopQuestion();
@@ -204,7 +211,6 @@ export default function BrainAgeGame() {
     [clearTimers, round, startRound]
   );
 
-  // ===== Round 1~2 숫자 제출 =====
   const submitDigits = useCallback(
     (digits: string) => {
       if (phase !== 'memory-input') return;
@@ -235,7 +241,6 @@ export default function BrainAgeGame() {
       const next = userDigits + num;
       setUserDigits(next);
       if (next.length === 6) {
-        // 6자리 입력 완료 시 짧은 딜레이 후 자동 제출
         timerRef.current = setTimeout(() => {
           submitDigits(next);
         }, 120);
@@ -244,7 +249,6 @@ export default function BrainAgeGame() {
     [phase, userDigits, submitDigits]
   );
 
-  // PC 키보드 지원 (Round 1~2)
   useEffect(() => {
     if (phase !== 'memory-input') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -260,7 +264,6 @@ export default function BrainAgeGame() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, userDigits, handleDigitPress, submitDigits]);
 
-  // ===== Round 3~4 스트룹 2초 타이머 =====
   useEffect(() => {
     if (phase !== 'stroop-play') return;
     const started = performance.now();
@@ -270,7 +273,7 @@ export default function BrainAgeGame() {
       setStroopTimeLeft(remaining);
       if (remaining <= 0) {
         clearTimers();
-        advanceAfterFeedback(false, '⏰ 시간 초과! (2초 안에 눌러야 해요)', 0);
+        advanceAfterFeedback(false, '시간 초과! (2초 안에 눌러야 해요)', 0);
       }
     }, 30);
     return () => clearTimers();
@@ -283,11 +286,10 @@ export default function BrainAgeGame() {
       const bonus = stroopTimeLeft >= 1000 ? 20 : 16;
       advanceAfterFeedback(true, `정확해요! +${bonus}점`, bonus);
     } else {
-      advanceAfterFeedback(false, '틀렸어요! 글자 색상을 잘 보세요 👀', 0);
+      advanceAfterFeedback(false, '틀렸어요! 글자 색상을 잘 보세요', 0);
     }
   };
 
-  // ===== Round 5 반응속도 클릭 =====
   const handleReactionTap = () => {
     if (phase === 'reaction-wait') {
       clearTimers();
@@ -313,7 +315,7 @@ export default function BrainAgeGame() {
       else if (ms <= 360) pts = 14;
       else if (ms <= 450) pts = 10;
 
-      advanceAfterFeedback(ms <= 360, `⚡ 반응속도 ${ms}ms! (+${pts}점)`, pts);
+      advanceAfterFeedback(ms <= 360, `반응속도 ${ms}ms! (+${pts}점)`, pts);
     }
   };
 
@@ -330,7 +332,7 @@ export default function BrainAgeGame() {
           grade: res.grade,
           percentile: res.percentile,
           comment: `${res.comment}${reactionMs ? ` (반응속도 ${reactionMs}ms)` : ''}`,
-          gradeEmoji: res.emoji,
+          gradeEmoji: res.icon,
           customShareText: `내 실제 뇌 나이 ${res.brainAge}세 나옴 🧠 숏폼 끊어야 되나... 너는 몇 살 나옴? 👉`,
         }}
         onRetry={() => {
@@ -345,7 +347,9 @@ export default function BrainAgeGame() {
   if (phase === 'idle') {
     return (
       <div className="flex flex-col items-center justify-center py-10 sm:py-14 animate-fade-in-up">
-        <div className="text-7xl mb-5 animate-float">📱</div>
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center mb-5 shadow-lg shadow-indigo-200 animate-float">
+          <Smartphone className="w-10 h-10" />
+        </div>
         <h2 className="text-xl font-bold text-slate-800 mb-3 text-center">
           스마트폰 도파민 &amp; 실제 뇌 나이 측정기
         </h2>
@@ -365,15 +369,16 @@ export default function BrainAgeGame() {
         </div>
         <button
           onClick={startGame}
-          className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 cursor-pointer"
+          className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 cursor-pointer"
         >
-          측정 시작하기 🚀
+          <Play className="w-5 h-5 fill-current" />
+          측정 시작하기
         </button>
       </div>
     );
   }
 
-  // ===== 진행 화면 공통 상단 바 =====
+  // ===== 진행 화면 =====
   return (
     <div className="max-w-md mx-auto py-4">
       <div className="flex items-center justify-between mb-4 px-1">
@@ -396,12 +401,23 @@ export default function BrainAgeGame() {
         </span>
       </div>
 
-      {/* 라운드별 게임 카드 */}
       <div className="bg-white rounded-3xl border border-slate-100 shadow-lg p-6 min-h-[320px] flex flex-col items-center justify-center">
         {/* 피드백 화면 */}
         {phase === 'round-feedback' && feedback && (
           <div className="text-center animate-scale-in">
-            <div className="text-5xl mb-3">{feedback.ok ? '✅' : '❌'}</div>
+            <div
+              className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-3 ${
+                feedback.ok
+                  ? 'bg-emerald-50 text-emerald-500'
+                  : 'bg-rose-50 text-rose-500'
+              }`}
+            >
+              {feedback.ok ? (
+                <CheckCircle2 className="w-9 h-9" />
+              ) : (
+                <XCircle className="w-9 h-9" />
+              )}
+            </div>
             <p
               className={`text-lg font-bold ${
                 feedback.ok ? 'text-emerald-600' : 'text-rose-500'
@@ -418,8 +434,9 @@ export default function BrainAgeGame() {
             <p className="text-sm font-semibold text-indigo-600 mb-2">
               {round}라운드 · 순간 기억력
             </p>
-            <p className="text-xl font-bold text-slate-800">
-              잠시 후 숫자 6자리가 0.8초간 나와요! 👀
+            <p className="text-xl font-bold text-slate-800 inline-flex items-center gap-2 justify-center flex-wrap">
+              <Eye className="w-5 h-5 text-indigo-500" />
+              잠시 후 숫자 6자리가 0.8초간 나와요!
             </p>
           </div>
         )}
@@ -455,7 +472,6 @@ export default function BrainAgeGame() {
               ))}
             </div>
 
-            {/* 모바일 친화적 숫자 키패드 */}
             <div className="grid grid-cols-3 gap-2">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => (
                 <button
@@ -470,9 +486,10 @@ export default function BrainAgeGame() {
               <button
                 type="button"
                 onClick={() => setUserDigits((prev) => prev.slice(0, -1))}
-                className="py-3 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-xl font-bold text-sm text-rose-600 transition-all cursor-pointer"
+                className="py-3 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-xl font-bold text-sm text-rose-600 transition-all cursor-pointer inline-flex items-center justify-center gap-1"
               >
-                ⌫ 지움
+                <Delete className="w-4 h-4" />
+                지움
               </button>
               <button
                 type="button"
@@ -510,7 +527,6 @@ export default function BrainAgeGame() {
         {/* Round 3~4: 스트룹 플레이 */}
         {phase === 'stroop-play' && stroop && (
           <div className="w-full text-center animate-scale-in">
-            {/* 2초 타이머 바 */}
             <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
               <div
                 className="h-full bg-gradient-to-r from-indigo-500 to-rose-500 transition-all duration-75"
@@ -530,16 +546,18 @@ export default function BrainAgeGame() {
               <button
                 type="button"
                 onClick={() => handleStroopAnswer(true)}
-                className="py-4 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-700 rounded-2xl text-2xl font-black active:scale-95 transition-all cursor-pointer"
+                className="py-4 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-700 rounded-2xl text-xl font-black active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                ⭕ 일치
+                <Circle className="w-6 h-6" strokeWidth={3} />
+                일치
               </button>
               <button
                 type="button"
                 onClick={() => handleStroopAnswer(false)}
-                className="py-4 bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-600 rounded-2xl text-2xl font-black active:scale-95 transition-all cursor-pointer"
+                className="py-4 bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-600 rounded-2xl text-xl font-black active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                ❌ 다름
+                <X className="w-6 h-6" strokeWidth={3} />
+                다름
               </button>
             </div>
           </div>
@@ -560,12 +578,14 @@ export default function BrainAgeGame() {
                 : 'bg-rose-500'
             }`}
           >
-            <span className="text-4xl mb-3">
-              {phase === 'reaction-go'
-                ? '⚡'
-                : phase === 'reaction-early'
-                ? '😅'
-                : '✋'}
+            <span className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center mb-4">
+              {phase === 'reaction-go' ? (
+                <Zap className="w-9 h-9" />
+              ) : phase === 'reaction-early' ? (
+                <AlertCircle className="w-9 h-9" />
+              ) : (
+                <Hand className="w-9 h-9" />
+              )}
             </span>
             <span className="text-xl font-extrabold">
               {phase === 'reaction-go'

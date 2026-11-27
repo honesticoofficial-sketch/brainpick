@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { tests } from '@/data/tests';
 import AdBanner from '@/components/AdBanner';
 import RecommendedTests from '@/components/RecommendedTests';
+import TestIcon from '@/components/TestIcon';
 import VisualMemoryGame from '@/tests/visual-memory/VisualMemoryGame';
 import VisualMemorySEO from '@/tests/visual-memory/SEOContent';
 import BrainAgeGame from '@/tests/brain-age/BrainAgeGame';
@@ -62,8 +63,11 @@ export default async function TestPage({
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       {/* 테스트 제목 */}
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 text-center mb-4">
-        {test.icon} {test.title}
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 text-center mb-4 flex items-center justify-center gap-2.5">
+        <span className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <TestIcon name={test.icon} className="w-5 h-5" />
+        </span>
+        <span>{test.title}</span>
       </h1>
 
       {/* 상단 광고 영역 (90px) */}

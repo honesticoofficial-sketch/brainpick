@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { Brain, Heart, Play, Sparkles, Eye, Target } from 'lucide-react';
 import ResultCard from '@/components/ResultCard';
 
 type GameState = 'idle' | 'showing' | 'playing' | 'levelup' | 'gameover';
@@ -33,18 +34,18 @@ function getLevelConfig(level: number): LevelConfig {
 
 function getGrade(level: number) {
   if (level <= 0)
-    return { grade: '도전!', percentile: 90, comment: '다시 해보면 분명 더 잘할 거예요! 💪', emoji: '🫠' };
+    return { grade: '도전!', percentile: 90, comment: '다시 해보면 분명 더 잘할 거예요!', icon: 'alert' };
   if (level <= 2)
-    return { grade: '초보', percentile: 70, comment: '아직 뇌가 준비운동 중이에요 🥱', emoji: '😅' };
+    return { grade: '초보', percentile: 70, comment: '아직 뇌가 준비운동 중이에요', icon: 'sparkles' };
   if (level <= 4)
-    return { grade: '평균', percentile: 50, comment: '나쁘지 않아요! 보통 사람 수준이에요 👍', emoji: '😊' };
+    return { grade: '평균', percentile: 50, comment: '나쁘지 않아요! 보통 사람 수준이에요', icon: 'target' };
   if (level <= 6)
-    return { grade: '우수', percentile: 25, comment: '꽤 좋은 기억력! 감자칩 위치는 기억하시겠네요 🍟', emoji: '🤩' };
+    return { grade: '우수', percentile: 25, comment: '꽤 좋은 기억력! 일상에서 꽤 꼼꼼하신 편이네요', icon: 'award' };
   if (level <= 8)
-    return { grade: '최상위', percentile: 10, comment: '뇌가 SSD급! 주변에서 기억력 좋다는 말 듣죠? 🧠💾', emoji: '🏆' };
+    return { grade: '최상위', percentile: 10, comment: '뇌가 SSD급! 주변에서 기억력 좋다는 말 듣죠?', icon: 'trophy' };
   if (level <= 10)
-    return { grade: '천재', percentile: 3, comment: '혹시 사진기억(포토그래픽 메모리) 보유자? 📸', emoji: '🦾' };
-  return { grade: '초인', percentile: 1, comment: '인간이 맞으신가요...? 🤖', emoji: '👽' };
+    return { grade: '천재', percentile: 3, comment: '혹시 사진기억(포토그래픽 메모리) 보유자?', icon: 'brain' };
+  return { grade: '초인', percentile: 1, comment: '인간이 맞으신가요...? 최상위 1% 두뇌!', icon: 'zap' };
 }
 
 function generateRandomTiles(total: number, count: number): Set<number> {
@@ -76,7 +77,6 @@ export default function VisualMemoryGame() {
     }
   }, []);
 
-  // 클린업
   useEffect(() => {
     return () => clearPendingTimeout();
   }, [clearPendingTimeout]);
@@ -113,16 +113,14 @@ export default function VisualMemoryGame() {
     (index: number) => {
       if (gameState !== 'playing') return;
       if (selectedTiles.has(index) || wrongTiles.has(index)) return;
-      if (shakingTile !== null) return; // 오답 애니메이션 중 클릭 방지
+      if (shakingTile !== null) return;
 
       if (activeTiles.has(index)) {
-        // ✅ 정답!
         const newSelected = new Set(selectedTiles);
         newSelected.add(index);
         setSelectedTiles(newSelected);
 
         if (newSelected.size === activeTiles.size) {
-          // 레벨 클리어! (현재 격자를 유지한 채 클리어 표시 후 다음 레벨 시작)
           clearPendingTimeout();
           setGameState('levelup');
           const nextLevel = level + 1;
@@ -131,7 +129,6 @@ export default function VisualMemoryGame() {
           }, 850);
         }
       } else {
-        // ❌ 오답!
         clearPendingTimeout();
         const newWrong = new Set(wrongTiles);
         newWrong.add(index);
@@ -180,7 +177,7 @@ export default function VisualMemoryGame() {
           grade: gradeInfo.grade,
           percentile: gradeInfo.percentile,
           comment: gradeInfo.comment,
-          gradeEmoji: gradeInfo.emoji,
+          gradeEmoji: gradeInfo.icon,
           scoreLabel: '레벨',
         }}
         onRetry={() => {
@@ -195,20 +192,24 @@ export default function VisualMemoryGame() {
   if (gameState === 'idle') {
     return (
       <div className="flex flex-col items-center justify-center py-12 sm:py-16 animate-fade-in-up">
-        <div className="text-7xl mb-6 animate-float">🧠</div>
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center mb-6 shadow-lg shadow-indigo-200 animate-float">
+          <Brain className="w-10 h-10" />
+        </div>
         <h2 className="text-xl font-bold text-slate-700 mb-3">시각 기억력 테스트</h2>
         <div className="text-slate-500 text-sm text-center mb-8 max-w-xs leading-relaxed space-y-1">
           <p>반짝이는 타일의 위치를 기억한 뒤</p>
           <p>같은 타일을 클릭하세요!</p>
-          <p className="text-xs text-slate-400 mt-2">
-            ❤️ 목숨 3개를 모두 잃으면 종료됩니다
+          <p className="text-xs text-slate-400 mt-2 flex items-center justify-center gap-1">
+            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+            목숨 3개를 모두 잃으면 종료됩니다
           </p>
         </div>
         <button
           onClick={startGame}
-          className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200"
+          className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 cursor-pointer"
         >
-          시작하기 🚀
+          <Play className="w-5 h-5 fill-current" />
+          시작하기
         </button>
       </div>
     );
@@ -231,17 +232,20 @@ export default function VisualMemoryGame() {
         className="flex items-center justify-between w-full px-1 mb-3"
         style={{ maxWidth: gridMaxWidth }}
       >
-        <div className="flex items-center gap-0.5">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <span
-              key={i}
-              className={`text-xl transition-all duration-300 ${
-                i < lives ? 'opacity-100' : 'opacity-20 grayscale'
-              } ${i === lives && lostLife ? 'animate-heart-pop' : ''}`}
-            >
-              ❤️
-            </span>
-          ))}
+        <div className="flex items-center gap-1.5">
+          {Array.from({ length: 3 }).map((_, i) => {
+            const alive = i < lives;
+            return (
+              <Heart
+                key={i}
+                className={`w-5 h-5 transition-all duration-300 ${
+                  alive
+                    ? 'text-rose-500 fill-rose-500'
+                    : 'text-slate-200 fill-slate-200'
+                } ${i === lives && lostLife ? 'animate-heart-pop' : ''}`}
+              />
+            );
+          })}
         </div>
         <div className="bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-bold border border-indigo-100">
           레벨 {level}
@@ -251,21 +255,24 @@ export default function VisualMemoryGame() {
       {/* 고정 높이 상태 메시지 (화면 덜컹거림 방지) */}
       <div className="h-7 flex items-center justify-center mb-2">
         {gameState === 'levelup' ? (
-          <span className="text-indigo-600 font-bold text-base animate-scale-in">
-            ✨ 레벨 {level} 클리어!
+          <span className="inline-flex items-center gap-1.5 text-indigo-600 font-bold text-base animate-scale-in">
+            <Sparkles className="w-4 h-4" />
+            레벨 {level} 클리어!
           </span>
         ) : gameState === 'showing' ? (
-          <span className="text-indigo-500 font-medium text-xs">
-            👀 타일 위치를 기억하세요...
+          <span className="inline-flex items-center gap-1.5 text-indigo-500 font-medium text-xs">
+            <Eye className="w-3.5 h-3.5" />
+            타일 위치를 기억하세요...
           </span>
         ) : (
-          <span className="text-slate-400 text-xs">
-            🎯 {activeTiles.size - selectedTiles.size}개 남음
+          <span className="inline-flex items-center gap-1.5 text-slate-400 text-xs">
+            <Target className="w-3.5 h-3.5" />
+            {activeTiles.size - selectedTiles.size}개 남음
           </span>
         )}
       </div>
 
-      {/* 게임 그리드 (key={level}로 격자 크기 전환 시 잔상/상태 완전 초기화) */}
+      {/* 게임 그리드 */}
       <div
         key={level}
         className={`grid ${gridGapClass} p-3 bg-slate-100/80 rounded-2xl backdrop-blur-sm mx-auto`}

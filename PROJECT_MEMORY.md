@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 4 — 전체 UI 이모지 제거 및 `lucide-react` SVG 아이콘 전면 적용 (2026-11-27)
+- `lucide-react` 설치 및 `src/components/TestIcon.tsx` 신설
+- `tests.ts`의 `icon` 필드를 이모지 대신 아이콘 키(`'brain'`, `'smartphone'` 등)로 전환
+- 헤더, 푸터, 메인, 카테고리 탭, 카드, 결과 카드(인스타 스토리 포함), 두 게임 전체, about/contact/privacy 페이지의 모든 UI 이모지를 Lucide SVG 아이콘으로 교체
+
 ### Chapter 3 — 2호 테스트 '스마트폰 도파민 & 실제 뇌 나이 측정기 (brain-age)' 추가 (2026-11-27)
 - `src/data/tests.ts`에 `brain-age` 추가, `src/app/test/[slug]/page.tsx` 레지스트리 등록
 - `ResultCard.tsx`에 `customScoreDisplay`, `customShareText` optional props 추가
@@ -62,3 +67,4 @@
 2. **매 작업 후 반드시 `README.md` 및 `PROJECT_MEMORY.md` 업데이트**: 변경 내역, 새 테스트 목록, 수정 파일, 다음 할 일을 챕터 번호를 올려가며 상세히 기록 후 함께 GitHub에 푸시할 것.
 3. **배포 전 검증**: `npm run build` 통과 확인 후 GitHub `main` 브랜치에 푸시 (Vercel 자동 배포).
 4. **도메인 & 애드센스**: 초기에는 Vercel 무료 도메인(`.vercel.app`)으로 운영하며, 테스트가 충분히 쌓이면 추후 자체 도메인 연결 후 애드센스 신청 예정.
+5. **UI 아이콘 절대 규칙 (사장님 요청)**: 웹사이트 UI(카드, 버튼, 헤더, 뱃지, 게임 화면 등)에 **절대 윈도우 기본 이모지(🧪, 🧠, 🔥, ❤️ 등)를 사용하지 말 것**. 반드시 `lucide-react` SVG 아이콘(`TestIcon.tsx` 포함)을 사용할 것. (단, 카톡/스레드 복사 텍스트 문자열 내부는 예외)

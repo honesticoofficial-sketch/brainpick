@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '개인정보처리방침 | 브레인픽',
@@ -9,8 +10,11 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-16">
       <article className="article-content bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-6 text-center">
-          🔒 개인정보처리방침
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-6 text-center flex items-center justify-center gap-2.5">
+          <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </span>
+          <span>개인정보처리방침</span>
         </h1>
         <p className="text-sm text-slate-400 text-center mb-8">
           최종 수정일: 2026-11-27

@@ -6,19 +6,20 @@ export interface TestInfo {
   title: string;
   description: string;
   category: Category;
-  icon: string;
+  icon: string; // Lucide icon key (e.g. 'brain', 'smartphone', 'zap', 'compass')
   isNew?: boolean;
   isHot?: boolean;
 }
 
 export const categories = [
-  { key: 'all', label: '전체' },
-  { key: 'brain', label: '🧠 두뇌·기억력' },
-  { key: 'sense', label: '⚡ 감각·반응속도' },
-  { key: 'personality', label: '🔮 소비·성향 진단' },
+  { key: 'all', label: '전체', icon: 'grid' },
+  { key: 'brain', label: '두뇌·기억력', icon: 'brain' },
+  { key: 'sense', label: '감각·반응속도', icon: 'zap' },
+  { key: 'personality', label: '소비·성향 진단', icon: 'compass' },
 ] as const;
 
 // ✅ 여기에 항목만 추가하면 메인 페이지와 추천 영역에 자동 반영됩니다!
+// ⚠️ UI에는 기본 이모지 대신 TestIcon 아이콘 키('brain', 'smartphone', 'zap', 'compass' 등)를 사용하세요.
 export const tests: TestInfo[] = [
   {
     id: 'visual-memory',
@@ -26,7 +27,7 @@ export const tests: TestInfo[] = [
     title: '시각 기억력 테스트',
     description: '반짝이는 타일을 기억하세요! 당신의 시각 기억력은 몇 단계까지?',
     category: 'brain',
-    icon: '🧠',
+    icon: 'brain',
     isHot: true,
   },
   {
@@ -35,7 +36,7 @@ export const tests: TestInfo[] = [
     title: '스마트폰 도파민 & 실제 뇌 나이 측정기',
     description: '3초 순간 기억력과 반응속도로 측정하는 내 진짜 뇌 나이',
     category: 'brain',
-    icon: '📱',
+    icon: 'smartphone',
     isNew: true,
   },
 ];

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Mail } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '문의하기 | 브레인픽',
@@ -9,8 +10,11 @@ export default function ContactPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 sm:py-16">
       <article className="article-content bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-6 text-center">
-          📬 문의하기
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-6 text-center flex items-center justify-center gap-2.5">
+          <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <Mail className="w-5 h-5" />
+          </span>
+          <span>문의하기</span>
         </h1>
 
         <h2>문의 및 제안</h2>
@@ -39,7 +43,7 @@ export default function ContactPage() {
         <p>
           &quot;이런 테스트가 있으면 좋겠다&quot;, &quot;이 부분이 불편하다&quot; 등
           어떤 의견이든 환영합니다. 여러분의 피드백이 브레인픽을 더 좋은 서비스로
-          만드는 데 큰 도움이 됩니다. 🙏
+          만드는 데 큰 도움이 됩니다.
         </p>
       </article>
     </div>

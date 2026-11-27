@@ -62,6 +62,11 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 4 (2026-11-27) — 전체 UI 아이콘을 세련된 SVG(`lucide-react`)로 전면 교체
+- **디자인 규칙 확정**: 윈도우 기본 이모지 대신 `lucide-react` 기반 벡터 아이콘 사용
+- `src/components/TestIcon.tsx` 공통 아이콘 컴포넌트 추가
+- 헤더, 푸터, 메인 히어로, 카테고리 탭, 테스트 카드(HOT/NEW 뱃지), 결과 카드, 인스타 스토리 카드, 시각 기억력 게임, 뇌 나이 측정기, 소개/문의/개인정보 페이지까지 전체 UI 이모지 제거 및 SVG 아이콘 적용 완료
+
 ### Chapter 3 (2026-11-27) — 2호 테스트 '스마트폰 도파민 & 실제 뇌 나이 측정기' 추가
 - `src/data/tests.ts`에 `brain-age` 테스트 등록 (`isNew: true`, 카테고리 `brain`)
 - `src/components/ResultCard.tsx` 확장: `customScoreDisplay`, `customShareText` 옵션 추가 (기존 테스트 100% 호환)

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FlaskConical } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -6,7 +7,7 @@ export default function Footer() {
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="text-base">🧪</span>
+            <FlaskConical className="w-4 h-4 text-indigo-500" />
             <span className="font-semibold text-slate-500">브레인픽</span>
             <span className="text-slate-300">|</span>
             <span>© 2026</span>

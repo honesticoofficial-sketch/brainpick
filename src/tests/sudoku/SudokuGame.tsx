@@ -10,6 +10,8 @@ import {
   Play,
   RotateCcw,
   AlertTriangle,
+  RefreshCw,
+  Check,
 } from 'lucide-react';
 import ResultCard from '@/components/ResultCard';
 import {
@@ -108,6 +110,13 @@ export default function SudokuGame() {
   const [isPaused, setIsPaused] = useState(false);
   const [status, setStatus] = useState<'playing' | 'failed' | 'won'>('playing');
 
+  // 시각적 손맛용 상태
+  const [popCell, setPopCell] = useState<number | null>(null);
+  const [shakeCell, setShakeCell] = useState<number | null>(null);
+  const [flashGroup, setFlashGroup] = useState<Set<number>>(new Set());
+  const [combo, setCombo] = useState(0);
+  const [isReady, setIsReady] = useState(false);
+
   const startNewGame = useCallback((diff: SudokuDifficulty) => {
     const puzzle = generateSudokuPuzzle(diff);
     setDifficulty(diff);
@@ -124,35 +133,49 @@ export default function SudokuGame() {
     setSeconds(0);
     setIsPaused(false);
     setStatus('playing');
+    setPopCell(null);
+    setShakeCell(null);
+    setFlashGroup(new Set());
+    setCombo(0);
+    setIsReady(true);
   }, []);
 
-  // 첫 마운트 시 퍼즐 생성
   useEffect(() => {
     startNewGame('easy');
   }, [startNewGame]);
 
-  // 경과 타이머
   useEffect(() => {
-    if (status !== 'playing' || isPaused) return;
+    if (!isReady || status !== 'playing' || isPaused) return;
     const id = setInterval(() => {
       setSeconds((s) => s + 1);
     }, 1000);
     return () => clearInterval(id);
-  }, [status, isPaused]);
+  }, [isReady, status, isPaused]);
 
-  // 숫자별 남은 개수 계산 (정답 기준 9개 - 현재 올바르게 채워진 개수)
-  const remainingCounts = useMemo(() => {
+  // 진행률 및 남은 숫자 개수 계산
+  const { remainingCounts, filledCorrectCount, totalEmptyInitial } = useMemo(() => {
     const counts = new Array(10).fill(9);
+    let filled = 0;
+    let emptyInit = 0;
     for (let i = 0; i < 81; i++) {
+      if (initialBoard[i] === 0) emptyInit++;
       const val = board[i];
       if (val >= 1 && val <= 9 && !wrongCells.has(i)) {
         counts[val] = Math.max(0, counts[val] - 1);
+        if (initialBoard[i] === 0 && val === solution[i]) {
+          filled++;
+        }
       }
     }
-    return counts;
-  }, [board, wrongCells]);
+    return {
+      remainingCounts: counts,
+      filledCorrectCount: filled,
+      totalEmptyInitial: emptyInit || 1,
+    };
+  }, [board, wrongCells, initialBoard, solution]);
 
-  // 클리어 체크
+  const progressPct = Math.round((filledCorrectCount / totalEmptyInitial) * 100);
+
   const checkWin = useCallback(
     (nextBoard: number[], nextWrong: Set<number>) => {
       if (nextWrong.size > 0) return false;
@@ -164,7 +187,67 @@ export default function SudokuGame() {
     [solution]
   );
 
-  // 같은 행/열/3x3 박스의 관련 메모 자동 제거
+  // 행/열/박스 완성 시 반짝임 효과
+  const triggerCompletionFlash = useCallback(
+    (nextBoard: number[], idx: number) => {
+      const row = Math.floor(idx / 9);
+      const col = idx % 9;
+      const boxR = Math.floor(row / 3) * 3;
+      const boxC = Math.floor(col / 3) * 3;
+
+      const flashSet = new Set<number>();
+
+      // 행 체크
+      let rowDone = true;
+      for (let c = 0; c < 9; c++) {
+        const i = row * 9 + c;
+        if (nextBoard[i] !== solution[i]) {
+          rowDone = false;
+          break;
+        }
+      }
+      if (rowDone) {
+        for (let c = 0; c < 9; c++) flashSet.add(row * 9 + c);
+      }
+
+      // 열 체크
+      let colDone = true;
+      for (let r = 0; r < 9; r++) {
+        const i = r * 9 + col;
+        if (nextBoard[i] !== solution[i]) {
+          colDone = false;
+          break;
+        }
+      }
+      if (colDone) {
+        for (let r = 0; r < 9; r++) flashSet.add(r * 9 + col);
+      }
+
+      // 3x3 박스 체크
+      let boxDone = true;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const i = (boxR + r) * 9 + (boxC + c);
+          if (nextBoard[i] !== solution[i]) {
+            boxDone = false;
+            break;
+          }
+        }
+      }
+      if (boxDone) {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) flashSet.add((boxR + r) * 9 + (boxC + c));
+        }
+      }
+
+      if (flashSet.size > 0) {
+        setFlashGroup(flashSet);
+        setTimeout(() => setFlashGroup(new Set()), 650);
+      }
+    },
+    [solution]
+  );
+
   const clearRelatedNotes = (
     prevNotes: number[][],
     idx: number,
@@ -188,14 +271,12 @@ export default function SudokuGame() {
     });
   };
 
-  // 숫자 입력 처리
   const handleNumberInput = useCallback(
     (num: number) => {
       if (status !== 'playing' || isPaused || selectedIdx === null) return;
-      if (initialBoard[selectedIdx] !== 0) return; // 초기 고정 칸 수정 불가
-      if (board[selectedIdx] === solution[selectedIdx]) return; // 이미 정답 맞힌 칸 보호
+      if (initialBoard[selectedIdx] !== 0) return;
+      if (board[selectedIdx] === solution[selectedIdx]) return;
 
-      // 히스토리 저장
       setHistory((prev) => [
         ...prev.slice(-49),
         {
@@ -205,7 +286,6 @@ export default function SudokuGame() {
       ]);
 
       if (notesMode) {
-        // 메모 모드 토글
         const nextBoard = [...board];
         if (nextBoard[selectedIdx] !== 0) {
           nextBoard[selectedIdx] = 0;
@@ -225,7 +305,6 @@ export default function SudokuGame() {
         return;
       }
 
-      // 일반 입력 모드
       const nextBoard = [...board];
       nextBoard[selectedIdx] = num;
       const nextWrong = new Set(wrongCells);
@@ -236,6 +315,11 @@ export default function SudokuGame() {
         setBoard(nextBoard);
         setWrongCells(nextWrong);
         setNotes(cleanedNotes);
+        setCombo((c) => c + 1);
+
+        setPopCell(selectedIdx);
+        setTimeout(() => setPopCell(null), 260);
+        triggerCompletionFlash(nextBoard, selectedIdx);
 
         if (checkWin(nextBoard, nextWrong)) {
           setStatus('won');
@@ -244,6 +328,10 @@ export default function SudokuGame() {
         nextWrong.add(selectedIdx);
         setBoard(nextBoard);
         setWrongCells(nextWrong);
+        setCombo(0);
+        setShakeCell(selectedIdx);
+        setTimeout(() => setShakeCell(null), 350);
+
         const nextMistakes = mistakes + 1;
         setMistakes(nextMistakes);
         if (nextMistakes >= 3) {
@@ -263,10 +351,10 @@ export default function SudokuGame() {
       wrongCells,
       mistakes,
       checkWin,
+      triggerCompletionFlash,
     ]
   );
 
-  // 지우개
   const handleErase = useCallback(() => {
     if (status !== 'playing' || isPaused || selectedIdx === null) return;
     if (initialBoard[selectedIdx] !== 0) return;
@@ -289,7 +377,6 @@ export default function SudokuGame() {
     setNotes(nextNotes);
   }, [status, isPaused, selectedIdx, initialBoard, board, solution, notes, wrongCells]);
 
-  // 실행 취소 (Undo)
   const handleUndo = useCallback(() => {
     if (status !== 'playing' || isPaused || history.length === 0) return;
     const last = history[history.length - 1];
@@ -306,7 +393,6 @@ export default function SudokuGame() {
     setWrongCells(nextWrong);
   }, [status, isPaused, history, solution]);
 
-  // 힌트
   const handleHint = useCallback(() => {
     if (status !== 'playing' || isPaused || hintsLeft <= 0) return;
 
@@ -336,6 +422,9 @@ export default function SudokuGame() {
     setWrongCells(nextWrong);
     setNotes(cleanedNotes);
     setHintsLeft((h) => h - 1);
+    setPopCell(targetIdx);
+    setTimeout(() => setPopCell(null), 260);
+    triggerCompletionFlash(nextBoard, targetIdx);
 
     if (checkWin(nextBoard, nextWrong)) {
       setStatus('won');
@@ -350,9 +439,9 @@ export default function SudokuGame() {
     notes,
     wrongCells,
     checkWin,
+    triggerCompletionFlash,
   ]);
 
-  // PC 키보드 지원
   useEffect(() => {
     if (status !== 'playing' || isPaused) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -419,36 +508,70 @@ export default function SudokuGame() {
 
   return (
     <div className="max-w-[460px] mx-auto select-none">
-      {/* 상단 상태 바 */}
-      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-        <select
-          value={difficulty}
-          onChange={(e) => startNewGame(e.target.value as SudokuDifficulty)}
-          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold text-slate-700 outline-none cursor-pointer border border-slate-200"
-          aria-label="난이도 선택"
-        >
-          {(Object.keys(DIFFICULTY_CONFIG) as SudokuDifficulty[]).map((key) => (
-            <option key={key} value={key}>
-              난이도: {DIFFICULTY_CONFIG[key].label}
-            </option>
-          ))}
-        </select>
+      {/* 1. 난이도 알약 탭 + 새 게임 버튼 */}
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-0.5">
+          {(Object.keys(DIFFICULTY_CONFIG) as SudokuDifficulty[]).map((key) => {
+            const active = difficulty === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => startNewGame(key)}
+                className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-white text-indigo-600 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {DIFFICULTY_CONFIG[key].label}
+              </button>
+            );
+          })}
+        </div>
 
-        <div className="flex items-center gap-3 text-xs sm:text-sm font-bold">
-          <span
-            className={`${
-              mistakes >= 2 ? 'text-rose-600' : 'text-slate-600'
-            }`}
-          >
-            실수 {mistakes}/3
+        <button
+          type="button"
+          onClick={() => startNewGame(difficulty)}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer"
+          title="새 퍼즐 시작"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          새 게임
+        </button>
+      </div>
+
+      {/* 2. 상태 바: 실수 / 진행률 / 콤보 / 타이머 / 일시정지 */}
+      <div className="flex items-center justify-between gap-2 mb-2.5 px-0.5">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+            <span className="text-[11px] font-bold text-slate-500">실수</span>
+            <span
+              className={`text-xs font-black ${
+                mistakes >= 2 ? 'text-rose-600' : 'text-slate-800'
+              }`}
+            >
+              {mistakes}/3
+            </span>
+          </div>
+          {combo >= 3 && (
+            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold animate-scale-in">
+              {combo} 콤보!
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-bold text-slate-400">
+            {progressPct}%
           </span>
-          <span className="font-mono text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
+          <span className="font-mono text-xs sm:text-sm font-extrabold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">
             {formatTime(seconds)}
           </span>
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
-            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
             aria-label={isPaused ? '재개' : '일시정지'}
           >
             {isPaused ? (
@@ -460,91 +583,120 @@ export default function SudokuGame() {
         </div>
       </div>
 
-      {/* 9x9 스도쿠 보드 */}
-      <div className="relative aspect-square w-full bg-slate-800 p-[2px] rounded-xl overflow-hidden shadow-sm">
-        <div className="grid grid-cols-9 grid-rows-9 w-full h-full bg-slate-300">
-          {board.map((val, idx) => {
-            const r = Math.floor(idx / 9);
-            const c = idx % 9;
-            const boxR = Math.floor(r / 3);
-            const boxC = Math.floor(c / 3);
+      {/* 진행률 바 */}
+      <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+        <div
+          className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
 
-            const isFixed = initialBoard[idx] !== 0;
-            const isSelected = selectedIdx === idx;
-            const isWrong = wrongCells.has(idx);
-            const isSameNumber =
-              selectedValue !== 0 && val === selectedValue && !isWrong;
-            const isRelated =
-              selectedIdx !== null &&
-              (r === selRow ||
-                c === selCol ||
-                (boxR === selBoxR && boxC === selBoxC));
-
-            let bgClass = 'bg-white hover:bg-slate-50';
-            if (isSelected) bgClass = 'bg-indigo-200/90';
-            else if (isSameNumber) bgClass = 'bg-indigo-100';
-            else if (isRelated) bgClass = 'bg-slate-100';
-
-            // 3x3 굵은 경계선
-            const borderRight =
-              c === 2 || c === 5
-                ? 'border-r-2 border-r-slate-800'
-                : c === 8
-                ? ''
-                : 'border-r border-r-slate-200';
-            const borderBottom =
-              r === 2 || r === 5
-                ? 'border-b-2 border-b-slate-800'
-                : r === 8
-                ? ''
-                : 'border-b border-b-slate-200';
-
-            const cellNotes = notes[idx];
+      {/* 3. 9x9 스도쿠 보드 (3x3 서브그리드 2px 칼각 구분) */}
+      <div className="relative aspect-square w-full bg-slate-800 p-[2.5px] rounded-xl overflow-hidden shadow-md">
+        <div className="grid grid-cols-3 grid-rows-3 gap-[2.5px] w-full h-full bg-slate-800">
+          {Array.from({ length: 9 }).map((_, boxIndex) => {
+            const boxR = Math.floor(boxIndex / 3);
+            const boxC = boxIndex % 3;
 
             return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setSelectedIdx(idx)}
-                className={`relative flex items-center justify-center w-full h-full ${bgClass} ${borderRight} ${borderBottom} transition-colors cursor-pointer`}
+              <div
+                key={boxIndex}
+                className="grid grid-cols-3 grid-rows-3 gap-[1px] bg-slate-200"
               >
-                {val !== 0 ? (
-                  <span
-                    className={`text-base sm:text-xl font-extrabold ${
-                      isWrong
-                        ? 'text-rose-500'
-                        : isFixed
-                        ? 'text-slate-900'
-                        : 'text-indigo-600'
-                    }`}
-                  >
-                    {val}
-                  </span>
-                ) : cellNotes.length > 0 ? (
-                  <div className="grid grid-cols-3 grid-rows-3 w-full h-full p-[1px]">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                      <span
-                        key={n}
-                        className="flex items-center justify-center text-[8px] sm:text-[10px] leading-none font-semibold text-slate-500"
-                      >
-                        {cellNotes.includes(n) ? n : ''}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-              </button>
+                {Array.from({ length: 9 }).map((__, cellInBox) => {
+                  const r = boxR * 3 + Math.floor(cellInBox / 3);
+                  const c = boxC * 3 + (cellInBox % 3);
+                  const idx = r * 9 + c;
+
+                  const val = board[idx];
+                  const isFixed = initialBoard[idx] !== 0;
+                  const isSelected = selectedIdx === idx;
+                  const isWrong = wrongCells.has(idx);
+                  const isSameNumber =
+                    selectedValue !== 0 && val === selectedValue && !isWrong;
+                  const isRelated =
+                    selectedIdx !== null &&
+                    (r === selRow ||
+                      c === selCol ||
+                      (boxR === selBoxR && boxC === selBoxC));
+                  const isFlashing = flashGroup.has(idx);
+
+                  let bgClass = 'bg-white hover:bg-slate-50';
+                  if (isFlashing) {
+                    bgClass = 'bg-emerald-100';
+                  } else if (isSelected) {
+                    bgClass = 'bg-indigo-200 ring-2 ring-inset ring-indigo-600 z-[1]';
+                  } else if (isWrong) {
+                    bgClass = 'bg-rose-50';
+                  } else if (isSameNumber) {
+                    bgClass = 'bg-indigo-100/90';
+                  } else if (isRelated) {
+                    bgClass = 'bg-slate-100/85';
+                  }
+
+                  const cellNotes = notes[idx];
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedIdx(idx)}
+                      className={`relative flex items-center justify-center w-full h-full ${bgClass} transition-colors duration-100 cursor-pointer ${
+                        shakeCell === idx ? 'animate-shake' : ''
+                      } ${popCell === idx ? 'animate-tile-reveal' : ''}`}
+                    >
+                      {val !== 0 ? (
+                        <span
+                          className={`text-lg sm:text-[22px] leading-none font-extrabold ${
+                            isWrong
+                              ? 'text-rose-600'
+                              : isFixed
+                              ? 'text-slate-900'
+                              : 'text-indigo-600'
+                          }`}
+                        >
+                          {val}
+                        </span>
+                      ) : cellNotes.length > 0 ? (
+                        <div className="grid grid-cols-3 grid-rows-3 w-full h-full p-[2px]">
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+                            const hasNote = cellNotes.includes(n);
+                            const highlightNote =
+                              hasNote && selectedValue !== 0 && selectedValue === n;
+                            return (
+                              <span
+                                key={n}
+                                className={`flex items-center justify-center text-[8px] sm:text-[10px] leading-none font-bold rounded-[2px] ${
+                                  highlightNote
+                                    ? 'text-indigo-700 bg-indigo-200/80 font-black'
+                                    : 'text-slate-500'
+                                }`}
+                              >
+                                {hasNote ? n : ''}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </div>
 
         {/* 일시정지 오버레이 */}
         {isPaused && status === 'playing' && (
-          <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-xs flex flex-col items-center justify-center text-white z-10">
-            <p className="text-lg font-extrabold mb-3">일시정지 중</p>
+          <div className="absolute inset-0 bg-slate-900/92 backdrop-blur-xs flex flex-col items-center justify-center text-white z-10">
+            <p className="text-lg font-extrabold mb-1">일시정지 중</p>
+            <p className="text-xs text-slate-400 mb-4">
+              {DIFFICULTY_CONFIG[difficulty].label} · {formatTime(seconds)}
+            </p>
             <button
               type="button"
               onClick={() => setIsPaused(false)}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold text-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold text-sm cursor-pointer shadow-lg"
             >
               <Play className="w-4 h-4 fill-current" />
               계속하기
@@ -552,20 +704,20 @@ export default function SudokuGame() {
           </div>
         )}
 
-        {/* 게임 오버 (실수 3회) 오버레이 */}
+        {/* 게임 오버 오버레이 */}
         {status === 'failed' && (
-          <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-xs flex flex-col items-center justify-center text-white p-6 text-center z-20 animate-scale-in">
+          <div className="absolute inset-0 bg-slate-900/92 backdrop-blur-xs flex flex-col items-center justify-center text-white p-6 text-center z-20 animate-scale-in">
             <div className="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
               <AlertTriangle className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-extrabold mb-1">게임 오버!</h3>
+            <h3 className="text-xl font-extrabold mb-1">실수 3회 초과!</h3>
             <p className="text-xs sm:text-sm text-slate-300 mb-5">
-              실수 3회를 모두 사용했어요. 다시 도전해 보세요!
+              아쉽지만 이번 판은 여기까지예요. 다시 도전해 볼까요?
             </p>
             <button
               type="button"
               onClick={() => startNewGame(difficulty)}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold text-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold text-sm cursor-pointer shadow-lg"
             >
               <RotateCcw className="w-4 h-4" />
               새 게임 도전하기
@@ -574,8 +726,8 @@ export default function SudokuGame() {
         )}
       </div>
 
-      {/* 하단 컨트롤 툴바 (4개 버튼) */}
-      <div className="grid grid-cols-4 gap-2 my-4">
+      {/* 4. 하단 컨트롤 툴바 (4개 버튼) */}
+      <div className="grid grid-cols-4 gap-2 my-3.5">
         <button
           type="button"
           onClick={handleUndo}
@@ -604,10 +756,17 @@ export default function SudokuGame() {
               : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
           }`}
         >
-          <Pencil className="w-4 h-4 mb-1" />
-          <span className="text-[11px] font-bold">
-            메모 {notesMode ? 'ON' : 'OFF'}
+          <span
+            className={`absolute top-1.5 right-1.5 px-1.5 py-[1px] rounded-full text-[9px] font-black ${
+              notesMode
+                ? 'bg-white text-indigo-600'
+                : 'bg-slate-300/80 text-slate-600'
+            }`}
+          >
+            {notesMode ? 'ON' : 'OFF'}
           </span>
+          <Pencil className="w-4 h-4 mb-1" />
+          <span className="text-[11px] font-bold">메모</span>
         </button>
 
         <button
@@ -616,41 +775,55 @@ export default function SudokuGame() {
           disabled={hintsLeft <= 0}
           className="relative flex flex-col items-center justify-center py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 transition-colors cursor-pointer"
         >
+          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black flex items-center justify-center">
+            {hintsLeft}
+          </span>
           <Lightbulb className="w-4 h-4 mb-1 text-amber-500" />
-          <span className="text-[11px] font-bold">힌트 ({hintsLeft})</span>
+          <span className="text-[11px] font-bold">힌트</span>
         </button>
       </div>
 
-      {/* 하단 숫자 패드 (1~9) + 남은 입력 개수 */}
+      {/* 5. 하단 숫자 패드 (1~9) */}
       <div className="grid grid-cols-9 gap-1.5">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
           const left = remainingCounts[num];
           const done = left <= 0;
+          const isSameSelected = selectedValue === num;
           return (
             <button
               key={num}
               type="button"
               disabled={done}
               onClick={() => handleNumberInput(num)}
-              className={`flex flex-col items-center justify-center py-2 sm:py-2.5 rounded-xl border transition-all ${
+              className={`flex flex-col items-center justify-center py-2 sm:py-2.5 rounded-xl border-2 transition-all ${
                 done
                   ? 'bg-slate-50 border-slate-100 text-slate-300 cursor-default'
-                  : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800 active:scale-95 shadow-2xs cursor-pointer'
+                  : isSameSelected
+                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm active:scale-95 cursor-pointer'
+                  : 'bg-white hover:bg-indigo-50 border-slate-200 border-b-[3px] text-slate-800 active:scale-95 cursor-pointer'
               }`}
             >
-              <span className="text-base sm:text-lg font-extrabold leading-none mb-0.5">
+              <span className="text-base sm:text-lg font-black leading-none mb-1">
                 {num}
               </span>
-              <span className="text-[9px] font-semibold text-slate-400">
-                {done ? '완료' : left}
-              </span>
+              {done ? (
+                <Check className="w-3 h-3 text-emerald-500" />
+              ) : (
+                <span
+                  className={`text-[9px] font-bold ${
+                    isSameSelected ? 'text-indigo-100' : 'text-slate-400'
+                  }`}
+                >
+                  {left}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
       <p className="hidden sm:block text-center text-[11px] text-slate-400 mt-3">
-        단축키: 방향키 이동 · 숫자 1~9 입력 · Backspace 지우기 · N 메모 모드 전환
+        단축키: 방향키 이동 · 숫자 1~9 입력 · Backspace 지우기 · N 메모 전환
       </p>
     </div>
   );

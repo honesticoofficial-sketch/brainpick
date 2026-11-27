@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🧪 브레인픽 (BrainPick) - 두뇌·성향 테스트 플랫폼
 
-## Getting Started
+지락실(jiraksil.com) 스타일의 다양한 미니 테스트와 두뇌·성향 게임을 무한대로 추가할 수 있는 **Next.js (App Router) + TypeScript + Tailwind CSS** 기반 웹 플랫폼입니다.  
+모바일(인스타·스레드 인앱 브라우저) 및 PC 완벽 반응형 지원, 결과 이미지 저장 및 SNS 공유 기능, 애드센스 승인용 구조가 기본 탑재되어 있습니다.
 
-First, run the development server:
+> ⚠️ **중요 안내 (다른 프로젝트와 완전 분리됨)**  
+> 이 저장소(`brainpick`)는 기존 시세관리 시스템(`phone-price`)과 **완전히 별개의 프로젝트**입니다. 서로 어떠한 코드나 데이터도 공유하지 않습니다.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🛠 기술 스택
+- **Framework**: Next.js 16 (App Router, Turbopack)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4 + 커스텀 애니메이션 (`globals.css`)
+- **이미지 캡처**: `html-to-image` (인스타 스토리용 9:16 세로형 PNG 저장)
+- **배포**: GitHub → Vercel 자동 배포
+
+---
+
+## 📂 폴더 구조
+
+```text
+src/
+├── app/
+│   ├── layout.tsx              # 공통 루트 레이아웃 (Noto Sans KR, Header/Footer, SEO 메타데이터)
+│   ├── globals.css             # Tailwind v4 설정 + 애니메이션 + 아티클 타이포그래피
+│   ├── page.tsx                # 메인 허브 페이지 (/)
+│   ├── test/[slug]/page.tsx    # 개별 테스트 공통 레이아웃 (게임/SEO 레지스트리 포함)
+│   ├── about/page.tsx          # 서비스 소개 (/about)
+│   ├── contact/page.tsx        # 문의하기 (/contact)
+│   └── privacy/page.tsx        # 개인정보처리방침 (/privacy - 애드센스 쿠키 안내 포함)
+├── components/
+│   ├── Header.tsx              # 상단 브랜드 헤더
+│   ├── Footer.tsx              # 하단 푸터 (소개/문의/개인정보 링크)
+│   ├── TestHub.tsx             # 카테고리 필터 탭 + 테스트 카드 그리드
+│   ├── TestCard.tsx            # 개별 테스트 카드 (HOT/NEW 뱃지, 아이콘)
+│   ├── AdBanner.tsx            # 애드센스 배너 예약 공간 (top 90px / mid 250px)
+│   ├── RecommendedTests.tsx    # 하단 다른 테스트 추천 영역
+│   └── ResultCard.tsx          # 공통 결과 카드 (인스타 이미지 저장 + 공유 문구 복사 + 토스트)
+├── data/
+│   └── tests.ts                # ⭐ 테스트 메타데이터 중앙 관리 배열
+└── tests/
+    └── visual-memory/          # 1번 테스트: 시각 기억력 테스트
+        ├── VisualMemoryGame.tsx
+        └── SEOContent.tsx
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ➕ 새 테스트 추가하는 방법
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **`src/data/tests.ts`** 의 `tests` 배열에 새 테스트 메타데이터(`id`, `slug`, `title`, `description`, `category`, `icon`, `isNew`/`isHot`)를 추가합니다.
+   - 추가 즉시 메인 허브 페이지와 다른 테스트 하단의 '추천 테스트' 영역에 자동 반영됩니다.
+2. **`src/tests/<slug>/`** 폴더를 만들고 게임 컴포넌트와 `SEOContent.tsx`(1,200자 이상 권장)를 작성합니다.
+   - 게임 종료 시 `ResultCard` 컴포넌트를 렌더링하여 점수/등급/상위%/한줄코멘트를 전달합니다.
+3. **`src/app/test/[slug]/page.tsx`** 의 `gameComponents` 와 `seoComponents` 객체에 새 `<slug>`를 등록합니다.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📝 작업 히스토리 (최근 업데이트)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Chapter 1 (2026-11-27) — 초기 플랫폼 구축 및 1호 테스트 배포
+- Next.js 16 + TypeScript + Tailwind CSS 기반 `brainpick` 플랫폼 구축
+- 중앙 테스트 관리(`src/data/tests.ts`), 메인 허브(`/`) 카테고리 필터(전체, 두뇌·기억력, 감각·반응속도, 소비·성향 진단) 구현
+- 개별 테스트 공통 레이아웃(`/test/[slug]`) 및 상단(90px)·중단(250px) 애드센스 예약 공간, 추천 테스트 꼬리 물기 구현
+- 공통 결과 카드(`ResultCard.tsx`): `html-to-image` 기반 9:16 인스타 스토리 PNG 저장, 스레드·카톡 공유 문구 클립보드 복사 및 토스트 알림 구현
+- 1호 샘플 테스트 **시각 기억력 테스트 (`visual-memory`)** 구현 (3×3 → 7×7 확장, 목숨 3개, 등급 체계, 1,200자+ SEO 가이드 포함)
+- 애드센스 승인 필수 페이지 3종(`/about`, `/contact`, `/privacy`) 및 푸터 구현
+- GitHub 새 저장소(`honesticoofficial-sketch/brainpick`) 생성 및 Vercel 배포 완료
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 💻 개발 환경 참고 (초기화 후 재시작 시 AI 참고용)
+- 사용자 OS: Windows (재부팅 시 로컬 환경이 초기화될 수 있음)
+- 로컬에 Node.js나 `git`이 없을 수 있으므로, 필요 시 Node.js 포터블(`v20.18.0` 등)을 설치하거나 GitHub REST API(`https://api.github.com/repos/honesticoofficial-sketch/brainpick/...`)를 통해 파일을 읽고 푸시할 수 있습니다.
+- 세부 인수인계 내역은 `PROJECT_MEMORY.md` 파일을 함께 참고하세요.

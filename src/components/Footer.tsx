@@ -9,7 +9,7 @@ export default function Footer() {
             <span className="text-base">🧪</span>
             <span className="font-semibold text-slate-500">브레인픽</span>
             <span className="text-slate-300">|</span>
-            <span>© 2024</span>
+            <span>© 2026</span>
           </div>
           <nav className="flex gap-6">
             <Link

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           🔒 개인정보처리방침
         </h1>
         <p className="text-sm text-slate-400 text-center mb-8">
-          최종 수정일: 2024-01-01
+          최종 수정일: 2026-11-27
         </p>
 
         <h2>1. 개인정보의 수집 및 이용 목적</h2>

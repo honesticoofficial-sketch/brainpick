@@ -156,7 +156,7 @@ export default function ResultCard({
           {result.comment}
         </div>
         <div style={{ marginTop: 'auto', fontSize: 11, opacity: 0.5 }}>
-          brainpick.vercel.app
+          {typeof window !== 'undefined' ? window.location.host : 'brainpick'}
         </div>
       </div>
 

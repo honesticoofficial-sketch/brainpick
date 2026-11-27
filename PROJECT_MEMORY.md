@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 6 — 캐주얼 오락실 UI 개편 및 카드 게임 프리뷰 추가 (2026-11-27)
+- `src/components/GamePreview.tsx` 추가: 각 테스트 카드에 실제 게임 화면 축소 미리보기 노출
+- `TestCard.tsx`, `page.tsx`, `Header.tsx`: 딱딱한 랩실 톤을 벗고 캐주얼 오락실 스타일(2px 보더, 직관적인 플레이 버튼, 상단 바로가기)로 개편
+- 앞으로 새 테스트 추가 시 `GamePreview.tsx`에도 해당 `slug`의 미니 게임 화면 프리뷰를 함께 추가할 것
+
 ### Chapter 5 — 뇌 나이 측정기 3라운드 이후 정지 버그 수정 (2026-11-27)
 - `BrainAgeGame.tsx`에서 `stroop-play` `useEffect` cleanup이 `clearTimers()`를 호출해 `advanceAfterFeedback`이 등록한 라운드 전환 `timerRef`를 취소시키던 문제 해결 (interval id만 독립적으로 `clearInterval` 처리)
 

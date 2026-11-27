@@ -62,6 +62,10 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 6 (2026-11-27) — 캐주얼 오락실 스타일 개편 & 카드 내 게임 화면 프리뷰 적용
+- `src/components/GamePreview.tsx` 추가: 메인/추천 카드 상단에 실제 게임 화면 축소 미리보기(3×3 격자, 5라운드 미니 카드 등) 표시
+- `src/components/TestCard.tsx`, `src/app/page.tsx`, `src/components/Header.tsx`: 지락실(jiraksil.com) 감성의 친근하고 캐주얼한 오락실 스타일로 UI 개편 (2px 보더, '플레이하기' 버튼, 'NEW 뇌나이' 바로가기 등)
+
 ### Chapter 5 (2026-11-27) — 뇌 나이 측정기 3라운드 이후 멈춤 버그 수정
 - `src/tests/brain-age/BrainAgeGame.tsx`: 스트룹 라운드(`stroop-play`) 종료 시 `useEffect` cleanup이 `clearTimers()`를 호출하여 다음 라운드로 넘어가는 `setTimeout`까지 지워버리던 버그 수정 (`clearInterval`만 개별 정리하도록 분리)
 

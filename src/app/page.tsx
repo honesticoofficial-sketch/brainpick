@@ -1,26 +1,26 @@
 import TestHub from '@/components/TestHub';
-import { Sparkles } from 'lucide-react';
+import { Gamepad2 } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
-      {/* Hero Section */}
-      <section className="text-center mb-10 animate-fade-in-up">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-bold mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          BRAINPICK LABS
+    <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+      {/* 캐주얼 오락실 스타일 히어로 배너 */}
+      <section className="bg-white rounded-3xl border-2 border-slate-200/80 shadow-sm p-6 sm:p-8 text-center mb-8 animate-fade-in-up">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-3">
+          <Gamepad2 className="w-4 h-4" />
+          로그인 없이 바로 1분 컷!
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-800 mb-3 leading-tight tracking-tight">
-          두뇌·성향 테스트 모음
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-800 mb-2.5 leading-tight tracking-tight">
+          심심할 때 딱! 두뇌·성향 미니 오락실
         </h1>
-        <p className="text-slate-500 text-sm sm:text-base max-w-md mx-auto">
-          다양한 미니 테스트로 나의 두뇌 능력과 성향을 확인하고,
+        <p className="text-slate-500 text-sm sm:text-base max-w-lg mx-auto">
+          기억력, 반응속도, 도파민 수치까지 가볍게 테스트하고
           <br className="hidden sm:block" />
-          결과를 친구와 공유해보세요!
+          결과 카드 뽑아서 친구들이랑 내기해 보세요!
         </p>
       </section>
 
-      {/* Test Grid */}
+      {/* 테스트 목록 */}
       <TestHub />
     </div>
   );

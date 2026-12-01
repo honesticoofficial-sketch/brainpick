@@ -31,6 +31,10 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 27 — '해적으로 살아남기' 시네마틱 자동 재생 회상 스토리 릴 개편 (2026-12-01)
+- `VoyageReplayModal.tsx` & `PirateSurvivalGame.tsx`: 하단 이전/다음 수동 버튼 제거 후 상단 `[logs.length + 1]` 분할 프로그레스 바(턴당 3.8초 `requestAnimationFrame` 자동 진행, 좌 30% 이전/우 70% 다음 탭, 상단 `[Pause/Play]` 토글) 구현; 켄 번즈 줌(`scale(1.0→1.07)`), 암전 페이드, 0.0s/0.4s/0.9s/1.5s 자막 순차 등장, 치명상·사망 핏빛 비네트 및 대성공 황금빛 광채 적용; 마지막 턴 후 `ending`/`finalAge`/`finalShipLevel` 기반 피날레 클라이맥스 슬라이드 자동 연결 및 완료 시 `[회상 다시 재생]`/`[닫기]` 제공
+- `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인
+
 ### Chapter 26 — '해적으로 살아남기' 2줄 본문 리라이팅·선택지 1줄 메타 통합·역사 노트 최하단 배치 (2026-12-01)
 - `eaEvents.json`, `worldEvents.json`, `bossEvents.json`: 전체 50종 `description`에서 장황한 선택지 복선 문장을 제거하고 `[1문장 현장 상황]\n\n[1문장 핵심 갈등]` 2줄 구조로 리라이팅, 200개 `choice.text`를 최대 27자 한 줄 행동으로 압축
 - `pirateData.ts` & `PirateSurvivalGame.tsx`: `getChoiceStatPreview`를 `ChoiceRiskBadge`(`낮음`/`보통`/`높음`/`즉사 위험` 단일 표기) + `rewardText`(`핵심 보상: ...`) 구조로 개편하고 빨간 위기 알약 배지·중복 즉사 문구 제거, `whitespace-pre-line` 적용 및 `[역사 기록 노트]`를 카드 최하단(`bg-slate-800/40 text-slate-400`)으로 이동

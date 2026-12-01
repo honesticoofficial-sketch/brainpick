@@ -2038,6 +2038,9 @@ export default function PirateSurvivalGame() {
         sailStyle={background.sailStyle}
         pirateFullName={pirateName.fullName}
         endingTitle={ending?.title || '항해 기록'}
+        ending={ending}
+        finalAge={age}
+        finalShipLevel={shipLevel}
       />
 
       {/* 토스트 알림 */}

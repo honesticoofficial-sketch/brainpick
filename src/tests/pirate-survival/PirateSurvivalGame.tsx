@@ -25,12 +25,17 @@ import {
   Flame,
 } from 'lucide-react';
 import PirateSceneSVG from './PirateSceneSVG';
+import ShipIllustration from './ShipIllustration';
+import WeaponIllustration from './WeaponIllustration';
 import {
   SEA_REGIONS,
   PIRATE_BACKGROUNDS,
+  PIRATE_EPITHETS,
+  REGION_BASE_NAMES,
   clampStat,
   getShipSpec,
   getWeaponSpec,
+  generatePirateName,
   generateInitialSetup,
   pickNextPirateEvent,
   rollChoiceOutcome,
@@ -96,6 +101,15 @@ export default function PirateSurvivalGame() {
   const [background, setBackground] = useState<PirateBackgroundSpec>(
     PIRATE_BACKGROUNDS[0]
   );
+  const [pirateName, setPirateName] = useState<{
+    epithet: string;
+    baseName: string;
+    fullName: string;
+  }>({
+    epithet: PIRATE_EPITHETS[0],
+    baseName: REGION_BASE_NAMES.ea[0],
+    fullName: `'${PIRATE_EPITHETS[0]}' ${REGION_BASE_NAMES.ea[0]}`,
+  });
   const [slotStep, setSlotStep] = useState(0);
 
   // 5대 스탯 + 20단계 함선 + 10단계 무기 + 보물 장비
@@ -125,6 +139,8 @@ export default function PirateSurvivalGame() {
   const [screenShake, setScreenShake] = useState(false);
   const [bloodVignette, setBloodVignette] = useState(false);
   const [goldGlow, setGoldGlow] = useState(false);
+  const [shipUpFlash, setShipUpFlash] = useState(false);
+  const [weaponUpFlash, setWeaponUpFlash] = useState(false);
 
   const [copied, setCopied] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -195,13 +211,19 @@ export default function PirateSurvivalGame() {
     setScreenShake(false);
     setBloodVignette(false);
     setGoldGlow(false);
+    setShipUpFlash(false);
+    setWeaponUpFlash(false);
     usedIdsRef.current = new Set();
 
     let locked = 0;
     rollIntervalRef.current = setInterval(() => {
       if (locked < 1) setAge(15 + Math.floor(Math.random() * 31));
       if (locked < 2) {
-        setRegion(SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)]);
+        const randReg = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
+        setRegion(randReg);
+        if (locked < 4) setPirateName(generatePirateName(randReg.id));
+      } else if (locked < 4) {
+        setPirateName(generatePirateName(setup.region.id));
       }
       if (locked < 3) {
         setBackground(
@@ -217,36 +239,43 @@ export default function PirateSurvivalGame() {
       setAge(setup.age);
       setStartAge(setup.age);
       setSlotStep(1);
-    }, 320);
+    }, 280);
 
     const t2 = setTimeout(() => {
       locked = 2;
       setRegion(setup.region);
       setSlotStep(2);
-    }, 660);
+    }, 580);
 
     const t3 = setTimeout(() => {
       locked = 3;
       setBackground(setup.background);
       setSlotStep(3);
-    }, 980);
+    }, 880);
 
     const t4 = setTimeout(() => {
+      locked = 4;
+      setPirateName(setup.pirateName);
+      setSlotStep(4);
+    }, 1160);
+
+    const t5 = setTimeout(() => {
       clearAllTimers();
       setAge(setup.age);
       setStartAge(setup.age);
       setRegion(setup.region);
       setBackground(setup.background);
+      setPirateName(setup.pirateName);
       setGold(setup.gold);
       setHp(setup.hp);
       setHull(setup.hull);
       setLoyalty(setup.loyalty);
       setInfamy(setup.infamy);
-      setSlotStep(4);
+      setSlotStep(5);
       setPhase('ready');
-    }, 1260);
+    }, 1420);
 
-    timersRef.current = [t1, t2, t3, t4];
+    timersRef.current = [t1, t2, t3, t4, t5];
   };
 
   const beginFirstTurn = () => {
@@ -306,6 +335,8 @@ export default function PirateSurvivalGame() {
     setGold((g) => g - shipSpec.upgradeCost);
     setShipLevel(nextLvl);
     setHull((h) => clampStat(h + Math.max(15, hullDiff), nextSpec.maxHull));
+    setShipUpFlash(true);
+    timersRef.current.push(setTimeout(() => setShipUpFlash(false), 900));
     triggerJuice('gold');
     showToast(`${nextSpec.name} 개조 완료!`);
   };
@@ -323,6 +354,8 @@ export default function PirateSurvivalGame() {
     const nextSpec = getWeaponSpec(nextLvl);
     setGold((g) => g - weaponSpec.upgradeCost);
     setWeaponLevel(nextLvl);
+    setWeaponUpFlash(true);
+    timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
     triggerJuice('gold');
     showToast(`${nextSpec.name} 장착 완료!`);
   };
@@ -399,6 +432,8 @@ export default function PirateSurvivalGame() {
         } else if (rolled.bonusWeaponUp && weaponLevel < 10) {
           const up = weaponLevel + 1;
           setWeaponLevel(up);
+          setWeaponUpFlash(true);
+          timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
           showToast(`전리품 무구 획득: ${getWeaponSpec(up).name}!`);
         }
 
@@ -441,6 +476,7 @@ export default function PirateSurvivalGame() {
     const res = evaluatePirateEnding({
       reason,
       deathReasonText,
+      lastSceneType: currentEvent?.sceneType,
       gold,
       infamy,
       age,
@@ -476,6 +512,12 @@ export default function PirateSurvivalGame() {
     setSelectedChoiceText(null);
   };
 
+  const survivalYears = Math.max(0, age - startAge);
+  const survivalDurationLabel =
+    survivalYears === 0
+      ? `${turn}턴 만에 단명`
+      : `${turn}턴 (${survivalYears}년 항해)`;
+
   const handleCopyResult = async () => {
     if (!ending) return;
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -483,6 +525,7 @@ export default function PirateSurvivalGame() {
     const lines = [
       '[브레인픽 해적으로 살아남기 항해 결산]',
       '',
+      `해적 명호: ${pirateName.fullName}`,
       `출항: ${startAge}세 · ${region.name} (${background.name})`,
       `결과: ${ending.title} (${ending.subtitle})`,
     ];
@@ -494,7 +537,7 @@ export default function PirateSurvivalGame() {
     lines.push(
       `최종 함선 등급: ${shipSpec.name}`,
       `최종 무기 등급: ${weaponSpec.name}`,
-      `생존 기록: ${turn}턴 생존 (${age - startAge}년 항해)`,
+      `생존 기록: ${survivalDurationLabel}`,
       `최종 스탯: 은화 ${gold}냥 / 체력 ${hp}% / 내구도 ${hull}% / 충성도 ${loyalty}% / 악명 ${infamy}`,
       '',
       `나도 출항하기: ${url}`
@@ -589,8 +632,23 @@ export default function PirateSurvivalGame() {
             </span>
           </div>
 
-          {/* 잘림 없는 반응형 카드 3종 (height auto, no truncate / line-clamp) */}
+          {/* 잘림 없는 반응형 카드 (해적 명호 + 나이/해역/배경) */}
           <div className="grid grid-cols-1 gap-2.5">
+            <div
+              className={`rounded-2xl border p-4 text-center transition-all ${
+                slotStep >= 4
+                  ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/50 border-amber-400/70 text-[#F8FAFC] shadow-md shadow-amber-500/10'
+                  : 'bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              <div className="text-[11px] font-extrabold text-amber-300 mb-1">
+                선장의 운명적 명호 (별호 + 본명)
+              </div>
+              <div className="text-lg sm:text-xl font-black text-[#F8FAFC] tracking-tight">
+                {pirateName.fullName}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div
                 className={`rounded-2xl border p-4 transition-all ${
@@ -731,12 +789,12 @@ export default function PirateSurvivalGame() {
               sailStyle={background.sailStyle}
               isBoss={Boolean(currentEvent.isBoss)}
             />
-            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-white text-[10px] font-extrabold">
-                {turn}턴 · {age}세
+            <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 flex-wrap pointer-events-none">
+              <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-extrabold">
+                {pirateName.fullName} · {turn}턴 · {age}세
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-amber-300 text-[10px] font-bold">
-                {currentEvent.era}
+              <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-amber-300 text-[10px] font-bold">
+                {region.name} · {currentEvent.era}
               </span>
             </div>
           </div>
@@ -815,8 +873,56 @@ export default function PirateSurvivalGame() {
                   장비 및 함선 육성
                 </span>
                 <span className="text-[11px] font-bold text-slate-300">
-                  무기 {weaponSpec.name} (+{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus}%)
+                  총 전투·항해 보정 +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus}%
                 </span>
+              </div>
+
+              {/* 현재 함선 & 무기 실시간 비주얼 프리뷰 카드 */}
+              <div className="grid grid-cols-2 gap-2 mb-2.5">
+                <div
+                  className={`rounded-xl bg-slate-950/90 border p-2 flex items-center gap-2 transition-all duration-300 ${
+                    shipUpFlash
+                      ? 'border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.5)] animate-pulse'
+                      : 'border-slate-700/80'
+                  }`}
+                >
+                  <div className="w-16 sm:w-20 shrink-0">
+                    <ShipIllustration
+                      level={shipLevel}
+                      sailStyle={background.sailStyle}
+                      regionId={region.id}
+                      className="w-full h-auto"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold text-amber-300">
+                      현재 함선 ({shipSpec.tierGroup})
+                    </div>
+                    <div className="text-[11px] sm:text-xs font-black text-[#F8FAFC] leading-snug">
+                      {shipSpec.name}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className={`rounded-xl bg-slate-950/90 border p-2 flex items-center gap-2 transition-all duration-300 ${
+                    weaponUpFlash
+                      ? 'border-rose-400 ring-2 ring-rose-400/70 shadow-[0_0_20px_rgba(244,63,94,0.5)] animate-pulse'
+                      : 'border-slate-700/80'
+                  }`}
+                >
+                  <div className="w-12 sm:w-14 shrink-0">
+                    <WeaponIllustration level={weaponLevel} className="w-full h-auto" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold text-rose-300">
+                      장착 무구 (+{weaponSpec.combatBonus}%)
+                    </div>
+                    <div className="text-[11px] sm:text-xs font-black text-[#F8FAFC] leading-snug">
+                      {weaponSpec.name}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -1117,6 +1223,8 @@ export default function PirateSurvivalGame() {
             regionId={region.id}
             shipLevel={shipLevel}
             sailStyle={background.sailStyle}
+            locationBadge={ending.locationBadge}
+            hideShipBadge={Boolean(ending.isLandDeath)}
           />
 
           <div
@@ -1127,6 +1235,9 @@ export default function PirateSurvivalGame() {
             }`}
           >
             <div>
+              <div className="text-xs font-extrabold text-amber-300 mb-1.5">
+                {age}세 {ending.isGlory ? '은퇴' : '전사'} · {pirateName.fullName}
+              </div>
               <div
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold mb-2 ${
                   ending.isGlory
@@ -1175,7 +1286,7 @@ export default function PirateSurvivalGame() {
               <div className="rounded-xl p-2.5 border bg-slate-800/90 border-slate-700">
                 <div className="text-[11px] font-bold text-slate-400">생존 턴 수</div>
                 <div className="text-xs sm:text-sm font-black text-[#F8FAFC] mt-0.5">
-                  {turn}턴 ({age - startAge}년 항해)
+                  {survivalDurationLabel}
                 </div>
               </div>
 

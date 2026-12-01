@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 20 — '해적으로 살아남기' 해적 이름 생성기·20종 함선/10종 무기 개별 SVG·7종 사망 일러스트 업그레이드 (2026-12-01)
+- `pirateData.ts`: `PIRATE_EPITHETS`(36종) + `REGION_BASE_NAMES`(6대 해역/시대별 본명) 기반 `generatePirateName(regionId)` 구현, `getDeathSceneType(deathReason, lastSceneType)` 7종 사망 씬(`tavern_gunfight`, `mutiny_betrayal`, `execution_gallows`, `explosion_fire`, `disease_starvation`, `poison_trap`, `sinking_wreck`) 및 육지 사망 여부(`isLandDeath`, `locationBadge`) 추가, `WEAPON_UPGRADES` Lv.6~10 명칭 정밀 보완
+- `ShipIllustration.tsx` & `WeaponIllustration.tsx`: `Lv.1~20` 함선 20종(뗏목·보트·어선·슬루프·정크·스쿠너·초계선·브리간틴·판옥선·카라벨·프리깃·대정크·거북선·갤리온·전열함·동인도상전함·74문황금기함·아르마다기함·100문해왕함·유령전열함) 및 `Lv.1~10` 무기 10종 완전 개별 고디테일 SVG 컴포넌트 신설(`useId()`로 SVG `<defs>` ID 충돌 방지)
+- `PirateSceneSVG.tsx` & `PirateSurvivalGame.tsx`: Canvas 바다·파티클 배경 + `<ShipIllustration />` 60fps 파도 흔들림 오버레이 통합, 7종 사망 씬 전용 배경(주점 총격·선상 반란·공개 처형·화약 폭발·기아/전염병·독살 연회·심해 침몰) 구현 및 육지 사망 시 함선 배지 숨김/장소 배지 표시, `[장비 및 함선 육성]` 함선·무기 프리뷰 + 레벨업 광채 애니메이션, 출항/상단바/묘비명/복사에 해적 이름 반영 및 0년 항해 시 `N턴 만에 단명` 표시
+- `npx eslint src/tests/pirate-survival` 및 `npm run build` (16개 페이지) 통과 확인 완료
+
 ### Chapter 19 — '해적으로 살아남기' 보스급 역사 해전 10종 추가 (2026-12-01)
 - `src/tests/pirate-survival/bossEvents.json`: 스페인 무적함대, 노량 해전, 간즈이사와이, 영국 1급 전열함, 란타우 봉쇄전, 레판토 해전, 비고만 대보물선단, 질란디아 해전, 메이너드 토벌대, 마닐라 갤리온 코바동가 총 10종 추가 (총 50개 이벤트)
 - `pirateData.ts`: `turn >= 8 || shipLevel >= 12` 시 보스 풀 합류, `combatPower = (shipLevel * 2.2) + (weaponLevel * 2.5)` 확률 가산식 및 저레벨 보스 조우 시 즉사 확률 가중 적용

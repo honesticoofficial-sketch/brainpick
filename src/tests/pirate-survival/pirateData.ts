@@ -11,12 +11,13 @@ export type SeaRegionId =
   | 'north_atlantic';
 
 export type DeathSceneType =
-  | 'ending_death_sinking'
-  | 'ending_death_execution'
-  | 'ending_death_mutiny'
-  | 'ending_death_explosion'
-  | 'ending_death_disease'
-  | 'ending_death_poison';
+  | 'tavern_gunfight'
+  | 'mutiny_betrayal'
+  | 'execution_gallows'
+  | 'explosion_fire'
+  | 'disease_starvation'
+  | 'poison_trap'
+  | 'sinking_wreck';
 
 export type SceneType =
   | 'voyage'
@@ -156,12 +157,144 @@ export const WEAPON_UPGRADES: WeaponTierSpec[] = [
   { level: 3, name: 'Lv.3 화승총(조총)', combatBonus: 4, deathGuard: 0.04, upgradeCost: 70 },
   { level: 4, name: 'Lv.4 쌍발 플린트락 권총', combatBonus: 6, deathGuard: 0.06, upgradeCost: 90 },
   { level: 5, name: 'Lv.5 명품 장검과 연발총', combatBonus: 9, deathGuard: 0.08, upgradeCost: 110 },
-  { level: 6, name: 'Lv.6 강철 커틀러스 & 머스킷', combatBonus: 12, deathGuard: 0.1, upgradeCost: 135 },
-  { level: 7, name: 'Lv.7 은장 도검 & 쌍권총', combatBonus: 15, deathGuard: 0.12, upgradeCost: 165 },
-  { level: 8, name: 'Lv.8 왕실 근위대 세이버 세트', combatBonus: 18, deathGuard: 0.14, upgradeCost: 200 },
-  { level: 9, name: 'Lv.9 황금 세공 화승포 무구', combatBonus: 21, deathGuard: 0.17, upgradeCost: 240 },
-  { level: 10, name: 'Lv.10 전설의 함장 무구 세트', combatBonus: 25, deathGuard: 0.2, upgradeCost: 0 },
+  { level: 6, name: 'Lv.6 화약 폭탄과 도끼창', combatBonus: 12, deathGuard: 0.1, upgradeCost: 135 },
+  { level: 7, name: 'Lv.7 명장의 보검과 쌍권총', combatBonus: 15, deathGuard: 0.12, upgradeCost: 165 },
+  { level: 8, name: 'Lv.8 개량형 연발 화승총 & 강철 갑옷', combatBonus: 18, deathGuard: 0.14, upgradeCost: 200 },
+  { level: 9, name: 'Lv.9 황금 해적왕의 무구 세트', combatBonus: 21, deathGuard: 0.17, upgradeCost: 240 },
+  { level: 10, name: 'Lv.10 전설의 심해 제독 신기 세트', combatBonus: 25, deathGuard: 0.2, upgradeCost: 0 },
 ];
+
+export const PIRATE_EPITHETS: string[] = [
+  '수영 못 하는',
+  '지독한 배멀미의',
+  '보물지도 거꾸로 읽는',
+  '왼쪽 눈만 두 개인',
+  '대포 쏘다 귀 먹은',
+  '럼주 한 잔에 뻗는',
+  '앵무새한테 욕먹는',
+  '상어한테 물리고 살아남은',
+  '해적 규율서 안 읽은',
+  '감자 깎기 장인',
+  '노 젓다 쥐 난',
+  '나침반 고장 낸',
+  '태풍 오면 배 밑에 숨는',
+  '관아 수배 전단 1면',
+  '화약통 옆에서 담배 피우는',
+  '금화 이빨로 깨물다 이 부러진',
+  '항해 일지 대신 가계부 쓰는',
+  '갈매기한테 도시락 뺏긴',
+  '선장 모자만 번지르르한',
+  '풍향 반대로 읽는',
+  '닻 내리는 걸 까먹은',
+  '전리품 1/N 계산 틀린',
+  '해군 식량창고 털이범',
+  '낮잠 자다 출항 놓친',
+  '칼보다 주먹이 먼저 나가는',
+  '파도만 보면 멀미약 찾는',
+  '해적선 돛에 빨래 너는',
+  '보물 상자 열쇠 잃어버린',
+  '선원 이름 죄다 헷갈리는',
+  '대포알 대신 수박 넣은',
+  '안대 쓰고 거리 감각 잃은',
+  '구명조끼 껴입고 출항한',
+  '갈매기랑 눈싸움하다 진',
+  '적함 보고 손 흔들어 준',
+  '소금물 마시고 배탈 난',
+  '항구 외상값 1위',
+];
+
+export const REGION_BASE_NAMES: Record<SeaRegionId, string[]> = {
+  ea: [
+    '만득이',
+    '돌쇠',
+    '칠복이',
+    '삼식이',
+    '덕배',
+    '판수',
+    '귀동이',
+    '막손이',
+    '개똥이',
+    '억쇠',
+    '복남이',
+    '왕서방',
+    '린아저씨',
+    '진팔이',
+    '오칠이',
+  ],
+  caribbean: [
+    '잭 라캄',
+    '헨리 모건',
+    '윌리엄 키드',
+    '에드워드 로',
+    '바솔로뮤 베인',
+    '토마스 테우',
+    '앤 보니',
+    '찰스 베인',
+    '빌리 본즈',
+    '피터 블러드',
+  ],
+  north_atlantic: [
+    '잭 라캄',
+    '헨리 모건',
+    '윌리엄 키드',
+    '에드워드 로',
+    '바솔로뮤 베인',
+    '토마스 테우',
+    '앤 보니',
+    '찰스 베인',
+    '빌리 본즈',
+    '피터 블러드',
+  ],
+  south_china: [
+    '장보',
+    '정일',
+    '곽파대',
+    '오지청',
+    '맥유기',
+    '아평',
+    '진아보',
+    '황가',
+    '류삼',
+    '주칠',
+  ],
+  mediterranean: [
+    '하이레딘',
+    '울루치 알리',
+    '드라구트',
+    '무라드 레이스',
+    '하산 아가',
+    '무스타파',
+    '오마르',
+    '이브라힘',
+    '유수프',
+  ],
+  indian: [
+    '헨리 에브리',
+    '토마스 튜',
+    '알리 이븐 카심',
+    '에드워드 잉글랜드',
+    '존 보웬',
+    '라지브',
+    '카심',
+    '니콜라스',
+  ],
+};
+
+export function generatePirateName(regionId: SeaRegionId): {
+  epithet: string;
+  baseName: string;
+  fullName: string;
+} {
+  const epithet =
+    PIRATE_EPITHETS[Math.floor(Math.random() * PIRATE_EPITHETS.length)];
+  const names = REGION_BASE_NAMES[regionId] ?? REGION_BASE_NAMES.ea;
+  const baseName = names[Math.floor(Math.random() * names.length)];
+  return {
+    epithet,
+    baseName,
+    fullName: `'${epithet}' ${baseName}`,
+  };
+}
 
 export interface TreasureArtifact {
   id: string;
@@ -419,6 +552,7 @@ export function generateInitialSetup() {
   const region = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
   const background =
     PIRATE_BACKGROUNDS[Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)];
+  const pirateName = generatePirateName(region.id);
 
   const ageRatio = (age - 15) / 30;
   const gold = Math.max(
@@ -433,7 +567,7 @@ export function generateInitialSetup() {
     Math.round(10 + ageRatio * 35 + region.infamyBonus + background.infamyMod)
   );
 
-  return { age, region, background, gold, hp, hull, loyalty, infamy };
+  return { age, region, background, pirateName, gold, hp, hull, loyalty, infamy };
 }
 
 export function pickNextPirateEvent(params: {
@@ -634,30 +768,83 @@ export function rollChoiceOutcome(
   };
 }
 
-export function classifyDeathScene(
-  reason: 'hp' | 'hull' | 'loyalty' | 'gold' | 'instant_death',
-  deathReasonText = ''
-): DeathSceneType {
-  if (reason === 'hull') return 'ending_death_sinking';
-  if (reason === 'loyalty') return 'ending_death_mutiny';
-  if (reason === 'gold') return 'ending_death_execution';
-  if (reason === 'hp') return 'ending_death_disease';
+export interface DeathSceneMeta {
+  sceneType: DeathSceneType;
+  title: string;
+  locationBadge: string;
+  isLandDeath: boolean;
+}
 
-  const t = deathReasonText;
-  if (/독살|독이|중독|술잔/.test(t)) return 'ending_death_poison';
-  if (/폭발|폭사|유폭|소사|불길|화염|화약|포격|포화|총통|조총|저격|포탄|권총/.test(t)) {
-    return 'ending_death_explosion';
+export function getDeathSceneType(
+  deathReason: string,
+  lastSceneType?: SceneType
+): DeathSceneMeta {
+  const t = deathReason;
+
+  // 1. 독살·연회 함정
+  if (/독살|독이 든|술잔|연회|중독/.test(t)) {
+    return {
+      sceneType: 'poison_trap',
+      title: '화려한 연회장의 독잔에 쓰러진 최후',
+      locationBadge: '화려한 연회장',
+      isLandDeath: true,
+    };
   }
-  if (/처형|참수|교수형|효수|생포|군법|체포/.test(t)) {
-    return 'ending_death_execution';
+  // 2. 처형·참수·교수형
+  if (/처형|참수|교수형|효수|체포|군법|목이 베|목을 베|교수대/.test(t)) {
+    return {
+      sceneType: 'execution_gallows',
+      title: '차가운 처형대의 이슬로 사라진 최후',
+      locationBadge: '공개 처형장',
+      isLandDeath: true,
+    };
   }
-  if (/반란|쿠데타|암살|피살|베여|칼에|단검|찔려|장검/.test(t)) {
-    return 'ending_death_mutiny';
+  // 3. 주점·뒷골목 총격·칼부림
+  if (
+    /술집|주점|칼부림|총탄|권총|저격|골목|난투/.test(t) ||
+    (lastSceneType === 'tavern' && /사망|피살|총격/.test(t))
+  ) {
+    return {
+      sceneType: 'tavern_gunfight',
+      title: '어두운 항구 뒷골목에서 맞이한 최후',
+      locationBadge: '항구 주점 습격',
+      isLandDeath: true,
+    };
   }
-  if (/전염병|괴혈병|아사|갈증|식수|굶주림|병사|열병/.test(t)) {
-    return 'ending_death_disease';
+  // 4. 선상 반란·암살·피살
+  if (/반란|쿠데타|부하|선원|배신|암살|잠결|난자|언월도|장검/.test(t)) {
+    return {
+      sceneType: 'mutiny_betrayal',
+      title: '믿었던 칼날에 쓰러진 선상의 최후',
+      locationBadge: '선상 반란 · 피살',
+      isLandDeath: false,
+    };
   }
-  return 'ending_death_sinking';
+  // 5. 화약 폭발·포격·화염
+  if (/폭발|폭사|화약|불길|화공|화염|소사|작열탄|유폭|포격|포화|총통/.test(t)) {
+    return {
+      sceneType: 'explosion_fire',
+      title: '화염과 폭음 속에 산화한 최후',
+      locationBadge: '화염 · 포격 전장',
+      isLandDeath: false,
+    };
+  }
+  // 6. 전염병·아사·갈증
+  if (/전염병|괴혈병|아사|갈증|식수|열병|병사|굶주림|고갈/.test(t)) {
+    return {
+      sceneType: 'disease_starvation',
+      title: '망망대해의 고독과 병마 속에 스러진 최후',
+      locationBadge: '고요한 선실',
+      isLandDeath: false,
+    };
+  }
+  // 7. 기본값: 격침·수장·난파
+  return {
+    sceneType: 'sinking_wreck',
+    title: '차가운 바닷속으로 가라앉은 최후',
+    locationBadge: '심해 침몰',
+    isLandDeath: false,
+  };
 }
 
 export interface PirateEndingResult {
@@ -666,47 +853,45 @@ export interface PirateEndingResult {
   title: string;
   subtitle: string;
   deathReason?: string;
+  locationBadge?: string;
+  isLandDeath?: boolean;
   summary: string;
 }
 
 export function evaluatePirateEnding(params: {
   reason: 'hp' | 'hull' | 'loyalty' | 'gold' | 'instant_death' | 'retired';
   deathReasonText?: string;
+  lastSceneType?: SceneType;
   gold: number;
   infamy: number;
   age: number;
   regionName: string;
 }): PirateEndingResult {
-  const { reason, deathReasonText, gold, infamy, age, regionName } = params;
+  const { reason, deathReasonText, lastSceneType, gold, infamy, age, regionName } =
+    params;
 
   if (reason !== 'retired') {
     const exactReason =
       reason === 'instant_death'
-        ? deathReasonText || '무모한 도전 끝에 거친 바다에서 즉사'
+        ? deathReasonText || '무모한 도전 끝에 거친 바다에서 격침되어 즉사'
         : reason === 'hp'
-        ? '누적된 치명상과 체력 고갈로 인한 선상 사망'
+        ? '누적된 치명상과 열병·체력 고갈로 인한 선상 병사'
         : reason === 'hull'
         ? '함선 대파 및 침몰로 인한 해상 수장'
         : reason === 'loyalty'
-        ? '선원들의 선상 반란에 의한 처형 및 수장'
+        ? '선원들의 선상 반란에 의한 배신과 피살'
         : '파산 후 항구에서 체포되어 교수형 집행';
 
-    const sceneType = classifyDeathScene(reason, exactReason);
-
-    const titleMap: Record<typeof reason, string> = {
-      instant_death: '바다 위에서 맞이한 즉사 최후',
-      hp: '치명상과 과로로 쓰러진 선장',
-      hull: '난파선과 함께 잠든 바다의 혼',
-      loyalty: '선상 반란에 처형된 비운의 선장',
-      gold: '빈털터리 체포와 교수대의 최후',
-    };
+    const meta = getDeathSceneType(exactReason, lastSceneType);
 
     return {
       isGlory: false,
-      sceneType,
-      title: titleMap[reason],
+      sceneType: meta.sceneType,
+      title: meta.title,
       subtitle: `${age}세 전사`,
       deathReason: exactReason,
+      locationBadge: meta.locationBadge,
+      isLandDeath: meta.isLandDeath,
       summary: `${regionName} 항해 중 피할 수 없는 비극으로 생을 마감했습니다. (${exactReason})`,
     };
   }

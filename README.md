@@ -73,6 +73,8 @@ src/
         ├── worldEvents.json
         ├── bossEvents.json
         ├── pirateData.ts
+        ├── ShipIllustration.tsx
+        ├── WeaponIllustration.tsx
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
@@ -91,6 +93,18 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 20 (2026-12-01) — '해적으로 살아남기' 해적 이름 생성기 · 20종 함선 & 10종 무기 SVG · 7종 사망 장소/원인별 일러스트 고도화
+- `src/tests/pirate-survival/pirateData.ts`:
+  - **시대·해역 맞춤형 해적 이름 생성기**(`generatePirateName`): 36종 유머러스한 별호(`PIRATE_EPITHETS`) + 6대 해역/시대별 본명 풀(`REGION_BASE_NAMES`) 조합
+  - **사망 7종 씬 분기 매핑**(`getDeathSceneType`): `tavern_gunfight`, `mutiny_betrayal`, `execution_gallows`, `explosion_fire`, `disease_starvation`, `poison_trap`, `sinking_wreck` 및 육지 사망 배지(`locationBadge`, `isLandDeath`) 추가
+  - 무기 10단계 명칭 최신화(`WEAPON_UPGRADES`)
+- `src/tests/pirate-survival/ShipIllustration.tsx`, `WeaponIllustration.tsx` 신설:
+  - `Lv.1` 통나무 뗏목 ~ `Lv.20` 신화 속 유령 전열함까지 **20단계 함선 전 등급 완전 개별 SVG** 구현
+  - `Lv.1` 녹슨 단검 ~ `Lv.10` 전설의 심해 제독 신기 세트까지 **10단계 무기 전 등급 완전 개별 SVG** 구현
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`, `PirateSurvivalGame.tsx`:
+  - 상단 Canvas 바다·하늘 장면 뷰어 위에 등급별 `<ShipIllustration />` 실시간 파도 흔들림 오버레이 연동 + `[장비 및 함선 육성]` 패널 내 함선·무기 프리뷰 카드 및 강화 시 광채(Glow) 애니메이션 추가
+  - 슬롯머신 출항 이름 연출, 상단 상태바/묘비명 헤더/결과 복사에 해적 명호 노출, 육지 사망 시 함선 등급 배지 숨김 및 사망 장소 배지 표기, `0년 항해` → `N턴 만에 단명` 표기 개선
 
 ### Chapter 19 (2026-12-01) — '해적으로 살아남기' 후반부 초강력 보스급 역사 해전 10종 추가
 - `src/tests/pirate-survival/bossEvents.json` 신설:

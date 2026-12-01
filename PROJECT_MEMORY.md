@@ -31,6 +31,10 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 28 — '숫자 야구' 밝은 주간 야구장 잔디 컬러 테마 적용 (2026-12-01)
+- `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 사이버틱한 다크 네이비·네온 발광 색상을 제거하고, 주간 야구장 하늘(`sky-500`) + 잔디 그린(`#166534`~`#14532D`) + 내야 흙·파울라인 + 화이트 숫자 카드 조합의 산뜻한 스포츠 톤으로 전면 교체
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
 ### Chapter 27 — '숫자 야구' 미리보기 야구공·배트 SVG & 전광판 UI/입체 키패드 고도화 (2026-12-01)
 - `src/components/GamePreview.tsx`: `number-baseball` 16:10 썸네일을 야구장 서치라이트·다이아몬드 라인 + 스윙 배트 SVG + 실밥 야구공 SVG + LED BSO 전광판 스타일로 전면 업그레이드
 - `src/tests/number-baseball/NumberBaseballGame.tsx`: 상단부를 다크 네이비 스타디움 전광판 UI(`BaseballEmblemSVG`, `BaseballSVG`, LED 입력 슬롯, 실시간 S/B/O LED 카운트 램프, 이닝 진행 트랙, 실시간 중계 콜아웃)로 고도화하고, 투구 기록과 추리 메모(`제외`/`후보`) 연동 강조, `border-b-[3px]` 입체 3D 숫자 키패드, 홈런 엠블럼 결과 모달 적용 (시스템 이모지 미사용 규칙 준수)

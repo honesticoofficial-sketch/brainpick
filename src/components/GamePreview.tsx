@@ -178,22 +178,14 @@ export default function GamePreview({ slug }: { slug: string }) {
 
   if (slug === 'number-baseball') {
     return (
-      <div className="w-full aspect-[16/10] bg-gradient-to-br from-[#0B172A] via-[#132B47] to-[#065F46] p-2.5 flex flex-col items-center justify-center relative overflow-hidden select-none">
-        {/* 스타디움 서치라이트 & 그라운드 라인 장식 SVG */}
+      <div className="w-full aspect-[16/10] bg-gradient-to-b from-sky-500 via-emerald-600 to-green-800 p-2.5 flex flex-col items-center justify-center relative overflow-hidden select-none">
+        {/* 햇살 비치는 야구장 잔디 & 내야 다이아몬드 배경 SVG */}
         <svg
           viewBox="0 0 200 125"
           className="absolute inset-0 w-full h-full pointer-events-none"
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id="nbSpotLeft" cx="15%" cy="10%" r="70%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="nbSpotRight" cx="88%" cy="15%" r="65%">
-              <stop offset="0%" stopColor="#34d399" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
-            </radialGradient>
             <linearGradient id="nbBatWood" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#fde68a" />
               <stop offset="45%" stopColor="#d97706" />
@@ -201,52 +193,47 @@ export default function GamePreview({ slug }: { slug: string }) {
             </linearGradient>
           </defs>
 
-          <rect width="200" height="125" fill="url(#nbSpotLeft)" />
-          <rect width="200" height="125" fill="url(#nbSpotRight)" />
-
-          {/* 하단 야구장 내야 다이아몬드 라인 */}
+          {/* 외야 잔디 스트라이프 느낌 */}
+          <path d="M 0 42 Q 100 28 200 42 L 200 125 L 0 125 Z" fill="#15803d" opacity="0.55" />
+          {/* 내야 흙 다이아몬드 아크 */}
+          <path d="M 18 125 Q 100 68 182 125 Z" fill="#b45309" opacity="0.32" />
           <path
-            d="M 10 125 Q 100 78 190 125"
+            d="M 16 125 Q 100 66 184 125"
             fill="none"
-            stroke="#34d399"
-            strokeOpacity="0.22"
+            stroke="#ffffff"
+            strokeOpacity="0.45"
             strokeWidth="1.5"
-            strokeDasharray="3 3"
           />
 
-          {/* 좌측 역동적인 야구 배트 & 스윙 궤적 */}
+          {/* 좌측 야구 배트 & 스윙 궤적 */}
           <path
             d="M 10 88 Q 22 44 52 24"
             fill="none"
-            stroke="#fbbf24"
-            strokeOpacity="0.45"
+            stroke="#fef08a"
+            strokeOpacity="0.65"
             strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray="4 4"
           />
           <g transform="translate(26, 62) rotate(-32)">
-            {/* 배트 손잡이 놉 */}
             <ellipse cx="0" cy="36" rx="3.4" ry="2" fill="#451a03" />
-            {/* 그립 테이프 */}
             <rect x="-2.1" y="14" width="4.2" height="22" rx="1.5" fill="#1e293b" />
-            <line x1="-2.1" y1="20" x2="2.1" y2="23" stroke="#64748b" strokeWidth="1" />
-            <line x1="-2.1" y1="26" x2="2.1" y2="29" stroke="#64748b" strokeWidth="1" />
-            {/* 배트 배럴 */}
+            <line x1="-2.1" y1="20" x2="2.1" y2="23" stroke="#94a3b8" strokeWidth="1" />
+            <line x1="-2.1" y1="26" x2="2.1" y2="29" stroke="#94a3b8" strokeWidth="1" />
             <path
               d="M -2.2 14 L -4.8 -28 Q -4.8 -34 0 -34 Q 4.8 -34 4.8 -28 L 2.2 14 Z"
               fill="url(#nbBatWood)"
               stroke="#fef3c7"
-              strokeOpacity="0.5"
+              strokeOpacity="0.7"
               strokeWidth="0.8"
             />
-            {/* 배트 광택 */}
             <line
               x1="-1.5"
               y1="-27"
               x2="-0.8"
               y2="6"
               stroke="#ffffff"
-              strokeOpacity="0.45"
+              strokeOpacity="0.5"
               strokeWidth="1.2"
               strokeLinecap="round"
             />
@@ -258,9 +245,9 @@ export default function GamePreview({ slug }: { slug: string }) {
             y1="26"
             x2="156"
             y2="24"
-            stroke="#e2e8f0"
-            strokeOpacity="0.55"
-            strokeWidth="1.4"
+            stroke="#ffffff"
+            strokeOpacity="0.75"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
           <line
@@ -268,15 +255,14 @@ export default function GamePreview({ slug }: { slug: string }) {
             y1="33"
             x2="158"
             y2="31"
-            stroke="#e2e8f0"
-            strokeOpacity="0.4"
+            stroke="#ffffff"
+            strokeOpacity="0.55"
             strokeWidth="1.2"
             strokeLinecap="round"
           />
           <g transform="translate(172, 26) rotate(14)">
-            <circle cx="0" cy="0" r="14" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
-            <circle cx="-3" cy="-4" r="11" fill="#ffffff" opacity="0.7" />
-            {/* 야구공 빨간 실밥 */}
+            <circle cx="0" cy="0" r="14" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1" />
+            <circle cx="-3" cy="-4" r="11" fill="#ffffff" opacity="0.75" />
             <path
               d="M -7 -10 Q -2 0 -7 10"
               fill="none"
@@ -291,7 +277,6 @@ export default function GamePreview({ slug }: { slug: string }) {
               strokeWidth="1.5"
               strokeLinecap="round"
             />
-            {/* 실밥 땀 */}
             <path
               d="M -8.5 -6 L -4.5 -5 M -7.5 0 L -3.5 0 M -8.5 6 L -4.5 5 M 8.5 -6 L 4.5 -5 M 7.5 0 L 3.5 0 M 8.5 6 L 4.5 5"
               stroke="#ef4444"
@@ -301,32 +286,32 @@ export default function GamePreview({ slug }: { slug: string }) {
           </g>
         </svg>
 
-        {/* 중앙 전광판 카드 */}
-        <div className="relative z-10 bg-slate-900/90 border border-white/20 rounded-xl px-2.5 py-2 shadow-xl backdrop-blur-xs flex flex-col items-center gap-1.5">
+        {/* 중앙 밝은 야구 점수판 카드 */}
+        <div className="relative z-10 bg-white/95 border border-white rounded-xl px-2.5 py-2 shadow-md flex flex-col items-center gap-1.5">
           <div className="flex items-center gap-1">
             {['4', '8', '2', '?'].map((ch, idx) => (
               <div
                 key={idx}
-                className={`w-6 h-7 sm:w-7 sm:h-8 rounded-md flex items-center justify-center text-xs font-black shadow-sm ${
+                className={`w-6 h-7 sm:w-7 sm:h-8 rounded-md flex items-center justify-center text-xs font-black shadow-2xs ${
                   ch === '?'
-                    ? 'bg-emerald-500 text-white ring-2 ring-emerald-300/80'
-                    : 'bg-slate-800 text-amber-300 border border-slate-600/80'
+                    ? 'bg-emerald-600 text-white ring-2 ring-emerald-200'
+                    : 'bg-slate-100 text-slate-800 border border-slate-200'
                 }`}
               >
                 {ch}
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 px-1">
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-black">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div className="flex items-center gap-1 px-0.5">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               2S
             </span>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-black">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               1B
             </span>
-            <span className="px-1.5 py-0.5 rounded-full bg-slate-700/90 text-slate-300 text-[9px] font-black">
+            <span className="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[9px] font-black">
               OUT
             </span>
           </div>

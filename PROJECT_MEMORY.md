@@ -31,6 +31,14 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 13 — 5호 게임 '브레인 머지(brain-merge)' 추가 (2026-12-01)
+- `matter-js` + `@types/matter-js` 도입 (`package.json` / `package-lock.json`)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `brain-merge` 등록 (`brain`, `cpu`, `isNew: true`)
+- `src/tests/brain-merge/mergeConfig.ts`: 11단계 두뇌 진화 아이템(작은 생각 → 메모 → 아이디어 전구 → 돋보기 → 나침반 → 퍼즐 큐브 → 지식 백과 → 칩셋 → 신경망 → AI 코어 → 슈퍼 브레인) 및 캔버스 벡터 심볼 렌더링
+- `src/tests/brain-merge/BrainMergeGame.tsx`: Matter.js 물리 낙하/합체, 데드라인 유예 감지, PC 마우스·모바일 터치 드래그 드롭(`touch-action: none`), 현재 점수/최고 기록(`localStorage`)/다음 아이템 HUD, 11단계 진화 도감, 게임오버 모달(최고 단계 아이콘·점수 공유 복사·다시 하기) 구현
+- `src/tests/brain-merge/SEOContent.tsx`: 1,200자+ 브레인 머지 가이드 작성
+- `npx eslint` (0 errors, 0 warnings) 및 `npm run build` 통과 확인 완료
+
 ### Chapter 12 — 모든 게임 뒤로가기·재진입 시 처음부터 초기화 적용 (2026-12-01)
 - `src/components/FreshGameWrapper.tsx` 신설 및 `src/app/test/[slug]/page.tsx`에서 `<GameComponent />` 감싸기 적용:
   - Next.js 16 `cacheComponents` (`<Activity mode="hidden">`) 및 브라우저 `bfcache`(`pagehide` / `pageshow` `persisted`)로 인한 상태 보존을 해제하여, 모든 게임(시각 기억력, 뇌 나이, 스도쿠, 커넥션즈)에서 나갔다 다시 들어오면 항상 초기 상태로 리셋되도록 수정

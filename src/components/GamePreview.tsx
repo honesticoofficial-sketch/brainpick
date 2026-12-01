@@ -98,6 +98,28 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'brain-merge') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 p-2.5 flex items-center justify-center relative overflow-hidden select-none">
+        <div className="w-[106px] h-[74px] bg-white/95 rounded-lg border-2 border-white/80 shadow-md relative overflow-hidden flex flex-col justify-end p-1.5">
+          <div className="absolute top-2.5 inset-x-1.5 border-t border-dashed border-rose-400/70" />
+          <div className="w-3.5 h-3.5 rounded-full bg-sky-400 border border-sky-600 mx-auto mb-auto mt-0.5 shadow-2xs" />
+          <div className="flex items-end justify-center gap-0.5">
+            <div className="w-6 h-6 rounded-full bg-amber-300 border border-amber-500 flex items-center justify-center text-[8px] font-black text-amber-950">
+              3
+            </div>
+            <div className="w-8 h-8 rounded-full bg-violet-300 border border-violet-500 flex items-center justify-center text-[9px] font-black text-violet-950">
+              6
+            </div>
+            <div className="w-5 h-5 rounded-full bg-emerald-300 border border-emerald-500 flex items-center justify-center text-[7px] font-black text-emerald-950">
+              2
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

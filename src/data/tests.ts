@@ -57,4 +57,13 @@ export const tests: TestInfo[] = [
     icon: 'layers',
     isNew: true,
   },
+  {
+    id: 'brain-merge',
+    slug: 'brain-merge',
+    title: '브레인 머지 (두뇌 진화 수박게임)',
+    description: '같은 단계 아이템을 합쳐 11단계 슈퍼 브레인을 완성하는 물리 퍼즐',
+    category: 'brain',
+    icon: 'cpu',
+    isNew: true,
+  },
 ];

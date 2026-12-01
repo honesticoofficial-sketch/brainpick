@@ -56,6 +56,10 @@ src/
         ├── connectionsEngine.ts
         ├── ConnectionsGame.tsx
         └── SEOContent.tsx
+    └── brain-merge/            # 5번 테스트: 브레인 머지 (2D 물리 수박게임 변형)
+        ├── mergeConfig.ts
+        ├── BrainMergeGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -71,6 +75,15 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 13 (2026-12-01) — 5호 게임 '브레인 머지(brain-merge)' 추가
+- `package.json`, `package-lock.json`: `matter-js` 및 `@types/matter-js` 설치
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
+  - `brain-merge` 테스트 등록 (`brain`, `cpu` 아이콘, `isNew: true`), 16:10 미리보기 및 상세 라우트 등록
+- `src/tests/brain-merge/`:
+  - `mergeConfig.ts`: 1단계(작은 생각) ~ 11단계(슈퍼 브레인) 반지름·색상·점수·벡터 원형 오브젝트 드로잉 정의
+  - `BrainMergeGame.tsx`: Matter.js 2D 물리 엔진 기반 낙하·충돌·합체, 단일 머지 가드, 파티클/점수 팝업, 데드라인 초과 2.2초 유예 후 게임오버 모달, PC 마우스 이동·클릭 및 모바일 터치 드래그·드롭(`touch-action: none` 스크롤 차단), `localStorage` 최고 기록 저장, 결과 공유 문구 복사 및 재시작 지원
+  - `SEOContent.tsx`: 11단계 진화 도감 및 고득점 공략 가이드(1,200자+) 작성
 
 ### Chapter 12 (2026-12-01) — 모든 게임 뒤로가기·이탈 후 재진입 시 처음부터 재시작 처리
 - `src/components/FreshGameWrapper.tsx` 신설 및 `src/app/test/[slug]/page.tsx` 적용:

@@ -14,6 +14,8 @@ import SudokuGame from '@/tests/sudoku/SudokuGame';
 import SudokuSEO from '@/tests/sudoku/SEOContent';
 import ConnectionsGame from '@/tests/connections/ConnectionsGame';
 import ConnectionsSEO from '@/tests/connections/SEOContent';
+import BrainMergeGame from '@/tests/brain-merge/BrainMergeGame';
+import BrainMergeSEO from '@/tests/brain-merge/SEOContent';
 
 // ✅ 게임 컴포넌트 레지스트리 — 새 테스트 추가 시 여기에 등록
 const gameComponents: Record<string, React.ComponentType> = {
@@ -21,6 +23,7 @@ const gameComponents: Record<string, React.ComponentType> = {
   'brain-age': BrainAgeGame,
   sudoku: SudokuGame,
   connections: ConnectionsGame,
+  'brain-merge': BrainMergeGame,
 };
 
 // ✅ SEO 가이드 콘텐츠 레지스트리
@@ -29,6 +32,7 @@ const seoComponents: Record<string, React.ComponentType> = {
   'brain-age': BrainAgeSEO,
   sudoku: SudokuSEO,
   connections: ConnectionsSEO,
+  'brain-merge': BrainMergeSEO,
 };
 
 export async function generateStaticParams() {

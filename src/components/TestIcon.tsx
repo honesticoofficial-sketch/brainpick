@@ -14,6 +14,7 @@ import {
   Eye,
   Layers,
   LayoutGrid,
+  Cpu,
 } from 'lucide-react';
 
 export type IconName =
@@ -31,7 +32,8 @@ export type IconName =
   | 'target'
   | 'eye'
   | 'layers'
-  | 'grid';
+  | 'grid'
+  | 'cpu';
 
 const iconMap = {
   brain: Brain,
@@ -49,6 +51,7 @@ const iconMap = {
   eye: Eye,
   layers: Layers,
   grid: LayoutGrid,
+  cpu: Cpu,
 };
 
 export default function TestIcon({

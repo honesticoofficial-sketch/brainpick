@@ -112,6 +112,11 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 32 (2026-12-01) — '마지막 주파수' `<This War of Mine>` 스타일 목탄화 의복 캐릭터 & 부드러운 계단 이동 모션 업그레이드
+- `src/tests/last-frequency/CharcoalCanvas.tsx`, `src/components/GamePreview.tsx`:
+  - 졸라맨 형태의 선형 팔다리를 전면 폐기하고, 테이퍼드 의복·바지·부츠 볼륨 다각형(`drawTaperedSegment`), 측면 얼굴 프로필(코·턱·비니·묶은 머리·털모자), 배낭·트렌치 코트 자락 흔들림·담요 주름·인형·쇠파이프 디테일이 살아있는 목탄화 캐릭터(`drawCharcoalCharacter`)로 전면 교체
+  - 클릭 시 순간 이동 대신 목표 층까지 계단을 타고 걸어가는 부드러운 자동 보행 경로 이동 및 동행 가족 모닥불 쪼그려 앉기 모션 적용
+
 ### Chapter 31 (2026-12-01) — 10호 게임 '마지막 주파수 (Last Frequency)' 구축 및 메인 허브 연결
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
   - `last-frequency` 테스트 등록 (`personality` 카테고리, `radio` SVG 아이콘, `isNew: true`), 2D 목탄화·모닥불·실루엣·주파수 미리보기 추가 및 `max-w-7xl` 와이드 레이아웃 적용

@@ -31,6 +31,10 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 32 — '마지막 주파수' 목탄화 입체 의복 캐릭터 & 계단 자동 보행 모션 업그레이드 (2026-12-01)
+- `src/tests/last-frequency/CharcoalCanvas.tsx` & `src/components/GamePreview.tsx`: 단순 선형 졸라맨 실루엣 제거 후 테이퍼드 의복/부츠 폴리곤(`drawTaperedSegment`), 코·턱·헤어/모자 측면 프로필, 코트 자락 흔들림·배낭·곰인형·쇠파이프·중상 엄마 침대 담요 주름이 포함된 목탄화 캐릭터(`drawCharcoalCharacter`) 구현 및 클릭 지점/타층 계단 자동 보행 애니메이션 적용
+- `npx eslint src/tests/last-frequency/CharcoalCanvas.tsx src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (18/18 페이지) 통과 확인 완료
+
 ### Chapter 31 — 10호 게임 '마지막 주파수(last-frequency)' 장기 생존 전략 웹게임 구축 (2026-12-01)
 - `src/data/tests.ts`, `src/components/TestIcon.tsx`, `src/components/GamePreview.tsx`, `src/app/test/[slug]/page.tsx`: `last-frequency` 등록 (`personality`, `radio`, `isNew: true`), `isWideGame` 와이드 레이아웃 확장 및 목탄화 단면도+모닥불+7.5등신 실루엣 16:10 미리보기 추가
 - `src/tests/last-frequency/types.ts` & `saveService.ts`: 단일 `GameState` JSON 구조 및 DB 교체형 `saveGameData` / `loadGameData` · 영구 엔딩 도감 저장 모듈 구축

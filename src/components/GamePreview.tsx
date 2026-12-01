@@ -277,14 +277,16 @@ export default function GamePreview({ slug }: { slug: string }) {
           <path d="M 72 108 L 80 108 L 76 98 Z" fill="#fef08a" />
 
           <g>
-            <circle cx="52" cy="74" r="3" fill="#12141a" stroke="#ff9d42" strokeWidth="0.9" />
-            <path d="M 48 78 L 56 78 L 55 92 L 49 92 Z" fill="#12141a" stroke="#ff9d42" strokeWidth="0.8" />
-            <line x1="50" y1="92" x2="49" y2="108" stroke="#12141a" strokeWidth="2.6" strokeLinecap="round" />
-            <line x1="54" y1="92" x2="55" y2="108" stroke="#12141a" strokeWidth="2.6" strokeLinecap="round" />
-            <circle cx="40" cy="89" r="2.2" fill="#12141a" stroke="#ff9d42" strokeWidth="0.7" />
-            <path d="M 38 92 L 42 92 L 42 101 L 38 101 Z" fill="#12141a" />
-            <line x1="39" y1="101" x2="39" y2="108" stroke="#12141a" strokeWidth="1.8" />
-            <line x1="41" y1="101" x2="41" y2="108" stroke="#12141a" strokeWidth="1.8" />
+            {/* 옷 입은 목탄화 아빠 실루엣 */}
+            <ellipse cx="52" cy="73" rx="3.1" ry="3.5" fill="#181b22" stroke="#ff9d42" strokeWidth="0.9" />
+            <path d="M 46 77 L 58 77 L 57 96 L 47 96 Z" fill="#1e222b" stroke="#ff9d42" strokeWidth="0.8" />
+            <path d="M 47 95 L 51 95 L 50.5 108 L 46.5 108 Z" fill="#151820" />
+            <path d="M 53 95 L 57 95 L 57.5 108 L 53.5 108 Z" fill="#151820" />
+            {/* 옷 입은 어린 딸 실루엣 */}
+            <ellipse cx="39" cy="88" rx="2.3" ry="2.5" fill="#181b22" stroke="#ff9d42" strokeWidth="0.7" />
+            <path d="M 35.5 91 L 42.5 91 L 43 102 L 35 102 Z" fill="#23202a" stroke="#ff9d42" strokeWidth="0.6" />
+            <path d="M 36.5 102 L 38.5 102 L 38.5 108 L 36.5 108 Z" fill="#151820" />
+            <path d="M 39.5 102 L 41.5 102 L 41.5 108 L 39.5 108 Z" fill="#151820" />
           </g>
         </svg>
       </div>

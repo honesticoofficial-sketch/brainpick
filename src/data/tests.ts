@@ -93,4 +93,13 @@ export const tests: TestInfo[] = [
     icon: 'anchor',
     isNew: true,
   },
+  {
+    id: 'number-baseball',
+    slug: 'number-baseball',
+    title: '숫자 야구 (Bulls & Cows)',
+    description: '스트라이크와 볼 단서로 숨겨진 암호를 해독하는 데일리·무한 두뇌 추리 게임',
+    category: 'brain',
+    icon: 'hash',
+    isNew: true,
+  },
 ];

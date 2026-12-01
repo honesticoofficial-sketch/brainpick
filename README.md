@@ -80,6 +80,10 @@ src/
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
+    └── number-baseball/        # 9번 테스트: 숫자 야구 (Bulls & Cows)
+        ├── baseballEngine.ts
+        ├── NumberBaseballGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -95,6 +99,14 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 26 (2026-12-01) — 9호 게임 '숫자 야구 (Bulls & Cows)' 추가
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
+  - `number-baseball` 테스트 등록 (`brain` 카테고리, `hash` SVG 아이콘, `isNew: true`), 메인 카드 16:10 미리보기 및 상세 라우트 연결
+- `src/tests/number-baseball/`:
+  - `baseballEngine.ts`: `YYYY-MM-DD` 시드 기반 '오늘의 암호(데일리)' 및 랜덤 '무한 모드' 정답 생성, S/B/OUT 판정, `localStorage` 데일리 기록 저장, 두뇌 등급(`천재 해커`·`예리한 명탐정`·`끈기의 승부사`) 및 스포일러 방지 `🟢🟡⚪` 결과 공유 텍스트 생성
+  - `NumberBaseballGame.tsx`: 모바일 우선 노스크롤 레이아웃, 데일리/무한 모드 탭, 3자리(9회)/4자리(10회) 난이도 토글, `?` 10초 규칙 모달, 상단 입력 슬롯, 자동 스크롤 시도 기록 리스트(초록 S/노랑·주황 B/회색 OUT 배지), 0~9 추리 메모 바(제외/후보 표시), OS 키보드 차단 전용 키패드(중복 숫자 비활성화), 결과 모달 및 `"복사되었습니다"` 토스트 구현
+  - `SEOContent.tsx`: 숫자 야구 규칙·경우의 수·두뇌 등급표·필승 전략 SEO 가이드(1,200자+) 작성
 
 ### Chapter 25 (2026-12-01) — '해적으로 살아남기' 50종 본문·선택지 맥락 연결, 역사 노트 75자 압축, 해역 위기 보정 툴팁 & 비수익 스탯 정합성 개편
 - `eaEvents.json`, `worldEvents.json`, `bossEvents.json`:

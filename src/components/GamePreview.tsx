@@ -176,6 +176,38 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'number-baseball') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-slate-800 via-indigo-900 to-emerald-700 p-2.5 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden select-none">
+        <div className="flex items-center gap-1">
+          {['4', '8', '2', '?'].map((ch, idx) => (
+            <div
+              key={idx}
+              className={`w-6 h-7 sm:w-7 sm:h-8 rounded-md flex items-center justify-center text-xs font-black shadow-sm ${
+                ch === '?'
+                  ? 'bg-indigo-500 text-white ring-2 ring-indigo-300/70'
+                  : 'bg-white text-slate-900'
+              }`}
+            >
+              {ch}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5 bg-white/12 backdrop-blur-xs px-2.5 py-1 rounded-full">
+          <span className="px-1.5 py-0.5 rounded-full bg-emerald-400 text-emerald-950 text-[9px] font-black">
+            2S
+          </span>
+          <span className="px-1.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[9px] font-black">
+            1B
+          </span>
+          <span className="px-1.5 py-0.5 rounded-full bg-slate-300/90 text-slate-800 text-[9px] font-black">
+            OUT
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

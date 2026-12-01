@@ -31,6 +31,13 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 26 — 9호 게임 '숫자 야구(number-baseball)' 추가 (2026-12-01)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `number-baseball` 등록 (`brain`, `hash` 아이콘, `isNew: true`), 메인 허브 카드 16:10 미리보기 및 `/test/number-baseball` 라우트 연결
+- `src/tests/number-baseball/baseballEngine.ts`: `YYYY-MM-DD` 결정론적 시드 기반 오늘의 암호(3·4자리 각각 생성) 및 무한 모드 랜덤 생성, S/B/OUT 판정, `localStorage`(`brainpick_baseball_daily_v1`) 데일리 클리어/시도 횟수 저장, 두뇌 등급(1~3회 `천재 해커`·4~6회 `예리한 명탐정`·7회+ `끈기의 승부사`) 및 정답 비공개 `🟢🟡⚪` 공유 문자열 생성 구현
+- `src/tests/number-baseball/NumberBaseballGame.tsx`: 모바일 우선 반응형 단일 화면 레이아웃, 모드/난이도 전환(3자리 쉬움 9회 / 4자리 보통 10회), `?` 규칙 안내 모달, 상단 입력 슬롯, `[회차 | 입력 숫자 | 판정 결과]` 자동 스크롤 리스트, 0~9 추리 메모 바(제외 취소선/후보 하이라이트), OS 키보드 미노출 전용 숫자 키패드(중복 입력 방지 비활성화 + 데스크톱 키보드 단축키), 결과 모달(정답 공개·시도·시간·등급·공유 토스트 `"복사되었습니다"`·다시 하기) 구현 (UI 전체 `lucide-react` SVG 아이콘 준수)
+- `src/tests/number-baseball/SEOContent.tsx`: 숫자 야구 규칙·S/B/OUT 예시·등급표·실전 공략 SEO 가이드(1,200자+) 작성
+- `npx eslint src/tests/number-baseball src/data/tests.ts src/components/TestIcon.tsx src/components/GamePreview.tsx "src/app/test/[slug]/page.tsx" --max-warnings=0`, `npm run build` (17/17 페이지), 엔진 로직 검증 및 실서버 200 OK 확인 완료
+
 ### Chapter 25 — '해적으로 살아남기' 50종 본문 4선택지 복선 연결·역사 노트 75자 압축·위기 보정 툴팁·휴식/후퇴 스탯 일관성 (2026-12-01)
 - `eaEvents.json`(15종), `worldEvents.json`(25종), `bossEvents.json`(10종): 전체 50종 `description`을 각 4개 선택지(직접 돌파·거래/매각·뇌물/협상·정비/후퇴)의 복선이 담긴 3~4문장으로 전면 리라이팅, 전체 `historyNote` 공백 포함 75자 이내(`maxHist: 75`) 1~2문장으로 압축, 단순 휴식·보급·정비·후퇴·회피·탈출 선택지의 `great_success`/`success` `gold` 증가분을 `0`으로 교정해 `hp`/`hull`/`loyalty` 보상과 텍스트 일치화
 - `PirateSurvivalGame.tsx`: 턴 누적 패널티 0%일 때 배지 숨김, `turn >= 3` 시 `해역 위기 보정 -X%` 배지 및 호버/터치(`showThreatTooltip`) 안내 툴팁(`"항해 턴이 누적되어 적의 경계가 삼엄해졌습니다 (성공률 보정)"`) 구현

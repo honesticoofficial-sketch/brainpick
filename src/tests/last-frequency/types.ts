@@ -87,6 +87,27 @@ export interface CharacterMember {
   animState: CharacterAnimState;
 }
 
+export interface ShelterFurnitureNode {
+  id: string;
+  floor: number;
+  x: number;
+  label: string;
+  kind: 'wardrobe' | 'table' | 'bookshelf' | 'shelf';
+  salvaged: boolean;
+  yields: Partial<InventoryMap>;
+}
+
+export interface ActiveWorkState {
+  id: string;
+  label: string;
+  floor: number;
+  x: number;
+  progress: number; // 0 ~ 100
+  durationSec: number;
+  kind: 'shelter_work' | 'salvage' | 'scavenge_search';
+  targetId?: string;
+}
+
 export interface ShelterFacilities {
   campfireLit: boolean;
   campfireFuel: number; // 0~100
@@ -103,6 +124,7 @@ export interface ShelterFacilities {
   };
   rubbleCleared: number;
   rubbleTotal: number;
+  furnitureNodes: ShelterFurnitureNode[];
   radioBattery: number; // 0~100
   radioUpgraded: boolean;
 }

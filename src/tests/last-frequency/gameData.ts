@@ -12,6 +12,7 @@ import type {
   ScavengeLocationId,
   ScavengeNode,
   ScavengeEnemy,
+  ShelterFurnitureNode,
   ShelterId,
 } from './types';
 
@@ -523,6 +524,31 @@ export function createInitialMembers(
   ];
 }
 
+export function createInitialFurnitureNodes(shelterId: ShelterId): ShelterFurnitureNode[] {
+  if (shelterId === 'apartment') {
+    return [
+      { id: 'f_apt_1', floor: 1, x: 0.3, label: '부서진 거실 식탁 (파쇄)', kind: 'table', salvaged: false, yields: { wood: 2, nails: 1 } },
+      { id: 'f_apt_2', floor: 2, x: 0.2, label: '낡은 나무 장롱 (파쇄)', kind: 'wardrobe', salvaged: false, yields: { wood: 3, nails: 2 } },
+      { id: 'f_apt_3', floor: 2, x: 0.82, label: '무너진 책장 (파쇄)', kind: 'bookshelf', salvaged: false, yields: { wood: 2 } },
+      { id: 'f_apt_4', floor: 0, x: 0.72, label: '녹슨 철제 선반 (해체)', kind: 'shelf', salvaged: false, yields: { parts: 2, nails: 2 } },
+    ];
+  }
+  if (shelterId === 'villa') {
+    return [
+      { id: 'f_vil_1', floor: 0, x: 0.66, label: '습기 찬 나무 선반 (파쇄)', kind: 'bookshelf', salvaged: false, yields: { wood: 2, nails: 1 } },
+      { id: 'f_vil_2', floor: 1, x: 0.34, label: '부서진 밥상·의자 (파쇄)', kind: 'table', salvaged: false, yields: { wood: 2, nails: 1 } },
+      { id: 'f_vil_3', floor: 2, x: 0.22, label: '오래된 원목 장롱 (파쇄)', kind: 'wardrobe', salvaged: false, yields: { wood: 3, nails: 2 } },
+      { id: 'f_vil_4', floor: 2, x: 0.86, label: '고철 다락 선반 (해체)', kind: 'shelf', salvaged: false, yields: { parts: 2, wire: 1 } },
+    ];
+  }
+  return [
+    { id: 'f_hou_1', floor: 0, x: 0.2, label: '차고 공구 선반 (해체)', kind: 'shelf', salvaged: false, yields: { parts: 2, nails: 2 } },
+    { id: 'f_hou_2', floor: 1, x: 0.28, label: '무너진 원목 식탁 (파쇄)', kind: 'table', salvaged: false, yields: { wood: 2, nails: 1 } },
+    { id: 'f_hou_3', floor: 1, x: 0.72, label: '거실 책장 (파쇄)', kind: 'bookshelf', salvaged: false, yields: { wood: 2, nails: 1 } },
+    { id: 'f_hou_4', floor: 2, x: 0.84, label: '안방 대형 장롱 (파쇄)', kind: 'wardrobe', salvaged: false, yields: { wood: 3, nails: 2 } },
+  ];
+}
+
 export function createInitialGameState(
   protagonistId: ProtagonistId,
   shelterId: ShelterId,
@@ -531,11 +557,11 @@ export function createInitialGameState(
   const shelter = SHELTER_LIST.find((s) => s.id === shelterId) || SHELTER_LIST[0];
   const inv = createEmptyInventory();
 
-  // 초기 기본 생존 물자 (난이도 균형)
+  // 초기 기본 생존 물자 (집 안 가구를 파쇄해 장작·못을 얻어야 본격 운영 가능)
   inv.canned_food = 2;
   inv.water = 2;
-  inv.wood = 3;
-  inv.nails = 4;
+  inv.wood = 1;
+  inv.nails = 2;
   inv.battery = 1;
   inv.flashlight = 1;
   if (protagonistId === 'son') {
@@ -555,7 +581,7 @@ export function createInitialGameState(
     inventory: inv,
     facilities: {
       campfireLit: true,
-      campfireFuel: 55,
+      campfireFuel: 45,
       windowsRepaired: Array.from({ length: shelter.windowsCount }, () => false),
       bedLevel: 0,
       generatorState: shelter.hasGarage ? 'broken' : 'none',
@@ -565,6 +591,7 @@ export function createInitialGameState(
       traps: { glass: false, wire: false, nailBoard: false },
       rubbleCleared: 0,
       rubbleTotal: 3,
+      furnitureNodes: createInitialFurnitureNodes(shelterId),
       radioBattery: 60,
       radioUpgraded: false,
     },

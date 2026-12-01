@@ -39,6 +39,7 @@ import {
   Cross,
 } from 'lucide-react';
 import type {
+  ActiveWorkState,
   DayTaskType,
   EndingId,
   GameState,
@@ -47,6 +48,7 @@ import type {
   ScavengeEnemy,
   ScavengeLocationId,
   ScavengeNode,
+  ShelterFurnitureNode,
   ShelterId,
 } from './types';
 import {
@@ -55,6 +57,7 @@ import {
   PROTAGONIST_LIST,
   SCAVENGE_LOCATIONS,
   SHELTER_LIST,
+  createInitialFurnitureNodes,
   createInitialGameState,
   type HotspotDef,
 } from './gameData';
@@ -102,6 +105,15 @@ export default function LastFrequencyGame() {
   const [volume, setVolume] = useState(0.55);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [activeWork, setActiveWork] = useState<ActiveWorkState | null>(null);
+  const pendingWorkFinishRef = useRef<(() => void) | null>(null);
+  const [touchCommand, setTouchCommand] = useState<{
+    seq: number;
+    dx: number;
+    dFloor: number;
+  } | null>(null);
+  const touchSeqRef = useRef(0);
 
   const showToast = useCallback((msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -160,6 +172,8 @@ export default function LastFrequencyGame() {
 
   // 수색 실시간 타이머 & 방사능 피폭 체크
   const finishScavenge = useCallback((aborted: boolean) => {
+    pendingWorkFinishRef.current = null;
+    setActiveWork(null);
     setGameState((prev) => {
       if (!prev || !prev.activeScavenge) return prev;
       const updated: GameState = {
@@ -255,12 +269,69 @@ export default function LastFrequencyGame() {
     }
   };
 
+  // 실시간 작업 게이지 진행 타이머
+  const isWorking = Boolean(activeWork);
+  useEffect(() => {
+    if (!isWorking) return;
+    let tickCount = 0;
+    const stepMs = 60;
+
+    const id = setInterval(() => {
+      tickCount += 1;
+      if (tickCount % 12 === 1) {
+        soundManager.playHammerRepair();
+      }
+      setActiveWork((prev) => {
+        if (!prev) return null;
+        const increment = (100 / (prev.durationSec * 1000)) * stepMs;
+        const nextProg = prev.progress + increment;
+        if (nextProg >= 100) {
+          const finishFn = pendingWorkFinishRef.current;
+          pendingWorkFinishRef.current = null;
+          setTimeout(() => finishFn?.(), 0);
+          return null;
+        }
+        return { ...prev, progress: nextProg };
+      });
+    }, stepMs);
+
+    return () => clearInterval(id);
+  }, [isWorking]);
+
+  const startTimedWork = useCallback(
+    (
+      label: string,
+      durationSec: number,
+      kind: ActiveWorkState['kind'],
+      onComplete: () => void
+    ) => {
+      if (activeWork) {
+        showToast('현재 진행 중인 작업을 마친 뒤에 시도하세요.');
+        return;
+      }
+      pendingWorkFinishRef.current = onComplete;
+      setActiveWork({
+        id: `work_${Date.now()}`,
+        label,
+        floor: 0,
+        x: 0.5,
+        progress: 2,
+        durationSec,
+        kind,
+      });
+    },
+    [activeWork, showToast]
+  );
+
   const handleContinueSaved = () => {
     soundManager.init();
     const loaded = loadGameData();
     if (!loaded) {
       showToast('저장된 데이터가 없습니다.');
       return;
+    }
+    if (!loaded.facilities.furnitureNodes) {
+      loaded.facilities.furnitureNodes = createInitialFurnitureNodes(loaded.shelterId);
     }
     setGameState(loaded);
     const main = loaded.members.find((m) => m.isMainControl) || loaded.members[0];
@@ -324,59 +395,90 @@ export default function LastFrequencyGame() {
     []
   );
 
-  // 모바일 터치 D-pad 이동
+  // 모바일 터치 D-pad 이동 (순간이동 없이 부드러운 보행/계단 오르기)
   const handleTouchMove = (dx: number, dFloor: number) => {
-    if (!gameState) return;
-    if (gameState.phase === 'day') {
-      const shelter = SHELTER_LIST.find((s) => s.id === gameState.shelterId) || SHELTER_LIST[0];
-      const main = gameState.members.find((m) => m.isMainControl);
-      if (!main) return;
-      let nextX = Math.max(0.08, Math.min(0.92, main.x + dx));
-      let nextFloor = main.floor;
-      if (dFloor !== 0) {
-        const targetF = main.floor + dFloor;
-        if (targetF >= 0 && targetF < shelter.floors) {
-          const stairIdx = dFloor > 0 ? main.floor : main.floor - 1;
-          nextFloor = targetF;
-          nextX = shelter.stairX[stairIdx] ?? main.x;
-        }
-      }
-      handleMovePlayer(nextFloor, nextX, dx < 0 ? -1 : dx > 0 ? 1 : main.facing, dx !== 0, dFloor !== 0);
-    } else if (gameState.phase === 'scavenge' && gameState.activeScavenge) {
-      const sc = gameState.activeScavenge;
-      const loc = SCAVENGE_LOCATIONS.find((l) => l.id === sc.locationId) || SCAVENGE_LOCATIONS[0];
-      let nextX = Math.max(0.06, Math.min(0.94, sc.playerX + dx));
-      let nextFloor = sc.playerFloor;
-      if (dFloor !== 0) {
-        const targetF = sc.playerFloor + dFloor;
-        if (targetF >= 0 && targetF < loc.floors) {
-          const stairIdx = dFloor > 0 ? sc.playerFloor : sc.playerFloor - 1;
-          nextFloor = targetF;
-          nextX = loc.stairX[stairIdx] ?? sc.playerX;
-        }
-      }
-      handleMovePlayer(nextFloor, nextX, dx < 0 ? -1 : dx > 0 ? 1 : sc.playerFacing, dx !== 0, dFloor !== 0);
-    }
+    if (!gameState || activeWork) return;
+    touchSeqRef.current += 1;
+    setTouchCommand({ seq: touchSeqRef.current, dx, dFloor });
   };
 
-  // 낮 행동 실행 (행동력 1 소모)
+  // 낮 가구 파쇄 (자원 수급 -> 목재·못 확보)
+  const handleSalvageFurniture = (furniture: ShelterFurnitureNode) => {
+    if (!gameState || gameState.phase !== 'day' || furniture.salvaged) return;
+    if (gameState.dayActionsLeft <= 0) {
+      showToast('오늘 낮 행동력을 모두 사용했습니다. [하루 마무리]를 눌러 정산하세요.');
+      return;
+    }
+    const pro =
+      PROTAGONIST_LIST.find((p) => p.id === gameState.protagonistId) || PROTAGONIST_LIST[0];
+    const duration = Number((2.6 / pro.craftEfficiency).toFixed(1));
+
+    startTimedWork('가구 파쇄 중', duration, 'salvage', () => {
+      soundManager.playSuccessChime();
+      setGameState((prev) => {
+        if (!prev || prev.phase !== 'day') return prev;
+        const target = prev.facilities.furnitureNodes.find((f) => f.id === furniture.id);
+        if (!target || target.salvaged) return prev;
+        const nextInv = { ...prev.inventory };
+        const gainedLabels: string[] = [];
+        for (const [k, v] of Object.entries(target.yields)) {
+          const itemId = k as InventoryItemId;
+          if (v && v > 0) {
+            nextInv[itemId] = (nextInv[itemId] || 0) + v;
+            gainedLabels.push(`${ITEM_META[itemId].name} +${v}`);
+          }
+        }
+        showToast(`파쇄 완료: ${gainedLabels.join(', ')}`);
+        return {
+          ...prev,
+          dayActionsLeft: Math.max(0, prev.dayActionsLeft - 1),
+          inventory: nextInv,
+          facilities: {
+            ...prev.facilities,
+            furnitureNodes: prev.facilities.furnitureNodes.map((f) =>
+              f.id === furniture.id ? { ...f, salvaged: true } : f
+            ),
+          },
+          logs: [
+            `Day ${prev.day}: ${target.label.replace(' (파쇄)', '').replace(' (해체)', '')} 파쇄 (${gainedLabels.join(', ')})`,
+            ...prev.logs,
+          ].slice(0, 30),
+        };
+      });
+    });
+  };
+
+  // 낮 행동 실행 (검증 -> 작업 게이지 -> 행동력 1 소모 및 완료)
   const performDayAction = (
+    workLabel: string,
     actionName: string,
     updater: (prev: GameState) => GameState | null
   ) => {
-    setGameState((prev) => {
-      if (!prev || prev.phase !== 'day') return prev;
-      if (prev.dayActionsLeft <= 0) {
-        showToast('오늘 낮 행동력을 모두 사용했습니다. [하루 마무리]를 눌러 정산하세요.');
-        return prev;
-      }
-      const next = updater(prev);
-      if (!next) return prev;
-      return {
-        ...next,
-        dayActionsLeft: next.dayActionsLeft - 1,
-        logs: [`Day ${prev.day}: ${actionName}`, ...next.logs].slice(0, 30),
-      };
+    if (!gameState || gameState.phase !== 'day') return;
+    if (gameState.dayActionsLeft <= 0) {
+      showToast('오늘 낮 행동력을 모두 사용했습니다. [하루 마무리]를 눌러 정산하세요.');
+      return;
+    }
+    // 사전 조건 검증 (재료 부족 시 게이지 시작 전에 안내)
+    const dryCheck = updater(gameState);
+    if (!dryCheck) return;
+
+    const pro =
+      PROTAGONIST_LIST.find((p) => p.id === gameState.protagonistId) || PROTAGONIST_LIST[0];
+    const duration = Number((2.2 / pro.craftEfficiency).toFixed(1));
+
+    startTimedWork(workLabel, duration, 'shelter_work', () => {
+      setGameState((prev) => {
+        if (!prev || prev.phase !== 'day' || prev.dayActionsLeft <= 0) return prev;
+        const next = updater(prev);
+        if (!next) return prev;
+        soundManager.playSuccessChime();
+        return {
+          ...next,
+          dayActionsLeft: prev.dayActionsLeft - 1,
+          logs: [`Day ${prev.day}: ${actionName}`, ...next.logs].slice(0, 30),
+        };
+      });
     });
   };
 
@@ -582,66 +684,65 @@ export default function LastFrequencyGame() {
     });
   };
 
-  // 밤 수색지 노드 탐색
+  // 밤 수색지 노드 탐색 (시간이 걸리는 작업 게이지 적용)
   const handleScavengeNode = (node: ScavengeNode) => {
     if (!gameState || !gameState.activeScavenge || node.searched) return;
-    soundManager.playHammerRepair();
+    const duration = node.locked ? 2.4 : 1.7;
 
-    setGameState((prev) => {
-      if (!prev || !prev.activeScavenge) return prev;
-      const sc = prev.activeScavenge;
-      const currentBagCount = Object.values(sc.bag).reduce((a, b) => a + (b || 0), 0);
+    startTimedWork('물자 수색 중', duration, 'scavenge_search', () => {
+      soundManager.playSuccessChime();
+      setGameState((prev) => {
+        if (!prev || !prev.activeScavenge) return prev;
+        const sc = prev.activeScavenge;
+        const currentBagCount = Object.values(sc.bag).reduce((a, b) => a + (b || 0), 0);
 
-      // 잠긴 약품 창고는 부품 1개 또는 아빠/엄마가 열거나 소음 증가
-      const nextBag = { ...sc.bag };
-      const gained: InventoryItemId[] = [];
-      const countToPick = node.id === 'airdrop_crate' ? 3 : 2;
+        const nextBag = { ...sc.bag };
+        const gained: InventoryItemId[] = [];
+        const countToPick = node.id === 'airdrop_crate' ? 3 : 2;
 
-      for (let i = 0; i < countToPick; i++) {
-        if (currentBagCount + gained.length >= sc.bagCapacity) break;
-        const item =
-          node.possibleLoot[Math.floor(Math.random() * node.possibleLoot.length)];
-        nextBag[item] = (nextBag[item] || 0) + 1;
-        gained.push(item);
-      }
-
-      let nextFreq = prev.frequency;
-      const extraLogs: string[] = [];
-
-      if (node.isClueNode && nextFreq.cluesFound < 4) {
-        const nextUnreal = nextFreq.realClues.find((c) => !c.received);
-        if (nextUnreal) {
-          extraLogs.push(`[핵심 단서] ${node.label}에서 주파수 단서(${nextUnreal.freq.toFixed(1)} MHz) 메모를 발견했다!`);
-          showToast(`단서 주파수 메모 발견: ${nextUnreal.freq.toFixed(1)} MHz`);
+        for (let i = 0; i < countToPick; i++) {
+          if (currentBagCount + gained.length >= sc.bagCapacity) break;
+          const item =
+            node.possibleLoot[Math.floor(Math.random() * node.possibleLoot.length)];
+          nextBag[item] = (nextBag[item] || 0) + 1;
+          gained.push(item);
         }
-      }
-      if (node.isMutantLoreNode) {
-        nextFreq = {
-          ...nextFreq,
-          mutantQuestStage: 3,
+
+        let nextFreq = prev.frequency;
+        const extraLogs: string[] = [];
+
+        if (node.isClueNode && nextFreq.cluesFound < 4) {
+          const nextUnreal = nextFreq.realClues.find((c) => !c.received);
+          if (nextUnreal) {
+            extraLogs.push(`[핵심 단서] ${node.label}에서 주파수 단서(${nextUnreal.freq.toFixed(1)} MHz) 메모를 발견했다!`);
+            showToast(`단서 주파수 메모 발견: ${nextUnreal.freq.toFixed(1)} MHz`);
+          }
+        }
+        if (node.isMutantLoreNode) {
+          nextFreq = { ...nextFreq, mutantQuestStage: 3 };
+          extraLogs.push('[기밀 해금] 변이체가 핵전쟁 방사능 피폭 실험체였다는 연구 일지를 확보했다!');
+          showToast('히든 진실: 연구소 기밀 일지를 확보했습니다!');
+        } else if (sc.locationId === 'subway_lab' && nextFreq.mutantQuestStage < 2) {
+          nextFreq = { ...nextFreq, mutantQuestStage: 2 };
+        }
+
+        const gainedLabel =
+          gained.length > 0
+            ? gained.map((g) => ITEM_META[g].name).join(', ')
+            : '가방이 가득 참!';
+
+        return {
+          ...prev,
+          frequency: nextFreq,
+          activeScavenge: {
+            ...sc,
+            bag: nextBag,
+            noise: clampStat(sc.noise + (node.locked ? 22 : 12)),
+            nodes: sc.nodes.map((n) => (n.id === node.id ? { ...n, searched: true } : n)),
+            logs: [...extraLogs, `${node.label} 수색: ${gainedLabel}`, ...sc.logs].slice(0, 12),
+          },
         };
-        extraLogs.push('[기밀 해금] 변이체가 핵전쟁 방사능 피폭 실험체였다는 연구 일지를 확보했다!');
-        showToast('히든 진실: 연구소 기밀 일지를 확보했습니다!');
-      } else if (sc.locationId === 'subway_lab' && nextFreq.mutantQuestStage < 2) {
-        nextFreq = { ...nextFreq, mutantQuestStage: 2 };
-      }
-
-      const gainedLabel =
-        gained.length > 0
-          ? gained.map((g) => ITEM_META[g].name).join(', ')
-          : '가방이 가득 참!';
-
-      return {
-        ...prev,
-        frequency: nextFreq,
-        activeScavenge: {
-          ...sc,
-          bag: nextBag,
-          noise: clampStat(sc.noise + (node.locked ? 22 : 12)),
-          nodes: sc.nodes.map((n) => (n.id === node.id ? { ...n, searched: true } : n)),
-          logs: [...extraLogs, `${node.label} 수색: ${gainedLabel}`, ...sc.logs].slice(0, 12),
-        },
-      };
+      });
     });
   };
 
@@ -1539,6 +1640,8 @@ export default function LastFrequencyGame() {
           shelterId={gameState.shelterId}
           members={gameState.members}
           scavenge={sc}
+          activeWork={activeWork}
+          touchCommand={touchCommand}
           onMovePlayer={handleMovePlayer}
           onInteractNode={handleScavengeNode}
           onInteractEnemy={(en) => setScavengeEncounter(en)}
@@ -1807,12 +1910,44 @@ export default function LastFrequencyGame() {
             facilities={gameState.facilities}
             members={gameState.members}
             activeHotspotId={nearHotspot.id}
+            activeWork={activeWork}
+            touchCommand={touchCommand}
             onMovePlayer={handleMovePlayer}
             onInteractHotspot={(hs) => {
               setActiveHotspot(hs);
               if (hs.actionType === 'radio') setShowRadioModal(true);
             }}
+            onInteractFurniture={handleSalvageFurniture}
           />
+
+          {/* 실시간 작업 게이지 바 */}
+          {activeWork && (
+            <div className="bg-[#14161b] border border-[#ff9d42]/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex-1">
+                <div className="flex items-center justify-between text-xs font-black text-[#ff9d42] mb-1">
+                  <span>{activeWork.label}...</span>
+                  <span>{Math.round(activeWork.progress)}%</span>
+                </div>
+                <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#ff9d42] transition-all duration-75"
+                    style={{ width: `${Math.min(100, activeWork.progress)}%` }}
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  pendingWorkFinishRef.current = null;
+                  setActiveWork(null);
+                  showToast('작업을 중단했습니다.');
+                }}
+                className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-zinc-300 cursor-pointer shrink-0"
+              >
+                취소
+              </button>
+            </div>
+          )}
 
           {/* 이동 컨트롤 & 바로가기 */}
           <div className="flex flex-wrap items-center justify-between gap-2 bg-[#14161b] border border-zinc-800 rounded-xl p-2.5">
@@ -1897,9 +2032,9 @@ export default function LastFrequencyGame() {
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('모닥불에 장작을 보충했다.', (prev) => {
+                  performDayAction('장작 보충 중', '모닥불에 장작을 보충했다.', (prev) => {
                     if (prev.inventory.wood < 1) {
-                      showToast('목재 판자 1개가 필요합니다.');
+                      showToast('목재 판자 1개가 필요합니다. 집 안 가구를 파쇄해 얻어보세요!');
                       return null;
                     }
                     return {
@@ -1924,7 +2059,7 @@ export default function LastFrequencyGame() {
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('깨진 창문을 판자로 막아 빛 누출을 줄였다.', (prev) => {
+                  performDayAction('창문 판자 고정 중', '깨진 창문을 판자로 막아 빛 누출을 줄였다.', (prev) => {
                     const idx = prev.facilities.windowsRepaired.findIndex((w) => !w);
                     if (idx === -1) {
                       showToast('이미 모든 창문을 보수했습니다.');
@@ -1934,7 +2069,6 @@ export default function LastFrequencyGame() {
                       showToast('목재 1개와 못 1개가 필요합니다.');
                       return null;
                     }
-                    soundManager.playHammerRepair();
                     return {
                       ...prev,
                       inventory: {
@@ -1956,19 +2090,18 @@ export default function LastFrequencyGame() {
                 <div className="font-bold text-zinc-100 flex items-center gap-1">
                   <Shield className="w-3.5 h-3.5 text-emerald-400" /> 창문 판자 보수
                 </div>
-                <div className="text-[10px] text-zinc-400 mt-0.5">목재 1 + 못 1 · 발각도 감소</div>
+                <div className="text-[10px] text-zinc-400 mt-0.5">목재 1 + 못 1 · 빛 차단</div>
               </button>
 
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('침대를 보수하고 휴식했다.', (prev) => {
+                  performDayAction('침대 정비 중', '침대를 보수하고 휴식했다.', (prev) => {
                     if (prev.facilities.bedLevel < 2) {
                       if (prev.inventory.wood < 2 || prev.inventory.nails < 1) {
                         showToast('침대 보수에 목재 2 + 못 1이 필요합니다.');
                         return null;
                       }
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: {
@@ -2003,10 +2136,9 @@ export default function LastFrequencyGame() {
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('현관·계단에 방어 함정을 설치했다.', (prev) => {
+                  performDayAction('방어 함정 설치 중', '현관·계단에 방어 함정을 설치했다.', (prev) => {
                     const tr = prev.facilities.traps;
                     if (!tr.glass && prev.inventory.broken_glass >= 1) {
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: { ...prev.inventory, broken_glass: prev.inventory.broken_glass - 1 },
@@ -2014,7 +2146,6 @@ export default function LastFrequencyGame() {
                       };
                     }
                     if (!tr.wire && prev.inventory.wire >= 1) {
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: { ...prev.inventory, wire: prev.inventory.wire - 1 },
@@ -2022,7 +2153,6 @@ export default function LastFrequencyGame() {
                       };
                     }
                     if (!tr.nailBoard && prev.inventory.wood >= 1 && prev.inventory.nails >= 2) {
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: {
@@ -2050,14 +2180,13 @@ export default function LastFrequencyGame() {
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('비상 발전기를 점검·가동했다.', (prev) => {
+                  performDayAction('발전기 정비 중', '비상 발전기를 점검·가동했다.', (prev) => {
                     const fac = prev.facilities;
                     if (fac.generatorState === 'none') {
                       if (prev.inventory.parts < 2 || prev.inventory.spark_plug < 1) {
                         showToast('발전기 제작에 고철 부품 2 + 점화플러그 1이 필요합니다.');
                         return null;
                       }
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: {
@@ -2073,7 +2202,6 @@ export default function LastFrequencyGame() {
                         showToast('차고 발전기 수리에 점화플러그 1 + 고철 부품 1이 필요합니다.');
                         return null;
                       }
-                      soundManager.playHammerRepair();
                       return {
                         ...prev,
                         inventory: {
@@ -2119,9 +2247,8 @@ export default function LastFrequencyGame() {
               <button
                 type="button"
                 onClick={() =>
-                  performDayAction('라디오 건전지를 교체/증폭했다.', (prev) => {
+                  performDayAction('라디오 점검 중', '라디오 건전지를 교체/증폭했다.', (prev) => {
                     if (!prev.facilities.radioUpgraded && prev.inventory.radio_parts >= 1) {
-                      soundManager.playSuccessChime();
                       return {
                         ...prev,
                         inventory: { ...prev.inventory, radio_parts: prev.inventory.radio_parts - 1 },
@@ -2152,6 +2279,29 @@ export default function LastFrequencyGame() {
                 </div>
               </button>
             </div>
+
+            {/* 집 안 기존 가구 파쇄 (장작·못 수급) */}
+            {(gameState.facilities.furnitureNodes || []).some((f) => !f.salvaged) && (
+              <div className="mt-3 pt-2.5 border-t border-zinc-800">
+                <div className="text-[11px] font-bold text-amber-300 mb-1.5">
+                  집 안 가구 파쇄 (맵 클릭 또는 버튼으로 도끼질해 목재·못 확보)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(gameState.facilities.furnitureNodes || [])
+                    .filter((f) => !f.salvaged)
+                    .map((fn) => (
+                      <button
+                        key={fn.id}
+                        type="button"
+                        onClick={() => handleSalvageFurniture(fn)}
+                        className="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-[11px] font-bold text-zinc-200 cursor-pointer"
+                      >
+                        {fn.label}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

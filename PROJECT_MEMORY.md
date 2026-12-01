@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 33 — '마지막 주파수' 2.5D 목탄화 디오라마 · OffscreenCanvas 해칭 · multiply 볼류메트릭 조명 · 가구 파쇄 & 작업 게이지 리뉴얼 (2026-12-01)
+- `src/tests/last-frequency/CharcoalCanvas.tsx`: 2.5D 원근 방 구조(뒷벽·사선 옆벽·목재 마루/체크 타일 바닥), `#000000` 칠흑 프레임·지붕 서까래, `#6b7a89` 회푸른 안개 하늘·앙상한 나뭇가지·폐허 스카이라인, `OffscreenCanvas` 절차적 목탄 크로스해칭 패턴 엔진, `globalCompositeOperation = 'multiply'` 다중 레이어 조명(사선 God Ray·모닥불 `#ff9d42`·창문 보수 시 실시간 차단), 디테일 가구/기울어진 액자/흰 천 테이블, 7.5등신 도끼질·달리기·연속 대각선 계단 오르내림 애니메이션(순간이동 완전 제거) 구현
+- `src/tests/last-frequency/types.ts`, `gameData.ts`, `LastFrequencyGame.tsx`: `ShelterFurnitureNode` 집 안 가구 파쇄 시스템(장롱/책장/테이블/선반), 모든 은신처 작업·파쇄·야간 수색에 실시간 `ActiveWorkState` 진행 게이지 및 중단 기능, D-pad 부드러운 계단 이동 연동
+- `npx eslint src/tests/last-frequency --max-warnings=0` 및 `npm run build` (18/18 페이지) 통과 확인 완료
+
 ### Chapter 32 — '마지막 주파수' 목탄화 입체 의복 캐릭터 & 계단 자동 보행 모션 업그레이드 (2026-12-01)
 - `src/tests/last-frequency/CharcoalCanvas.tsx` & `src/components/GamePreview.tsx`: 단순 선형 졸라맨 실루엣 제거 후 테이퍼드 의복/부츠 폴리곤(`drawTaperedSegment`), 코·턱·헤어/모자 측면 프로필, 코트 자락 흔들림·배낭·곰인형·쇠파이프·중상 엄마 침대 담요 주름이 포함된 목탄화 캐릭터(`drawCharcoalCharacter`) 구현 및 클릭 지점/타층 계단 자동 보행 애니메이션 적용
 - `npx eslint src/tests/last-frequency/CharcoalCanvas.tsx src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (18/18 페이지) 통과 확인 완료

@@ -81,6 +81,7 @@ src/
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
     └── number-baseball/        # 9번 테스트: 숫자 야구 (Bulls & Cows)
+        ├── BaseballArtwork.tsx
         ├── baseballEngine.ts
         ├── NumberBaseballGame.tsx
         └── SEOContent.tsx
@@ -99,6 +100,12 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 29 (2026-12-01) — '숫자 야구' 3D 입체 음영 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 전면 교체
+- `src/tests/number-baseball/BaseballArtwork.tsx` 신설:
+  - 단순 선화 스타일을 폐기하고, 3D 구형 입체 음영·가죽 솔기 홈·베지어 곡선 기반 V자 쉐브론 겹실밥(`ProBaseballSVG`) 및 원통형 광택·나뭇결·그립 테이프가 적용된 메이플 배트(`ProBatAndBallSVG`, `ProSingleBatSVG`) 고품질 벡터 일러스트 구축
+- `src/components/GamePreview.tsx`, `src/tests/number-baseball/NumberBaseballGame.tsx`:
+  - 메인 카드 미리보기 및 게임 화면(중계 바·빈 이닝 상태·규칙 모달·홈런 결과 모달) 전체를 고품질 3D 야구공·배트 일러스트로 교체
 
 ### Chapter 28 (2026-12-01) — '숫자 야구' 밝은 야구장 잔디·하늘 컬러 테마 개편
 - `src/components/GamePreview.tsx`:

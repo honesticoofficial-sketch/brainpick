@@ -34,6 +34,7 @@ import {
   saveDailyRecord,
   buildBaseballShareText,
 } from './baseballEngine';
+import { ProBaseballSVG, ProBatAndBallSVG } from './BaseballArtwork';
 
 const MEMO_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const KEYPAD_ROW_1 = ['1', '2', '3', '4', '5'] as const;
@@ -49,72 +50,6 @@ function nextMemoState(prev: MemoState): MemoState {
   if (prev === 'default') return 'excluded';
   if (prev === 'excluded') return 'candidate';
   return 'default';
-}
-
-function BaseballEmblemSVG({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      {/* 교차 야구 배트 */}
-      <g transform="translate(24,24) rotate(-38)">
-        <rect x="-2.2" y="-19" width="4.4" height="36" rx="2.2" fill="#f59e0b" />
-        <rect x="-1.6" y="7" width="3.2" height="10" rx="1.2" fill="#334155" />
-      </g>
-      <g transform="translate(24,24) rotate(38)">
-        <rect x="-2.2" y="-19" width="4.4" height="36" rx="2.2" fill="#fbbf24" />
-        <rect x="-1.6" y="7" width="3.2" height="10" rx="1.2" fill="#1e293b" />
-      </g>
-      {/* 중앙 야구공 */}
-      <circle cx="24" cy="24" r="11" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
-      <path
-        d="M 18.5 16 Q 22.5 24 18.5 32"
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 29.5 16 Q 25.5 24 29.5 32"
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 17.5 19.5 L 20.5 20.2 M 18 24 L 21 24 M 17.5 28.5 L 20.5 27.8 M 30.5 19.5 L 27.5 20.2 M 30 24 L 27 24 M 30.5 28.5 L 27.5 27.8"
-        stroke="#ef4444"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function BaseballSVG({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="16" cy="16" r="13" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
-      <path
-        d="M 10 6.5 Q 14.5 16 10 25.5"
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 22 6.5 Q 17.5 16 22 25.5"
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 9 10.5 L 12 11.2 M 9.5 16 L 12.8 16 M 9 21.5 L 12 20.8 M 23 10.5 L 20 11.2 M 22.5 16 L 19.2 16 M 23 21.5 L 20 20.8"
-        stroke="#ef4444"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 export default function NumberBaseballGame() {
@@ -683,7 +618,7 @@ export default function NumberBaseballGame() {
         {/* 스코어보드 하단: 이닝 트랙 & 실시간 중계 문구 */}
         <div className="relative z-10 mt-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-white truncate">
-            <BaseballSVG className="w-3.5 h-3.5 shrink-0" />
+            <ProBaseballSVG className="w-4 h-4 shrink-0 drop-shadow-xs" idPrefix="hud-ball" />
             <span className="truncate">{calloutText}</span>
           </div>
 
@@ -746,7 +681,7 @@ export default function NumberBaseballGame() {
         >
           {history.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-4 text-slate-400">
-              <BaseballEmblemSVG className="w-9 h-9 mb-1.5 opacity-90" />
+              <ProBatAndBallSVG className="w-12 h-12 mb-1 drop-shadow-xs" idPrefix="empty-emblem" />
               <p className="text-xs font-bold text-slate-600">
                 아래 키패드로 {digits}자리 첫 투구를 던져보세요!
               </p>
@@ -959,8 +894,8 @@ export default function NumberBaseballGame() {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center">
-                  <BaseballEmblemSVG className="w-6 h-6" />
+                <span className="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center shadow-xs">
+                  <ProBatAndBallSVG className="w-8 h-8" idPrefix="rules-emblem" />
                 </span>
                 <h3 className="text-base sm:text-lg font-black text-slate-800">
                   숫자 야구 10초 규칙
@@ -1058,14 +993,14 @@ export default function NumberBaseballGame() {
             </button>
 
             <div
-              className={`w-16 h-16 rounded-2xl mx-auto mb-3.5 flex items-center justify-center text-white shadow-lg ${
+              className={`w-18 h-18 rounded-2xl mx-auto mb-3.5 flex items-center justify-center text-white shadow-lg ${
                 status === 'won'
                   ? 'bg-gradient-to-br from-emerald-600 to-green-700 shadow-emerald-200'
                   : 'bg-gradient-to-br from-slate-600 to-slate-800 shadow-slate-200'
               }`}
             >
               {status === 'won' ? (
-                <BaseballEmblemSVG className="w-11 h-11" />
+                <ProBatAndBallSVG className="w-14 h-14 drop-shadow-sm" idPrefix="win-emblem" />
               ) : (
                 <AlertCircle className="w-8 h-8" />
               )}

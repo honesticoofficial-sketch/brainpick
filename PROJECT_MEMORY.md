@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 29 — '숫자 야구' 고품질 3D 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 교체 (2026-12-01)
+- `src/tests/number-baseball/BaseballArtwork.tsx` 신설: 구형 3D 광택·음영과 가죽 패널 솔기 홈, 베지어 접선 기반 정밀 V형 쉐브론 겹실밥을 계산해 그리는 `ProBaseballSVG`, 원통형 나무 배트 그라데이션·나뭇결·블랙 그립 테이프·교차 엠블럼(`ProBatAndBallSVG`, `ProSingleBatSVG`) 구현
+- `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 기존 단순 도형 일러스트 제거 및 `BaseballArtwork.tsx` 전면 적용
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
 ### Chapter 28 — '숫자 야구' 밝은 주간 야구장 잔디 컬러 테마 적용 (2026-12-01)
 - `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 사이버틱한 다크 네이비·네온 발광 색상을 제거하고, 주간 야구장 하늘(`sky-500`) + 잔디 그린(`#166534`~`#14532D`) + 내야 흙·파울라인 + 화이트 숫자 카드 조합의 산뜻한 스포츠 톤으로 전면 교체
 - `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료

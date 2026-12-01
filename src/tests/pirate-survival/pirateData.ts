@@ -9,6 +9,14 @@ export type SeaRegionId =
   | 'indian'
   | 'north_atlantic';
 
+export type DeathSceneType =
+  | 'ending_death_sinking'
+  | 'ending_death_execution'
+  | 'ending_death_mutiny'
+  | 'ending_death_explosion'
+  | 'ending_death_disease'
+  | 'ending_death_poison';
+
 export type SceneType =
   | 'voyage'
   | 'storm'
@@ -21,7 +29,7 @@ export type SceneType =
   | 'shipwreck'
   | 'gallows'
   | 'ending_glory'
-  | 'ending_death';
+  | DeathSceneType;
 
 export type OutcomeTier =
   | 'great_success'
@@ -91,6 +99,7 @@ export interface PirateBackgroundSpec {
   id: string;
   name: string;
   desc: string;
+  sailStyle: 'patched' | 'navy' | 'pirate';
   goldMod: number;
   hpMod: number;
   hullMod: number;
@@ -98,37 +107,87 @@ export interface PirateBackgroundSpec {
   infamyMod: number;
 }
 
-export const SHIP_UPGRADES: Record<
-  1 | 2 | 3,
-  { name: string; maxHull: number; chanceBonus: number; desc: string }
-> = {
-  1: {
-    name: 'Lv.1 낡은 단돛 조각배',
-    maxHull: 100,
-    chanceBonus: 0,
-    desc: '거친 파도에 삐걱거리는 소형 단돛 목선',
-  },
-  2: {
-    name: 'Lv.2 대포 장착 쌍돛 범선',
-    maxHull: 120,
-    chanceBonus: 7,
-    desc: '화포와 쌍돛을 갖춰 전투·기동력이 향상된 중형 함선 (+7% 보정)',
-  },
-  3: {
-    name: 'Lv.3 3단 돛 대형 전함',
-    maxHull: 140,
-    chanceBonus: 14,
-    desc: '대양을 호령하는 중무장 최상위 기함 (+14% 보정)',
-  },
-};
+export interface ShipTierSpec {
+  level: number;
+  name: string;
+  tierGroup: string;
+  maxHull: number;
+  chanceBonus: number;
+  upgradeCost: number;
+}
+
+export const SHIP_UPGRADES: ShipTierSpec[] = [
+  { level: 1, name: 'Lv.1 낡은 뗏목', tierGroup: '소형선', maxHull: 80, chanceBonus: 0, upgradeCost: 45 },
+  { level: 2, name: 'Lv.2 연안 나룻배', tierGroup: '소형선', maxHull: 90, chanceBonus: 1, upgradeCost: 55 },
+  { level: 3, name: 'Lv.3 개조 어선', tierGroup: '소형선', maxHull: 100, chanceBonus: 2, upgradeCost: 65 },
+  { level: 4, name: 'Lv.4 날렵한 슬루프', tierGroup: '중소형', maxHull: 112, chanceBonus: 4, upgradeCost: 80 },
+  { level: 5, name: 'Lv.5 무장 정크선', tierGroup: '중소형', maxHull: 124, chanceBonus: 5, upgradeCost: 95 },
+  { level: 6, name: 'Lv.6 스쿠너 쾌속선', tierGroup: '중소형', maxHull: 136, chanceBonus: 7, upgradeCost: 110 },
+  { level: 7, name: 'Lv.7 연안 경비선', tierGroup: '중소형', maxHull: 148, chanceBonus: 8, upgradeCost: 125 },
+  { level: 8, name: 'Lv.8 브리건틴', tierGroup: '중형 전투함', maxHull: 162, chanceBonus: 10, upgradeCost: 140 },
+  { level: 9, name: 'Lv.9 중무장 판옥선', tierGroup: '중형 전투함', maxHull: 176, chanceBonus: 11, upgradeCost: 155 },
+  { level: 10, name: 'Lv.10 캐러벨 전함', tierGroup: '중형 전투함', maxHull: 190, chanceBonus: 13, upgradeCost: 170 },
+  { level: 11, name: 'Lv.11 프리깃', tierGroup: '중형 전투함', maxHull: 205, chanceBonus: 14, upgradeCost: 190 },
+  { level: 12, name: 'Lv.12 장갑 정크 기함', tierGroup: '중형 전투함', maxHull: 220, chanceBonus: 16, upgradeCost: 210 },
+  { level: 13, name: 'Lv.13 철갑 귀선(거북선형)', tierGroup: '대형 전함', maxHull: 240, chanceBonus: 18, upgradeCost: 230 },
+  { level: 14, name: 'Lv.14 갤리온 전함', tierGroup: '대형 전함', maxHull: 260, chanceBonus: 19, upgradeCost: 255 },
+  { level: 15, name: 'Lv.15 2층 갑판 전열함', tierGroup: '대형 전함', maxHull: 280, chanceBonus: 21, upgradeCost: 280 },
+  { level: 16, name: 'Lv.16 동인도 무장 거함', tierGroup: '대형 전함', maxHull: 300, chanceBonus: 22, upgradeCost: 305 },
+  { level: 17, name: 'Lv.17 황금 선미 전함', tierGroup: '대형 전함', maxHull: 325, chanceBonus: 24, upgradeCost: 330 },
+  { level: 18, name: 'Lv.18 제독의 대함대 기함', tierGroup: '전설급', maxHull: 350, chanceBonus: 26, upgradeCost: 360 },
+  { level: 19, name: 'Lv.19 대양의 지배자', tierGroup: '전설급', maxHull: 380, chanceBonus: 28, upgradeCost: 400 },
+  { level: 20, name: 'Lv.20 전설의 유령 전함', tierGroup: '전설급', maxHull: 420, chanceBonus: 30, upgradeCost: 0 },
+];
+
+export interface WeaponTierSpec {
+  level: number;
+  name: string;
+  combatBonus: number;
+  deathGuard: number; // 즉사 회피 보정
+  upgradeCost: number;
+}
+
+export const WEAPON_UPGRADES: WeaponTierSpec[] = [
+  { level: 1, name: 'Lv.1 녹슨 단검', combatBonus: 0, deathGuard: 0, upgradeCost: 40 },
+  { level: 2, name: 'Lv.2 선원용 사브르', combatBonus: 2, deathGuard: 0.02, upgradeCost: 55 },
+  { level: 3, name: 'Lv.3 화승총(조총)', combatBonus: 4, deathGuard: 0.04, upgradeCost: 70 },
+  { level: 4, name: 'Lv.4 쌍발 플린트락 권총', combatBonus: 6, deathGuard: 0.06, upgradeCost: 90 },
+  { level: 5, name: 'Lv.5 명품 장검과 연발총', combatBonus: 9, deathGuard: 0.08, upgradeCost: 110 },
+  { level: 6, name: 'Lv.6 강철 커틀러스 & 머스킷', combatBonus: 12, deathGuard: 0.1, upgradeCost: 135 },
+  { level: 7, name: 'Lv.7 은장 도검 & 쌍권총', combatBonus: 15, deathGuard: 0.12, upgradeCost: 165 },
+  { level: 8, name: 'Lv.8 왕실 근위대 세이버 세트', combatBonus: 18, deathGuard: 0.14, upgradeCost: 200 },
+  { level: 9, name: 'Lv.9 황금 세공 화승포 무구', combatBonus: 21, deathGuard: 0.17, upgradeCost: 240 },
+  { level: 10, name: 'Lv.10 전설의 함장 무구 세트', combatBonus: 25, deathGuard: 0.2, upgradeCost: 0 },
+];
+
+export interface TreasureArtifact {
+  id: string;
+  name: string;
+  bonus: number;
+  desc: string;
+}
+
+export const TREASURE_ARTIFACTS: TreasureArtifact[] = [
+  { id: 'spyglass', name: '정밀 망원경', bonus: 4, desc: '원거리 적함과 암초를 미리 포착 (+4%)' },
+  { id: 'iron_buckler', name: '철갑 방패', bonus: 4, desc: '치명적 파편과 백병전 방어 (+4%)' },
+  { id: 'lucky_compass', name: '행운의 나침반', bonus: 5, desc: '폭풍 속에서도 순풍을 찾는 나침반 (+5%)' },
+];
+
+export function getShipSpec(level: number): ShipTierSpec {
+  return SHIP_UPGRADES[Math.max(0, Math.min(19, level - 1))];
+}
+
+export function getWeaponSpec(level: number): WeaponTierSpec {
+  return WEAPON_UPGRADES[Math.max(0, Math.min(9, level - 1))];
+}
 
 export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'ea',
     name: '조선 남해안 및 동중국해',
-    eraLabel: '1550~1685년 (왜구·조선 수군·정지룡·정성공 시대)',
-    desc: '짙은 해무와 다도해의 급류, 거북선과 명·청 함대가 교차하는 격동의 동아시아 바다',
-    goldBonus: 20,
+    eraLabel: '1550~1685년 · 거북선과 왜구의 격전지',
+    desc: '해무와 다도해 급류 너머 조선 수군과 정성공 함대가 도사리는 동아시아 바다.',
+    goldBonus: 25,
     hpBonus: 5,
     hullBonus: 5,
     loyaltyBonus: 5,
@@ -137,9 +196,9 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'caribbean',
     name: '카리브해 · 나소 공화국',
-    eraLabel: '1715년 (해적 황금시대)',
-    desc: '에메랄드빛 바다 위 스페인 보물선단과 검은수염이 활보하는 해적들의 낙원',
-    goldBonus: 35,
+    eraLabel: '1715년 · 해적 황금시대',
+    desc: '에메랄드빛 바다 위 스페인 보물선과 검은수염이 럼주를 부딪치는 천국.',
+    goldBonus: 40,
     hpBonus: 5,
     hullBonus: 0,
     loyaltyBonus: 5,
@@ -148,9 +207,9 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'south_china',
     name: '남중국해 · 홍기방 해역',
-    eraLabel: '1805년 (청나라 시대 · 여해적 정일수 대함대)',
-    desc: '1,800척 붉은 깃발 정크선 함대와 동인도회사 무역선이 맞부딪치는 거대 해역',
-    goldBonus: 25,
+    eraLabel: '1805년 · 여해적 정일수 대함대',
+    desc: '1,800척 붉은 정크선과 동인도회사 무역선이 패권을 다투는 거대 해역.',
+    goldBonus: 30,
     hpBonus: 0,
     hullBonus: 5,
     loyaltyBonus: 10,
@@ -159,9 +218,9 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'mediterranean',
     name: '지중해 · 바르바리 해안',
-    eraLabel: '1540년 (오스만 사략선 시대)',
-    desc: '바르바로사 형제와 몰타 기사단의 갤리선이 부딪치는 푸른 고대의 바다',
-    goldBonus: 25,
+    eraLabel: '1540년 · 오스만 사략선 시대',
+    desc: '바르바로사의 갤리선과 몰타 기사단이 코발트 바다 위에서 맞붙는 곳.',
+    goldBonus: 30,
     hpBonus: 5,
     hullBonus: 10,
     loyaltyBonus: 0,
@@ -170,9 +229,9 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'indian',
     name: '인도양 · 마다가스카르 거점',
-    eraLabel: '1695년 (무굴 제국 무역로)',
-    desc: '향신료와 다이아몬드를 실은 무굴 순례선과 몬순 태풍이 공존하는 황금 항로',
-    goldBonus: 45,
+    eraLabel: '1695년 · 무굴 제국 황금 항로',
+    desc: '다이아몬드를 실은 무굴 순례선과 거친 몬순 태풍이 공존하는 황금 바다.',
+    goldBonus: 50,
     hpBonus: -5,
     hullBonus: -5,
     loyaltyBonus: 5,
@@ -181,9 +240,9 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
   {
     id: 'north_atlantic',
     name: '북대서양 · 영국 해협',
-    eraLabel: '1588년 (엘리자베스 사략선 · 영-스페인 전쟁)',
-    desc: '먹구름과 거친 파도 속에서 스페인 무적함대와 여왕의 사략선들이 맞서는 바다',
-    goldBonus: 20,
+    eraLabel: '1588년 · 엘리자베스 사략선 시대',
+    desc: '번개 치는 먹구름 아래 스페인 무적함대와 여왕의 사략선들이 부딪히는 해역.',
+    goldBonus: 25,
     hpBonus: 0,
     hullBonus: 10,
     loyaltyBonus: 5,
@@ -192,18 +251,138 @@ export const SEA_REGIONS: SeaRegionSpec[] = [
 ];
 
 export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
-  { id: 'joseon_deserter', name: '조선 수군 탈영병', desc: '판옥선 조타와 화포 다루는 법을 몸으로 익힌 탈영 수군', goldMod: -10, hpMod: 10, hullMod: 10, loyaltyMod: 5, infamyMod: 15 },
-  { id: 'waegwan_smuggler', name: '왜관 밀무역꾼', desc: '인삼과 은의 시세를 꿰뚫고 있는 눈치 빠른 밀수꾼', goldMod: 65, hpMod: 0, hullMod: -5, loyaltyMod: 0, infamyMod: 10 },
-  { id: 'ruined_captain', name: '몰락한 상선 선장', desc: '빚 때문에 배를 잃었지만 항해술과 지휘력만큼은 일품', goldMod: 10, hpMod: -5, hullMod: 5, loyaltyMod: 15, infamyMod: 5 },
-  { id: 'royal_deserter', name: '왕립 해군 탈영병', desc: '엄격한 채찍질에서 탈출해 해적선으로 넘어온 정규군 출신', goldMod: 0, hpMod: 10, hullMod: 12, loyaltyMod: 0, infamyMod: 20 },
-  { id: 'indebted_fisher', name: '빚더미 어부', desc: '세금 독촉을 피해 거친 바다로 뛰어들 수밖에 없었던 생존자', goldMod: -20, hpMod: 12, hullMod: 5, loyaltyMod: 15, infamyMod: 0 },
-  { id: 'licensed_gunner', name: '면허받은 사략선 포수', desc: '백발백중 포격 실력을 자랑하던 왕실 사략선의 베테랑 포수', goldMod: 30, hpMod: 5, hullMod: 8, loyaltyMod: 5, infamyMod: 15 },
-  { id: 'sole_survivor', name: '난파선 유일 생존자', desc: '폭풍우 속에서 혼자 살아남은 뒤 바다를 두려워하지 않게 된 사나이', goldMod: -5, hpMod: 15, hullMod: 15, loyaltyMod: 5, infamyMod: 10 },
-  { id: 'tavern_cook', name: '항구 선술집 주방장', desc: '맛있는 요리와 럼주 배합으로 선원들 마음을 사로잡는 선상 셰프', goldMod: 15, hpMod: 5, hullMod: 0, loyaltyMod: 22, infamyMod: 0 },
-  { id: 'exile_scholar', name: '유배지 탈출 서생', desc: '책을 버리고 해도를 쥔 비상한 두뇌파 전략가', goldMod: 25, hpMod: -5, hullMod: -5, loyaltyMod: 10, infamyMod: 10 },
-  { id: 'eic_clerk', name: '동인도회사 해고 서기', desc: '무역선의 항로와 금고 비밀번호를 죄다 외우고 나온 내부자', goldMod: 75, hpMod: -5, hullMod: -5, loyaltyMod: -5, infamyMod: 10 },
-  { id: 'one_armed_nav', name: '뱃노래꾼 외팔이 항해사', desc: '별자리만 보고도 폭풍우를 피해 가는 낭만파 노장', goldMod: 10, hpMod: -5, hullMod: 10, loyaltyMod: 12, infamyMod: 12 },
-  { id: 'noble_wanderer', name: '명문가 막내 방랑아', desc: '따분한 귀족 저택을 박차고 두둑한 금화 주머니만 챙겨 나온 반항아', goldMod: 90, hpMod: 0, hullMod: 0, loyaltyMod: -5, infamyMod: 5 },
+  {
+    id: 'joseon_deserter',
+    name: '조선 수군 탈영병',
+    desc: '곤장 맞고 도망쳐 나왔지만 판옥선 조타와 화포만큼은 눈 감고도 다룬다.',
+    sailStyle: 'patched',
+    goldMod: -10,
+    hpMod: 10,
+    hullMod: 10,
+    loyaltyMod: 5,
+    infamyMod: 15,
+  },
+  {
+    id: 'waegwan_smuggler',
+    name: '왜관 밀무역꾼',
+    desc: '인삼과 은괴 시세를 귀신같이 꿰뚫어 보는 부산포 밤거리의 큰손.',
+    sailStyle: 'pirate',
+    goldMod: 65,
+    hpMod: 0,
+    hullMod: -5,
+    loyaltyMod: 0,
+    infamyMod: 10,
+  },
+  {
+    id: 'ruined_captain',
+    name: '몰락한 상선 선장',
+    desc: '폭풍에 전 재산을 날렸지만 선원들 마음을 쥐락펴락하는 카리스마는 남았다.',
+    sailStyle: 'navy',
+    goldMod: 15,
+    hpMod: -5,
+    hullMod: 5,
+    loyaltyMod: 15,
+    infamyMod: 5,
+  },
+  {
+    id: 'royal_deserter',
+    name: '왕립 해군 탈영병',
+    desc: '딱딱한 군율이 싫어 해적 깃발로 갈아탄 전직 함대 사격 교관.',
+    sailStyle: 'patched',
+    goldMod: 0,
+    hpMod: 10,
+    hullMod: 12,
+    loyaltyMod: 0,
+    infamyMod: 20,
+  },
+  {
+    id: 'indebted_fisher',
+    name: '빚더미 어부',
+    desc: '세금 독촉장을 불태우고 낚싯배 대신 칼을 쥔 생계형 바다 사나이.',
+    sailStyle: 'patched',
+    goldMod: -15,
+    hpMod: 12,
+    hullMod: 5,
+    loyaltyMod: 15,
+    infamyMod: 0,
+  },
+  {
+    id: 'licensed_gunner',
+    name: '면허받은 사략선 포수',
+    desc: '합법 약탈 면허를 훈장처럼 흔들며 백발백중 포격을 퍼붓는 베테랑.',
+    sailStyle: 'navy',
+    goldMod: 35,
+    hpMod: 5,
+    hullMod: 8,
+    loyaltyMod: 5,
+    infamyMod: 15,
+  },
+  {
+    id: 'sole_survivor',
+    name: '난파선 유일 생존자',
+    desc: '폭풍우 속에서 혼자 살아남은 뒤로 바다 귀신조차 두렵지 않다.',
+    sailStyle: 'patched',
+    goldMod: 0,
+    hpMod: 15,
+    hullMod: 12,
+    loyaltyMod: 5,
+    infamyMod: 10,
+  },
+  {
+    id: 'tavern_cook',
+    name: '항구 선술집 주방장',
+    desc: '특제 스튜와 럼주 한 잔으로 흉악한 선원들도 순한 양으로 만든다.',
+    sailStyle: 'pirate',
+    goldMod: 20,
+    hpMod: 5,
+    hullMod: 0,
+    loyaltyMod: 22,
+    infamyMod: 0,
+  },
+  {
+    id: 'exile_scholar',
+    name: '유배지 탈출 서생',
+    desc: '붓 대신 해도를 쥐고 바다 위에서 병법을 시험하는 괴짜 전략가.',
+    sailStyle: 'pirate',
+    goldMod: 25,
+    hpMod: -5,
+    hullMod: -5,
+    loyaltyMod: 12,
+    infamyMod: 10,
+  },
+  {
+    id: 'eic_clerk',
+    name: '동인도회사 해고 서기',
+    desc: '비밀 보물선 항로와 금고 번호를 죄다 외워 나온 위험한 내부자.',
+    sailStyle: 'navy',
+    goldMod: 75,
+    hpMod: -5,
+    hullMod: -5,
+    loyaltyMod: -5,
+    infamyMod: 10,
+  },
+  {
+    id: 'one_armed_nav',
+    name: '뱃노래꾼 외팔이 항해사',
+    desc: '별자리만 보고도 암초를 피해 가는 소문난 낭만파 노장.',
+    sailStyle: 'pirate',
+    goldMod: 15,
+    hpMod: -5,
+    hullMod: 10,
+    loyaltyMod: 12,
+    infamyMod: 12,
+  },
+  {
+    id: 'noble_wanderer',
+    name: '명문가 막내 방랑아',
+    desc: '화려한 저택을 박차고 두둑한 금화 주머니만 훔쳐 나온 반항아.',
+    sailStyle: 'navy',
+    goldMod: 90,
+    hpMod: 0,
+    hullMod: 0,
+    loyaltyMod: -5,
+    infamyMod: 5,
+  },
 ];
 
 export const EA_EVENTS = eaEventsRaw as PirateEvent[];
@@ -228,15 +407,14 @@ export function generateInitialSetup() {
   const background =
     PIRATE_BACKGROUNDS[Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)];
 
-  // 나이가 어릴수록 초기 선장 체력·내구도 유리, 많을수록 초기 은화·악명 유리
-  const ageRatio = (age - 15) / 30; // 0 (15세) ~ 1 (45세)
+  const ageRatio = (age - 15) / 30;
   const gold = Math.max(
-    90,
-    Math.round(115 + ageRatio * 120 + region.goldBonus + background.goldMod)
+    95,
+    Math.round(120 + ageRatio * 120 + region.goldBonus + background.goldMod)
   );
-  const hp = clampStat(92 - ageRatio * 20 + region.hpBonus + background.hpMod);
-  const hull = clampStat(84 - ageRatio * 14 + region.hullBonus + background.hullMod);
-  const loyalty = clampStat(68 + region.loyaltyBonus + background.loyaltyMod);
+  const hp = clampStat(92 - ageRatio * 20 + region.hpBonus + background.hpMod, 100);
+  const hull = clampStat(72 - ageRatio * 10 + region.hullBonus + background.hullMod, 80);
+  const loyalty = clampStat(68 + region.loyaltyBonus + background.loyaltyMod, 100);
   const infamy = Math.max(
     5,
     Math.round(10 + ageRatio * 35 + region.infamyBonus + background.infamyMod)
@@ -291,21 +469,26 @@ export function calculateChoiceChance(
     hull: number;
     loyalty: number;
     infamy: number;
-    shipLevel: 1 | 2 | 3;
+    shipLevel: number;
+    weaponLevel: number;
+    artifactBonus: number;
     turn: number;
   }
 ): number {
   const statVal = stats[choice.statBonus.stat] ?? 0;
-  const shipBonus = SHIP_UPGRADES[stats.shipLevel].chanceBonus;
-  // 후반부로 갈수록 적의 화력과 난이도 상승 (3턴 이후 턴당 -3%, 최대 -24%)
-  const lateGamePenalty = Math.min(24, Math.max(0, (stats.turn - 2) * 3));
+  const shipBonus = getShipSpec(stats.shipLevel).chanceBonus;
+  const weaponBonus = getWeaponSpec(stats.weaponLevel).combatBonus;
+  const lateGamePenalty = Math.min(28, Math.max(0, (stats.turn - 2) * 3));
+
   const raw =
     choice.baseChance +
     statVal * choice.statBonus.weight +
-    shipBonus -
+    shipBonus +
+    weaponBonus +
+    stats.artifactBonus -
     lateGamePenalty;
 
-  return Math.max(10, Math.min(93, Math.round(raw)));
+  return Math.max(12, Math.min(95, Math.round(raw)));
 }
 
 export interface RolledChoiceResult {
@@ -315,6 +498,8 @@ export interface RolledChoiceResult {
   rollNumber: number;
   survivalDetail?: SurvivalOutcomeDetail;
   deathDetail?: InstantDeathOutcomeDetail;
+  foundArtifact?: TreasureArtifact;
+  bonusWeaponUp?: boolean;
 }
 
 export function rollChoiceOutcome(
@@ -325,7 +510,10 @@ export function rollChoiceOutcome(
     hull: number;
     loyalty: number;
     infamy: number;
-    shipLevel: 1 | 2 | 3;
+    shipLevel: number;
+    weaponLevel: number;
+    ownedArtifactIds: string[];
+    artifactBonus: number;
     turn: number;
   }
 ): RolledChoiceResult {
@@ -333,22 +521,38 @@ export function rollChoiceOutcome(
   const rollNumber = Math.floor(Math.random() * 100) + 1;
 
   const greatThreshold = Math.max(6, Math.round(finalChance * 0.3));
-  // 도박수/고위험일수록 즉사 비율이 높아지고, 일반 선택지도 치명적 주사위 시 즉사 발생
   const isHighRisk =
     choice.riskLevel.includes('극한') || choice.riskLevel.includes('높음');
-  const instantDeathRatio = isHighRisk ? 0.34 : 0.22;
+  const baseDeathRatio = isHighRisk ? 0.34 : 0.22;
+  const deathGuard = getWeaponSpec(stats.weaponLevel).deathGuard;
+  const effectiveDeathRatio = Math.max(0.08, baseDeathRatio - deathGuard * 0.5);
+
   const instantDeathThreshold = Math.min(
-    97,
-    100 - Math.max(5, Math.round((100 - finalChance) * instantDeathRatio))
+    98,
+    100 - Math.max(4, Math.round((100 - finalChance) * effectiveDeathRatio))
   );
 
   if (rollNumber <= greatThreshold) {
+    // 대성공 시 일정 확률로 특수 보물 장비 또는 무기 자연 강화 획득!
+    let foundArtifact: TreasureArtifact | undefined;
+    let bonusWeaponUp = false;
+    const unowned = TREASURE_ARTIFACTS.filter(
+      (a) => !stats.ownedArtifactIds.includes(a.id)
+    );
+    if (unowned.length > 0 && Math.random() < 0.32) {
+      foundArtifact = unowned[Math.floor(Math.random() * unowned.length)];
+    } else if (stats.weaponLevel < 10 && Math.random() < 0.25) {
+      bonusWeaponUp = true;
+    }
+
     return {
       tier: 'great_success',
       tierLabel: '대성공',
       finalChance,
       rollNumber,
       survivalDetail: choice.outcomes.great_success,
+      foundArtifact,
+      bonusWeaponUp,
     };
   }
   if (rollNumber <= finalChance) {
@@ -378,9 +582,35 @@ export function rollChoiceOutcome(
   };
 }
 
+export function classifyDeathScene(
+  reason: 'hp' | 'hull' | 'loyalty' | 'gold' | 'instant_death',
+  deathReasonText = ''
+): DeathSceneType {
+  if (reason === 'hull') return 'ending_death_sinking';
+  if (reason === 'loyalty') return 'ending_death_mutiny';
+  if (reason === 'gold') return 'ending_death_execution';
+  if (reason === 'hp') return 'ending_death_disease';
+
+  const t = deathReasonText;
+  if (/독살|독이|중독|술잔/.test(t)) return 'ending_death_poison';
+  if (/폭발|폭사|유폭|소사|불길|화염|화약|포격|포화|총통|조총|저격|포탄|권총/.test(t)) {
+    return 'ending_death_explosion';
+  }
+  if (/처형|참수|교수형|효수|생포|군법|체포/.test(t)) {
+    return 'ending_death_execution';
+  }
+  if (/반란|쿠데타|암살|피살|베여|칼에|단검|찔려|장검/.test(t)) {
+    return 'ending_death_mutiny';
+  }
+  if (/전염병|괴혈병|아사|갈증|식수|굶주림|병사|열병/.test(t)) {
+    return 'ending_death_disease';
+  }
+  return 'ending_death_sinking';
+}
+
 export interface PirateEndingResult {
   isGlory: boolean;
-  sceneType: 'ending_glory' | 'ending_death';
+  sceneType: SceneType;
   title: string;
   subtitle: string;
   deathReason?: string;
@@ -397,59 +627,38 @@ export function evaluatePirateEnding(params: {
 }): PirateEndingResult {
   const { reason, deathReasonText, gold, infamy, age, regionName } = params;
 
-  if (reason === 'instant_death') {
-    const exact = deathReasonText || '무모한 도전 끝에 거친 바다에서 즉사';
+  if (reason !== 'retired') {
+    const exactReason =
+      reason === 'instant_death'
+        ? deathReasonText || '무모한 도전 끝에 거친 바다에서 즉사'
+        : reason === 'hp'
+        ? '누적된 치명상과 체력 고갈로 인한 선상 사망'
+        : reason === 'hull'
+        ? '함선 대파 및 침몰로 인한 해상 수장'
+        : reason === 'loyalty'
+        ? '선원들의 선상 반란에 의한 처형 및 수장'
+        : '파산 후 항구에서 체포되어 교수형 집행';
+
+    const sceneType = classifyDeathScene(reason, exactReason);
+
+    const titleMap: Record<typeof reason, string> = {
+      instant_death: '바다 위에서 맞이한 즉사 최후',
+      hp: '치명상과 과로로 쓰러진 선장',
+      hull: '난파선과 함께 잠든 바다의 혼',
+      loyalty: '선상 반란에 처형된 비운의 선장',
+      gold: '빈털터리 체포와 교수대의 최후',
+    };
+
     return {
       isGlory: false,
-      sceneType: 'ending_death',
-      title: '바다 위에서 맞이한 즉사 최후',
+      sceneType,
+      title: titleMap[reason],
       subtitle: `${age}세 전사`,
-      deathReason: exact,
-      summary: `${regionName} 항해 중 피할 수 없는 치명적 일격으로 그 자리에서 목숨을 잃었습니다. (${exact})`,
-    };
-  }
-  if (reason === 'hp') {
-    return {
-      isGlory: false,
-      sceneType: 'ending_death',
-      title: '치명상과 과로로 쓰러진 선장',
-      subtitle: `${age}세 · 선장 체력(HP) 0 도달`,
-      deathReason: '누적된 치명상과 체력 고갈로 인한 선상 사망',
-      summary: `${regionName}의 거친 파도 속에서 잇따른 부상을 이겨내지 못하고 선장실에서 마지막 숨을 거두었습니다.`,
-    };
-  }
-  if (reason === 'hull') {
-    return {
-      isGlory: false,
-      sceneType: 'ending_death',
-      title: '난파선과 함께 잠든 바다의 혼',
-      subtitle: `${age}세 · 함선 내구도 0 도달`,
-      deathReason: '함선 대파 및 침몰로 인한 해상 수장',
-      summary: `${regionName}의 포화와 암초 속에 선체가 두 동강 나며 배와 함께 깊은 심해로 가라앉았습니다.`,
-    };
-  }
-  if (reason === 'loyalty') {
-    return {
-      isGlory: false,
-      sceneType: 'ending_death',
-      title: '선상 반란에 처형된 비운의 선장',
-      subtitle: `${age}세 · 선원 충성도 0 도달`,
-      deathReason: '선원들의 선상 반란에 의한 처형 및 수장',
-      summary: `분노한 선원들이 반란을 일으켜 갑판 위에서 선장을 몰아낸 뒤 차가운 바다로 던졌습니다.`,
-    };
-  }
-  if (reason === 'gold') {
-    return {
-      isGlory: false,
-      sceneType: 'ending_death',
-      title: '빈털터리 체포와 교수대의 최후',
-      subtitle: `${age}세 · 은화 고갈 파산`,
-      deathReason: '파산 후 항구에서 체포되어 교수형 집행',
-      summary: `은화가 완전히 바닥나 보급품을 구하러 몰래 상륙했다가 빚쟁이와 현상금 사냥꾼에게 붙잡혀 교수대에 올랐습니다.`,
+      deathReason: exactReason,
+      summary: `${regionName} 항해 중 피할 수 없는 비극으로 생을 마감했습니다. (${exactReason})`,
     };
   }
 
-  // 은퇴(생존 완주) 엔딩 분기
   if (gold >= 500 && infamy >= 100) {
     return {
       isGlory: true,

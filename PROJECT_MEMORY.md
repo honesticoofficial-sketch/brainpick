@@ -31,6 +31,14 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 14 — 6호 게임 '랜덤 인생 시뮬레이션(random-life)' 추가 (2026-12-01)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`: `random-life` 등록 (`personality` 카테고리, `compass`, `isNew: true`)
+- `src/tests/random-life/lifeData.json`: 25개국 출생 국가, 7종 가정환경, 28개 고유 특성, 36개 연령대별 이벤트(선택형·돌발형), 28개 최종 직업·묘비명 JSON 구축
+- `src/tests/random-life/lifeEngine.ts`: 가중치 추첨, 확률 보정, 총자산 환산, 이모지 없는 깔끔한 쓰레드 공유 포맷(`buildThreadsShareText`) 구현
+- `src/tests/random-life/RandomLifeGame.tsx`: 슬롯머신 출생 연출 → 10세~60세+ 선택 진행(조기 엔딩 포함) → 인생 결산 성적표 및 쓰레드 원클릭 복사 구현
+- `src/tests/random-life/SEOContent.tsx`: 1,200자+ SEO 가이드 작성
+- `npx eslint` (0 errors, 0 warnings) 및 `npm run build` (14개 정적 페이지) 통과 확인 완료
+
 ### Chapter 13 — 5호 게임 '브레인 머지(brain-merge)' 추가 (2026-12-01)
 - `matter-js` + `@types/matter-js` 도입 (`package.json` / `package-lock.json`)
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `brain-merge` 등록 (`brain`, `cpu`, `isNew: true`)

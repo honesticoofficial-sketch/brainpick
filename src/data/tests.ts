@@ -66,4 +66,13 @@ export const tests: TestInfo[] = [
     icon: 'cpu',
     isNew: true,
   },
+  {
+    id: 'random-life',
+    slug: 'random-life',
+    title: '랜덤 인생 시뮬레이션',
+    description: '출생 국가부터 60세+ 묘비명까지, 선택과 확률로 써 내려가는 내 평행우주 인생',
+    category: 'personality',
+    icon: 'compass',
+    isNew: true,
+  },
 ];

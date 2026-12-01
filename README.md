@@ -60,6 +60,11 @@ src/
         ├── mergeConfig.ts
         ├── BrainMergeGame.tsx
         └── SEOContent.tsx
+    └── random-life/            # 6번 테스트: 랜덤 인생 시뮬레이션 (쓰레드 공유형 확률 게임)
+        ├── lifeData.json
+        ├── lifeEngine.ts
+        ├── RandomLifeGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -75,6 +80,15 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 14 (2026-12-01) — 6호 게임 '랜덤 인생 시뮬레이션(random-life)' 추가
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`:
+  - `random-life` 등록 (`personality` 카테고리 첫 테스트, `compass` 아이콘, `isNew: true`), 16:10 미리보기 및 상세 라우트 연결
+- `src/tests/random-life/`:
+  - `lifeData.json`: 외부 API 없이 다채로운 전개가 가능한 내부 JSON 데이터 풀 구축 (국가 25개국, 가정환경 7종, 고유 특성 28개, 연령대별 이벤트 36개, 최종 직업·묘비명 28개)
+  - `lifeEngine.ts`: 가중치 출생 추첨, 특성 기반 확률 보정, 총자산 원화 환산, 이모지 없는 깔끔한 쓰레드(Threads) 공유 텍스트 포맷 생성
+  - `RandomLifeGame.tsx`: 출생 뽑기 슬롯머신 4단계 정지 연출, 10세~60세+ 연령대별 선택/돌발 이벤트 및 부·건강·행복 3대 스탯 게이지, 건강/부 0 도달 시 조기 엔딩, 최종 인생 성적표(직업·총자산·최고 업적·한 줄 묘비명) 및 `쓰레드에 결과 복사하기` 원클릭 지원
+  - `SEOContent.tsx`: 랜덤 인생 시뮬레이션 가이드(1,200자+) 작성
 
 ### Chapter 13 (2026-12-01) — 5호 게임 '브레인 머지(brain-merge)' 추가
 - `package.json`, `package-lock.json`: `matter-js` 및 `@types/matter-js` 설치

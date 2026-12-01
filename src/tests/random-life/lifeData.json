@@ -1,0 +1,706 @@
+{
+  "countries": [
+    { "id": "kr", "name": "대한민국", "region": "동아시아", "weight": 22, "wealth": 5, "health": 5, "happiness": -5, "tag": "초고속 인터넷과 무한 경쟁" },
+    { "id": "us", "name": "미국", "region": "북아메리카", "weight": 10, "wealth": 12, "health": -5, "happiness": 2, "tag": "기회의 땅이자 병원비 주의보" },
+    { "id": "ch", "name": "스위스", "region": "유럽", "weight": 4, "wealth": 18, "health": 10, "happiness": 12, "tag": "알프스 청정 복지 천국" },
+    { "id": "jp", "name": "일본", "region": "동아시아", "weight": 9, "wealth": 6, "health": 10, "happiness": 0, "tag": "장인정신과 소소한 일상" },
+    { "id": "br", "name": "브라질", "region": "남아메리카", "weight": 5, "wealth": -6, "health": 2, "happiness": 14, "tag": "삼바와 축구의 낙천 에너지" },
+    { "id": "gb", "name": "영국", "region": "유럽", "weight": 6, "wealth": 10, "health": 3, "happiness": 0, "tag": "비 오는 날 홍차와 금융 중심지" },
+    { "id": "de", "name": "독일", "region": "유럽", "weight": 6, "wealth": 10, "health": 8, "happiness": 4, "tag": "칼퇴근과 마이스터의 나라" },
+    { "id": "fr", "name": "프랑스", "region": "유럽", "weight": 6, "wealth": 7, "health": 6, "happiness": 8, "tag": "바게트와 낭만의 예술 본고장" },
+    { "id": "ca", "name": "캐나다", "region": "북아메리카", "weight": 6, "wealth": 9, "health": 9, "happiness": 8, "tag": "광활한 자연과 다정한 이웃" },
+    { "id": "au", "name": "호주", "region": "오세아니아", "weight": 6, "wealth": 10, "health": 8, "happiness": 9, "tag": "서핑과 높은 최저시급" },
+    { "id": "sg", "name": "싱가포르", "region": "동남아시아", "weight": 4, "wealth": 15, "health": 6, "happiness": 0, "tag": "아시아 금융 허브 도시국가" },
+    { "id": "no", "name": "노르웨이", "region": "북유럽", "weight": 3, "wealth": 16, "health": 10, "happiness": 12, "tag": "오로라와 석유 연금" },
+    { "id": "se", "name": "스웨덴", "region": "북유럽", "weight": 4, "wealth": 12, "health": 9, "happiness": 10, "tag": "여유로운 피카 타임과 복지" },
+    { "id": "it", "name": "이탈리아", "region": "유럽", "weight": 5, "wealth": 2, "health": 5, "happiness": 11, "tag": "미식과 역사가 흐르는 거리" },
+    { "id": "es", "name": "스페인", "region": "유럽", "weight": 5, "wealth": 1, "health": 6, "happiness": 12, "tag": "낮잠 시에스타와 태양의 열정" },
+    { "id": "nl", "name": "네덜란드", "region": "유럽", "weight": 4, "wealth": 11, "health": 7, "happiness": 9, "tag": "자전거 출퇴근과 수평적 문화" },
+    { "id": "th", "name": "태국", "region": "동남아시아", "weight": 5, "wealth": -5, "health": 0, "happiness": 10, "tag": "미소의 나라와 길거리 맛집" },
+    { "id": "vn", "name": "베트남", "region": "동남아시아", "weight": 5, "wealth": -6, "health": 2, "happiness": 7, "tag": "활기찬 오토바이 물결과 성장세" },
+    { "id": "in", "name": "인도", "region": "남아시아", "weight": 6, "wealth": -7, "health": -4, "happiness": 4, "tag": "IT 인재의 산실이자 거대한 대륙" },
+    { "id": "mx", "name": "멕시코", "region": "북아메리카", "weight": 4, "wealth": -6, "health": 0, "happiness": 10, "tag": "타코와 가족애가 넘치는 축제" },
+    { "id": "ar", "name": "아르헨티나", "region": "남아메리카", "weight": 4, "wealth": -8, "health": 3, "happiness": 9, "tag": "물가 변동 속에서도 빛나는 탱고" },
+    { "id": "tr", "name": "튀르키예", "region": "서아시아", "weight": 4, "wealth": -4, "health": 2, "happiness": 6, "tag": "동서양이 만나는 길고양이 천국" },
+    { "id": "eg", "name": "이집트", "region": "북아프리카", "weight": 3, "wealth": -10, "health": -3, "happiness": 3, "tag": "나일강과 수천 년의 유산" },
+    { "id": "za", "name": "남아프리카공화국", "region": "아프리카", "weight": 3, "wealth": -5, "health": -4, "happiness": 5, "tag": "희망봉과 야생 사파리의 대자연" },
+    { "id": "is", "name": "아이슬란드", "region": "북유럽", "weight": 2, "wealth": 12, "health": 11, "happiness": 13, "tag": "온천과 빙하 속 평온한 삶" }
+  ],
+  "backgrounds": [
+    { "id": "chaebol", "name": "재벌 3세 금수저", "tierLabel": "상위 1%", "weight": 3, "wealth": 88, "health": 62, "happiness": 65, "desc": "태어나 보니 할아버지가 대기업 총수. 돈 걱정은 없지만 가문 눈치가 보인다." },
+    { "id": "silver", "name": "전문직 유복한 가정", "tierLabel": "은수저", "weight": 10, "wealth": 68, "health": 60, "happiness": 60, "desc": "교육열 높고 안정적인 부모님 아래 부족함 없이 자랐다." },
+    { "id": "middle", "name": "평범한 중산층", "tierLabel": "평범", "weight": 34, "wealth": 50, "health": 55, "happiness": 55, "desc": "일요일엔 외식도 하고 가끔 가족여행도 가는 대한민국 표준 가정." },
+    { "id": "rural", "name": "시골 다복한 대가족", "tierLabel": "자유영혼", "weight": 14, "wealth": 38, "health": 68, "happiness": 66, "desc": "돈은 넉넉지 않아도 맑은 공기와 넘치는 정 속에서 자랐다." },
+    { "id": "working", "name": "맞벌이 바쁜 가정", "tierLabel": "자립형", "weight": 18, "wealth": 44, "health": 52, "happiness": 48, "desc": "어릴 때부터 스스로 라면 끓여 먹으며 독립심을 키웠다." },
+    { "id": "dirt", "name": "자수성가형 흙수저", "tierLabel": "하드모드", "weight": 15, "wealth": 26, "health": 50, "happiness": 42, "desc": "시작은 빡세지만 독기와 생존력만큼은 누구에게도 뒤지지 않는다." },
+    { "id": "debt", "name": "빚더미 위태로운 가정", "tierLabel": "극한모드", "weight": 6, "wealth": 16, "health": 44, "happiness": 35, "desc": "독촉장을 보며 일찍 철이 들었다. 반전 드라마의 주인공이 될 수 있을까?" }
+  ],
+  "traits": [
+    { "id": "steel_mental", "name": "강철 멘탈", "type": "positive", "wealthMod": 3, "healthMod": 2, "happinessMod": 10, "desc": "어떤 시련이 와도 3초 만에 털고 일어나는 회복 탄력성" },
+    { "id": "glass_body", "name": "유리몸", "type": "negative", "wealthMod": 0, "healthMod": -12, "happinessMod": -4, "desc": "환절기만 되면 감기 걸리고 삐끗하면 반깁스" },
+    { "id": "art_genius", "name": "천재적 예술감각", "type": "positive", "wealthMod": 4, "healthMod": -2, "happinessMod": 8, "desc": "남다른 미적 감각으로 어디서든 시선을 끄는 재능" },
+    { "id": "bad_direction", "name": "타고난 길치", "type": "quirky", "wealthMod": -2, "healthMod": 2, "happinessMod": -2, "desc": "지도 앱을 켜고도 반대 방향으로 걸어가는 능력" },
+    { "id": "social_king", "name": "인싸력 만렙", "type": "positive", "wealthMod": 6, "healthMod": 0, "happinessMod": 10, "desc": "엘리베이터에서 처음 본 사람과도 금세 친구가 된다" },
+    { "id": "night_owl", "name": "야행성 올빼미", "type": "quirky", "wealthMod": 2, "healthMod": -6, "happinessMod": 4, "desc": "새벽 2시에 뇌가 풀가동하지만 아침 기상이 지옥" },
+    { "id": "crammer", "name": "벼락치기 장인", "type": "positive", "wealthMod": 5, "healthMod": -3, "happinessMod": 3, "desc": "마감 직전에 초인적인 집중력이 폭발한다" },
+    { "id": "golden_hand", "name": "황금손", "type": "positive", "wealthMod": 12, "healthMod": 0, "happinessMod": 6, "desc": "추첨만 하면 당첨되고 고르는 주식마다 올라가는 행운" },
+    { "id": "minus_hand", "name": "마이너스의 손", "type": "negative", "wealthMod": -10, "healthMod": 0, "happinessMod": -5, "desc": "내가 사면 떨어지고 내가 팔면 떡상하는 기묘한 징크스" },
+    { "id": "positivist", "name": "극강의 긍정왕", "type": "positive", "wealthMod": 0, "healthMod": 4, "happinessMod": 12, "desc": "비가 와도 낭만, 망해도 좋은 경험이라고 웃어넘김" },
+    { "id": "perfectionist", "name": "꼼꼼한 완벽주의", "type": "quirky", "wealthMod": 7, "healthMod": -5, "happinessMod": -4, "desc": "실수는 없지만 스스로를 피곤하게 만드는 성향" },
+    { "id": "dopamine", "name": "도파민 중독자", "type": "negative", "wealthMod": -4, "healthMod": -5, "happinessMod": 5, "desc": "자극적인 재미를 쫓느라 밤을 새우기 일쑤" },
+    { "id": "iron_stomach", "name": "무쇠 위장 먹보", "type": "positive", "wealthMod": -3, "healthMod": 8, "happinessMod": 8, "desc": "무엇을 먹든 소화시키고 맛있는 음식에서 행복을 얻는다" },
+    { "id": "romantic", "name": "낭만주의자", "type": "quirky", "wealthMod": -4, "healthMod": 0, "happinessMod": 10, "desc": "실속보다 분위기! 지갑은 얇아져도 마음은 부자" },
+    { "id": "born_merchant", "name": "타고난 장사꾼", "type": "positive", "wealthMod": 12, "healthMod": -2, "happinessMod": 2, "desc": "어디를 가든 돈 냄새를 기가 막히게 맡는다" },
+    { "id": "sharp_sense", "name": "눈치 100단", "type": "positive", "wealthMod": 6, "healthMod": 0, "happinessMod": 4, "desc": "상대의 속마음을 단번에 읽어 위기를 피해 간다" },
+    { "id": "clumsy", "name": "덤벙거림", "type": "negative", "wealthMod": -4, "healthMod": -4, "happinessMod": 0, "desc": "지갑과 우산을 연중 행사로 잃어버린다" },
+    { "id": "workaholic", "name": "워커홀릭", "type": "quirky", "wealthMod": 10, "healthMod": -9, "happinessMod": -3, "desc": "쉬는 날에도 일거리를 찾아야 마음이 편해짐" },
+    { "id": "frugality", "name": "초절약 짠돌이", "type": "positive", "wealthMod": 10, "healthMod": -2, "happinessMod": -4, "desc": "카페 아메리카노 한 잔도 쿠폰 없으면 안 마신다" },
+    { "id": "gullible", "name": "팔랑귀", "type": "negative", "wealthMod": -8, "healthMod": 0, "happinessMod": 2, "desc": "주변에서 좋다는 말 한마디에 지갑이 자동으로 열린다" },
+    { "id": "zombie_hp", "name": "불사신 체력", "type": "positive", "wealthMod": 2, "healthMod": 14, "happinessMod": 4, "desc": "밤새워 일해도 다음 날 멀쩡히 등산 가는 괴물 체력" },
+    { "id": "dreamer", "name": "몽상가", "type": "quirky", "wealthMod": -2, "healthMod": 0, "happinessMod": 7, "desc": "현실보다 머릿속 세계관이 훨씬 거대하다" },
+    { "id": "poker_face", "name": "냉철한 승부사", "type": "positive", "wealthMod": 8, "healthMod": 0, "happinessMod": -2, "desc": "결정적 순간에도 눈 하나 깜짝하지 않는 승부 기질" },
+    { "id": "animal_friend", "name": "동물 친화력", "type": "quirky", "wealthMod": -1, "healthMod": 3, "happinessMod": 9, "desc": "길고양이와 강아지가 이유 없이 졸졸 따라온다" },
+    { "id": "minimalist", "name": "미니멀리스트", "type": "positive", "wealthMod": 6, "healthMod": 3, "happinessMod": 5, "desc": "물욕이 적어 작은 방 하나에서도 만족스럽게 산다" },
+    { "id": "insomnia", "name": "만성 불면증", "type": "negative", "wealthMod": 0, "healthMod": -9, "happinessMod": -6, "desc": "이불 속에만 들어가면 흑역사가 자동 재생된다" },
+    { "id": "lucky_star", "name": "행운의 별", "type": "positive", "wealthMod": 7, "healthMod": 5, "happinessMod": 7, "desc": "넘어져도 코가 안 깨지고 늘 막차를 딱 맞춰 탄다" },
+    { "id": "tech_nerd", "name": "테크 덕후", "type": "positive", "wealthMod": 8, "healthMod": -2, "happinessMod": 4, "desc": "새로운 기기와 기술 트렌드를 남들보다 3년 먼저 꿰뚫는다" }
+  ],
+  "events": [
+    {
+      "id": "e10_1",
+      "age": 10,
+      "title": "초등학교 달리기 대회",
+      "description": "전교생이 지켜보는 가을 운동회 계주 마지막 주자로 지목되었다.",
+      "choices": [
+        {
+          "label": "이 악물고 전력 질주한다",
+          "outcomes": [
+            { "prob": 0.65, "text": "압도적 역전 우승! 반의 영웅으로 등극했다.", "wealth": 0, "health": 6, "happiness": 12, "achievement": "운동회 계주 역전 우승" },
+            { "prob": 0.35, "text": "결승선 5m 앞에서 멋지게 넘어져 무릎이 까졌다.", "wealth": 0, "health": -8, "happiness": -4 }
+          ]
+        },
+        {
+          "label": "안전하게 완주에만 집중한다",
+          "outcomes": [
+            { "prob": 1, "text": "무사히 2등으로 들어와 아이스크림을 받아먹었다.", "wealth": 0, "health": 3, "happiness": 6 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e10_2",
+      "age": 10,
+      "title": "문방구 앞 뽑기 기계의 유혹",
+      "description": "일주일 치 용돈을 손에 쥐고 전설의 황금 딱지 뽑기 앞에 섰다.",
+      "choices": [
+        {
+          "label": "용돈 전액 올인!",
+          "outcomes": [
+            { "prob": 0.35, "text": "단박에 초레어 황금 딱지 획득! 동네 아이들의 부러움을 한몸에 받았다.", "wealth": 8, "health": 0, "happiness": 14, "achievement": "동네 뽑기왕 등극" },
+            { "prob": 0.65, "text": "꽝만 10개 뽑고 눈물의 귀가. 자본주의의 쓴맛을 일찍 배웠다.", "wealth": -6, "health": 0, "happiness": -6 }
+          ]
+        },
+        {
+          "label": "꾹 참고 돼지저금통에 넣는다",
+          "outcomes": [
+            { "prob": 1, "text": "어릴 때부터 차곡차곡 종잣돈을 모으는 습관이 생겼다.", "wealth": 7, "health": 0, "happiness": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e10_3",
+      "age": 10,
+      "title": "뜻밖의 장기자랑 무대",
+      "description": "학예회 무대 위, 갑자기 마이크가 내 손에 넘어왔다.",
+      "choices": [
+        {
+          "label": "즉석에서 춤과 노래로 무대를 찢는다",
+          "outcomes": [
+            { "prob": 0.6, "text": "기립 박수가 터졌다! 숨겨진 끼를 발견한 날.", "wealth": 4, "health": 0, "happiness": 13, "achievement": "학예회 전설의 무대" },
+            { "prob": 0.4, "text": "음정이 3옥타브 이탈했지만 친구들이 엄청 웃어줬다.", "wealth": 0, "health": 0, "happiness": 4 }
+          ]
+        },
+        {
+          "label": "조용히 사회자 역할만 맡는다",
+          "outcomes": [
+            { "prob": 1, "text": "차분한 진행 실력으로 선생님께 칭찬받았다.", "wealth": 2, "health": 0, "happiness": 6 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e10_4",
+      "age": 10,
+      "title": "새 학기 짝꿍과의 만남",
+      "description": "선생님이 뽑기로 새 짝꿍을 배정했다. 평생 갈 단짝 친구를 만날 예감!",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.7, "text": "취향이 딱 맞는 베스트 프렌드를 얻어 10대가 내내 즐거웠다.", "wealth": 0, "health": 4, "happiness": 12 },
+        { "prob": 0.3, "text": "장난꾸러기 짝꿍 덕분에 매일 복도에 불려 나갔지만 추억은 가득.", "wealth": -2, "health": 2, "happiness": 7 }
+      ]
+    },
+    {
+      "id": "e10_5",
+      "age": 10,
+      "title": "첫 컴퓨터와 코딩·게임 입문",
+      "description": "방에 작은 컴퓨터가 생겼다. 밤새 모니터를 들여다보는 날이 늘어난다.",
+      "choices": [
+        {
+          "label": "밤새 게임 랭킹 1위에 도전한다",
+          "outcomes": [
+            { "prob": 0.5, "text": "서버 랭커에 이름을 올렸다! 대신 시력은 조금 나빠졌다.", "wealth": 3, "health": -6, "happiness": 10 },
+            { "prob": 0.5, "text": "게임 속 경제 시스템을 분석하다 돈 감각이 트였다.", "wealth": 8, "health": -4, "happiness": 6 }
+          ]
+        },
+        {
+          "label": "직접 미니 웹페이지를 만들어본다",
+          "outcomes": [
+            { "prob": 1, "text": "친구들에게 인기 폭발! 미래의 핵심 역량을 조기에 다졌다.", "wealth": 10, "health": -2, "happiness": 8, "achievement": "10대에 나만의 웹사이트 제작" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e10_6",
+      "age": 10,
+      "title": "갑작스러운 성장통과 운동",
+      "description": "키가 훌쩍 크는 시기, 무릎이 욱신거린다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.65, "text": "매일 우유 마시고 뛰어놀아 튼튼한 골격을 얻었다.", "wealth": 0, "health": 10, "happiness": 5 },
+        { "prob": 0.35, "text": "편식이 심해 감기를 달고 살았다.", "wealth": -2, "health": -7, "happiness": -3 }
+      ]
+    },
+    {
+      "id": "e20_1",
+      "age": 20,
+      "title": "인생의 갈림길, 20대의 첫 선택",
+      "description": "스무 살을 넘어 사회로 첫발을 내딛을 시간! 어떤 길에 승부를 걸까?",
+      "choices": [
+        {
+          "label": "전 재산 털어 스타트업 창업에 올인",
+          "outcomes": [
+            { "prob": 0.35, "text": "시드 투자 유치 대성공! 20대에 이미 작은 CEO가 되었다.", "wealth": 26, "health": -8, "happiness": 12, "achievement": "20대 스타트업 투자 유치 성공" },
+            { "prob": 0.65, "text": "팀이 공중분해되며 통장 잔고 0원. 대신 뼈아픈 사회 경험을 얻었다.", "wealth": -18, "health": -5, "happiness": -8 }
+          ]
+        },
+        {
+          "label": "공무원·전문 자격증 시험에 집중",
+          "outcomes": [
+            { "prob": 0.65, "text": "2년 칩거 끝에 합격! 안정적인 커리어의 기반을 닦았다.", "wealth": 12, "health": -6, "happiness": 8, "achievement": "공채 시험 단기 합격" },
+            { "prob": 0.35, "text": "아쉽게 1점 차 탈락 후 중소기업에 취업해 실무부터 배웠다.", "wealth": 4, "health": -4, "happiness": -2 }
+          ]
+        },
+        {
+          "label": "배낭 메고 1년 세계 일주 워홀",
+          "outcomes": [
+            { "prob": 1, "text": "통장은 가벼워졌지만 인생에서 가장 찬란한 자유와 인맥을 얻었다.", "wealth": -10, "health": 8, "happiness": 18, "achievement": "20대 나 홀로 세계 일주 완주" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e20_2",
+      "age": 20,
+      "title": "첫 월급과 코인·주식 열풍",
+      "description": "주변 친구들이 모두 수익률 인증샷을 올리며 투자를 권유한다.",
+      "choices": [
+        {
+          "label": "고수익 테마주에 과감히 탑승",
+          "outcomes": [
+            { "prob": 0.4, "text": "매수 다음 날 상한가 행진! 두둑한 목돈을 손에 쥐었다.", "wealth": 22, "health": 0, "happiness": 12 },
+            { "prob": 0.6, "text": "내가 사자마자 고점 판독기 발동. 파란불만 1년 내내 구경했다.", "wealth": -16, "health": -4, "happiness": -10 }
+          ]
+        },
+        {
+          "label": "적금과 인덱스 펀드에 분산 적립",
+          "outcomes": [
+            { "prob": 1, "text": "화려하진 않지만 잠 편한 재테크로 착실히 종잣돈을 불렸다.", "wealth": 10, "health": 2, "happiness": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e20_3",
+      "age": 20,
+      "title": "운명적인 첫사랑 혹은 짝사랑",
+      "description": "비 오는 날 버스 정류장에서 우연히 눈이 마주친 사람에게 마음이 빼앗겼다.",
+      "choices": [
+        {
+          "label": "용기 내어 번호를 물어본다",
+          "outcomes": [
+            { "prob": 0.6, "text": "알고 보니 서로 호감이 있었다! 영화 같은 연애가 시작됐다.", "wealth": -4, "health": 4, "happiness": 18 },
+            { "prob": 0.4, "text": "정중히 거절당했지만 후회는 없다. 이불 킥 3일 후 극복!", "wealth": 0, "health": 0, "happiness": -4 }
+          ]
+        },
+        {
+          "label": "인연이면 또 만나겠지, 마음속에 묻는다",
+          "outcomes": [
+            { "prob": 1, "text": "그 에너지를 자기계발에 쏟아 실력이 일취월장했다.", "wealth": 8, "health": 2, "happiness": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e20_4",
+      "age": 20,
+      "title": "심야 배달 알바와 밤샘 야근",
+      "description": "20대 특유의 패기로 몸을 갈아 넣으며 버티던 나날.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.55, "text": "열심히 뛴 만큼 통장 잔고도 두둑해지고 체력도 붙었다.", "wealth": 12, "health": -4, "happiness": 4 },
+        { "prob": 0.45, "text": "에너지 드링크에 의존하다 위염으로 응급실에 실려 갔다.", "wealth": -4, "health": -14, "happiness": -6 }
+      ]
+    },
+    {
+      "id": "e20_5",
+      "age": 20,
+      "title": "우연히 올린 숏폼 영상이 대박!",
+      "description": "심심해서 올린 15초짜리 일상 영상이 하루 만에 조회수 300만을 돌파했다.",
+      "choices": [
+        {
+          "label": "물 들어올 때 노 젓자! 크리에이터 전향",
+          "outcomes": [
+            { "prob": 0.5, "text": "광고 문의가 쇄도하며 20대 인플루언서 반열에 올랐다.", "wealth": 20, "health": -3, "happiness": 12, "achievement": "구독자 50만 채널 달성" },
+            { "prob": 0.5, "text": "반짝 인기 후 조회수가 급락했지만 값진 미디어 경험을 쌓았다.", "wealth": 5, "health": -2, "happiness": 2 }
+          ]
+        },
+        {
+          "label": "취미로만 남기고 본업에 집중한다",
+          "outcomes": [
+            { "prob": 1, "text": "소소한 부수입만 챙기고 본업 전문성을 지켰다.", "wealth": 8, "health": 2, "happiness": 7 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e20_6",
+      "age": 20,
+      "title": "자취방 첫 독립 선언",
+      "description": "좁지만 아늑한 원룸에서 온전한 나만의 생활을 시작했다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.7, "text": "요리 실력과 살림 내공이 쌓이며 자존감이 크게 올랐다.", "wealth": -3, "health": 4, "happiness": 10 },
+        { "prob": 0.3, "text": "월세와 배달비 폭탄에 매달 말일만 되면 텅장 신세.", "wealth": -10, "health": -3, "happiness": 0 }
+      ]
+    },
+    {
+      "id": "e30_1",
+      "age": 30,
+      "title": "30대 영끌 내 집 마련의 기로",
+      "description": "전셋집 계약 만료 직전, 집값이 꿈틀거린다는 소식이 들려온다.",
+      "choices": [
+        {
+          "label": "대출 풀로 땡겨서 내 집 매수!",
+          "outcomes": [
+            { "prob": 0.55, "text": "2년 뒤 교통 호재 발표! 자산이 단숨에 두 배로 뛰었다.", "wealth": 28, "health": -4, "happiness": 12, "achievement": "30대 자가 마련 & 자산 점프" },
+            { "prob": 0.45, "text": "금리 인상 직격탄! 이자 갚느라 허리띠를 졸라맸다.", "wealth": -16, "health": -6, "happiness": -10 }
+          ]
+        },
+        {
+          "label": "무리하지 않고 전세 살며 현금 보유",
+          "outcomes": [
+            { "prob": 1, "text": "여유 자금으로 꾸준히 배당과 자기계발에 투자해 마음이 평온하다.", "wealth": 10, "health": 4, "happiness": 8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e30_2",
+      "age": 30,
+      "title": "경쟁사에서의 파격적인 스카우트 제안",
+      "description": "연봉 40% 인상을 조건으로 신사업 팀장 자리를 제안받았다.",
+      "choices": [
+        {
+          "label": "과감하게 이직을 수락한다",
+          "outcomes": [
+            { "prob": 0.65, "text": "신사업 프로젝트 대히트! 업계에서 이름 날리는 에이스가 됐다.", "wealth": 20, "health": -6, "happiness": 10, "achievement": "업계 최연소 팀장 성과상" },
+            { "prob": 0.35, "text": "살인적인 업무량과 텃세에 1년 만에 번아웃이 찾아왔다.", "wealth": 10, "health": -14, "happiness": -10 }
+          ]
+        },
+        {
+          "label": "현 직장에서 워라밸을 지킨다",
+          "outcomes": [
+            { "prob": 1, "text": "연봉은 그대로지만 저녁 있는 삶과 가족·취미 시간을 지켰다.", "wealth": 5, "health": 6, "happiness": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e30_3",
+      "age": 30,
+      "title": "오랜 연인 혹은 소중한 인연의 결혼 제안",
+      "description": "평생을 함께 걷고 싶은 사람 앞에서 중요한 결정을 내려야 한다.",
+      "choices": [
+        {
+          "label": "둘이 함께라면 두렵지 않다! 결혼 선택",
+          "outcomes": [
+            { "prob": 0.75, "text": "서로의 든든한 버팀목이 되어 행복지수가 하늘을 찔렀다.", "wealth": 4, "health": 5, "happiness": 18 },
+            { "prob": 0.25, "text": "결혼식 비용과 양가 조율로 꽤 진땀을 뺐지만 잘 버텨냈다.", "wealth": -12, "health": -3, "happiness": 6 }
+          ]
+        },
+        {
+          "label": "화려한 싱글 라이프를 선언한다",
+          "outcomes": [
+            { "prob": 1, "text": "온전한 자유와 취향에 투자하며 쿨한 30대를 보냈다.", "wealth": 10, "health": 2, "happiness": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e30_4",
+      "age": 30,
+      "title": "건강검진 결과지 속 노란 경고등",
+      "description": "30대 중반, 바쁘게 살다 보니 간 수치와 혈압이 예전 같지 않다.",
+      "choices": [
+        {
+          "label": "오늘부터 술 끊고 헬스·러닝 시작!",
+          "outcomes": [
+            { "prob": 1, "text": "하프 마라톤 완주 성공! 20대보다 더 탄탄한 몸을 만들었다.", "wealth": -3, "health": 16, "happiness": 10, "achievement": "하프 마라톤 완주" }
+          ]
+        },
+        {
+          "label": "에이 아직 젊은데 괜찮겠지, 패스!",
+          "outcomes": [
+            { "prob": 1, "text": "당장 일은 더 했지만 피로가 누적되기 시작했다.", "wealth": 6, "health": -14, "happiness": -4 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e30_5",
+      "age": 30,
+      "title": "친구의 간곡한 사업 동업 제안",
+      "description": "절친이 무조건 대박 날 아이템이라며 5천만 원 투자를 부탁했다.",
+      "choices": [
+        {
+          "label": "우정을 믿고 절반만 투자한다",
+          "outcomes": [
+            { "prob": 0.35, "text": "입소문이 터지며 2호점, 3호점 오픈! 배당금이 쏠쏠하다.", "wealth": 22, "health": 0, "happiness": 10 },
+            { "prob": 0.65, "text": "가게는 8개월 만에 폐업했고 친구와도 연락이 뜸해졌다.", "wealth": -18, "health": 0, "happiness": -12 }
+          ]
+        },
+        {
+          "label": "돈 거래는 절대 안 한다며 정중히 거절",
+          "outcomes": [
+            { "prob": 1, "text": "잠시 서운해했지만 덕분에 자산도 우정도 안전하게 지켰다.", "wealth": 5, "health": 0, "happiness": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e30_6",
+      "age": 30,
+      "title": "우연한 로또 복권 3등 당첨",
+      "description": "지갑 속 구겨진 복권이 뜻밖의 행운을 가져다주었다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 1, "text": "인생 역전까지는 아니지만 소소한 보너스로 근사한 호사를 누렸다.", "wealth": 10, "health": 2, "happiness": 11 }
+      ]
+    },
+    {
+      "id": "e40_1",
+      "age": 40,
+      "title": "40대의 중대한 커리어 전환점",
+      "description": "회사에서는 구조조정 바람이 불고, 밖에서는 창업 유혹이 손짓한다.",
+      "choices": [
+        {
+          "label": "퇴직금 얹어 내 브랜드 창업 도전",
+          "outcomes": [
+            { "prob": 0.45, "text": "특유의 노하우가 빛을 발하며 연 매출 수십억 강소기업으로 성장!", "wealth": 32, "health": -6, "happiness": 14, "achievement": "40대 연매출 흑자 브랜드 창업" },
+            { "prob": 0.55, "text": "경기 불황을 정통으로 맞아 뼈아픈 적자를 떠안았다.", "wealth": -24, "health": -8, "happiness": -10 }
+          ]
+        },
+        {
+          "label": "끝까지 버텨 임원·핵심 보직 승진 노리기",
+          "outcomes": [
+            { "prob": 0.6, "text": "치열한 사내 정치에서 승리해 임원 자리에 올랐다!", "wealth": 20, "health": -8, "happiness": 8, "achievement": "대기업·기관 임원 승진" },
+            { "prob": 0.4, "text": "승진에선 고배를 마셨지만 두둑한 연봉으로 버텼다.", "wealth": 10, "health": -4, "happiness": 0 }
+          ]
+        },
+        {
+          "label": "잠시 멈춤! 6개월 안식년과 재충전",
+          "outcomes": [
+            { "prob": 1, "text": "수입은 줄었지만 몸과 마음이 10년은 젊어진 기분이다.", "wealth": -10, "health": 16, "happiness": 16 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e40_2",
+      "age": 40,
+      "title": "사기꾼 혹은 천재 투자자의 접근",
+      "description": "고급 라운지에서 만난 인물이 연 40% 확정 수익 비공개 펀드를 소개한다.",
+      "choices": [
+        {
+          "label": "큰돈 한 번 굴려볼까? 가입한다",
+          "outcomes": [
+            { "prob": 0.2, "text": "놀랍게도 진짜 알짜 초기 투자처였다! 엄청난 배당 수익을 거뒀다.", "wealth": 30, "health": 0, "happiness": 10 },
+            { "prob": 0.8, "text": "전형적인 폰지 사기였다. 다음 달 사무실이 텅 비어 있었다.", "wealth": -28, "health": -6, "happiness": -16 }
+          ]
+        },
+        {
+          "label": "세상에 공짜 점심은 없다! 즉시 차단",
+          "outcomes": [
+            { "prob": 1, "text": "한 달 뒤 뉴스에 그 업체가 떴다. 천만다행으로 재산을 지켰다.", "wealth": 6, "health": 2, "happiness": 8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e40_3",
+      "age": 40,
+      "title": "부모님·주변 가족의 큰 행사와 책임",
+      "description": "중년의 무게가 어깨에 내려앉지만 동시에 든든한 기둥이 되어가는 시기.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.65, "text": "정성껏 가족을 돌보며 돈으로 살 수 없는 깊은 유대감을 얻었다.", "wealth": -8, "health": -2, "happiness": 12 },
+        { "prob": 0.35, "text": "예상치 못한 병원비 지출로 비상금이 크게 줄었다.", "wealth": -15, "health": -4, "happiness": -4 }
+      ]
+    },
+    {
+      "id": "e40_4",
+      "age": 40,
+      "title": "취미로 빚은 결과물이 대히트",
+      "description": "주말마다 공방·서재에서 틈틈이 만들던 작품이 SNS에서 화제가 되었다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.55, "text": "해외 편집샵과 콜라보 계약 체결! 제2의 파이프라인이 열렸다.", "wealth": 18, "health": 2, "happiness": 14, "achievement": "취미에서 글로벌 브랜드 런칭" },
+        { "prob": 0.45, "text": "동네 전시회에서 호평받으며 삶의 큰 활력소가 되었다.", "wealth": 4, "health": 3, "happiness": 12 }
+      ]
+    },
+    {
+      "id": "e40_5",
+      "age": 40,
+      "title": "새벽 등산 모임과의 만남",
+      "description": "우연히 따라간 산행에서 인생의 활력을 되찾았다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.75, "text": "매주 정상을 밟으며 심폐 기능과 인맥을 동시에 잡았다.", "wealth": 4, "health": 14, "happiness": 10 },
+        { "prob": 0.25, "text": "하산 중 발목을 접질려 한 달간 목발 신세를 졌다.", "wealth": -3, "health": -10, "happiness": -4 }
+      ]
+    },
+    {
+      "id": "e40_6",
+      "age": 40,
+      "title": "오래전 사둔 작은 땅의 재발견",
+      "description": "잊고 있던 자투리 자산이나 유산 서류가 우편함에 도착했다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.6, "text": "예상치 못한 가치 상승으로 쏠쏠한 목돈이 생겼다.", "wealth": 16, "health": 0, "happiness": 9 },
+        { "prob": 0.4, "text": "세금만 조금 나가고 큰 변화는 없었지만 기분은 묘했다.", "wealth": -4, "health": 0, "happiness": 1 }
+      ]
+    },
+    {
+      "id": "e50_1",
+      "age": 50,
+      "title": "인생 2막, 50대의 큰 그림",
+      "description": "은퇴가 서서히 보이기 시작하는 나이. 앞으로의 20년을 어떻게 설계할까?",
+      "choices": [
+        {
+          "label": "로망이었던 바닷가·숲속 카페 창업",
+          "outcomes": [
+            { "prob": 0.5, "text": "뷰 맛집으로 소문나 평일에도 줄 서는 핫플레이스가 됐다!", "wealth": 20, "health": 4, "happiness": 16, "achievement": "전국구 핫플 카페 운영" },
+            { "prob": 0.5, "text": "생각보다 고된 자영업 현실! 몸살이 났지만 단골손님이 힘이 된다.", "wealth": -12, "health": -10, "happiness": 4 }
+          ]
+        },
+        {
+          "label": "현금 흐름 중심의 배당·연금 포트폴리오 구축",
+          "outcomes": [
+            { "prob": 1, "text": "매달 숨만 쉬어도 따박따박 들어오는 제2의 월급을 완성했다.", "wealth": 18, "health": 4, "happiness": 10, "achievement": "평생 연금 시스템 구축" }
+          ]
+        },
+        {
+          "label": "그동안 쌓은 노하우로 책 쓰고 강연하기",
+          "outcomes": [
+            { "prob": 0.6, "text": "출간한 책이 베스트셀러에 오르며 명예와 인세를 모두 챙겼다.", "wealth": 16, "health": 2, "happiness": 16, "achievement": "베스트셀러 저자 등극" },
+            { "prob": 0.4, "text": "많이 팔리진 않았지만 내 이름이 찍힌 책을 품에 안고 뿌듯해했다.", "wealth": 2, "health": 2, "happiness": 12 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e50_2",
+      "age": 50,
+      "title": "예기치 못한 큰 수술 권유",
+      "description": "정기검진에서 당장 치료받지 않으면 위험할 수 있다는 소견을 들었다.",
+      "choices": [
+        {
+          "label": "비용 아끼지 말고 최고 의료진에게 수술",
+          "outcomes": [
+            { "prob": 1, "text": "수술이 대성공적으로 끝나 건강을 완전히 되찾았다.", "wealth": -14, "health": 14, "happiness": 6 }
+          ]
+        },
+        {
+          "label": "약물 치료와 식이요법으로 버텨본다",
+          "outcomes": [
+            { "prob": 0.45, "text": "꾸준한 관리 덕분에 기적적으로 수치가 정상으로 돌아왔다.", "wealth": -3, "health": 6, "happiness": 6 },
+            { "prob": 0.55, "text": "병세가 악화되어 결국 장기 입원을 하게 되었다.", "wealth": -12, "health": -20, "happiness": -10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e50_3",
+      "age": 50,
+      "title": "오래된 동창회에서의 재회",
+      "description": "30년 만에 모인 동창회, 반가운 얼굴들이 저마다의 인생 이야기를 꺼낸다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.7, "text": "여전히 그 시절처럼 웃고 떠들며 학창 시절로 돌아간 기분을 느꼈다.", "wealth": -3, "health": 2, "happiness": 14 },
+        { "prob": 0.3, "text": "남들과 비교하는 분위기에 살짝 현타가 와서 일찍 자리를 떴다.", "wealth": 0, "health": 0, "happiness": -6 }
+      ]
+    },
+    {
+      "id": "e50_4",
+      "age": 50,
+      "title": "글로벌 기술 변혁의 파도",
+      "description": "세상이 완전히 새로운 AI 시대로 뒤바뀌고 있다.",
+      "choices": [
+        {
+          "label": "늦었다고 생각할 때가 가장 빠르다! 신기술 학습",
+          "outcomes": [
+            { "prob": 1, "text": "젊은 세대도 놀라는 감각으로 새로운 컨설팅 수익을 올렸다.", "wealth": 16, "health": 0, "happiness": 10, "achievement": "50대 AI 실무 마스터" }
+          ]
+        },
+        {
+          "label": "내 방식대로 아날로그 장인의 길을 간다",
+          "outcomes": [
+            { "prob": 1, "text": "디지털 피로감 없는 우직한 삶으로 단단한 팬층을 유지했다.", "wealth": 6, "health": 6, "happiness": 8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e50_5",
+      "age": 50,
+      "title": "유기동물 구조와 새로운 가족",
+      "description": "비 오는 골목에서 작은 생명과 눈이 마주쳤다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 1, "text": "집에 데려온 날부터 집안에 웃음꽃이 끊이지 않았다.", "wealth": -4, "health": 4, "happiness": 15 }
+      ]
+    },
+    {
+      "id": "e50_6",
+      "age": 50,
+      "title": "갑작스러운 시장 폭락장",
+      "description": "전 세계 증시가 일주일 만에 출렁이며 계좌가 흔들린다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.45, "text": "공포에 매수하는 배짱으로 반등장에서 큰 수익을 냈다!", "wealth": 20, "health": -3, "happiness": 10 },
+        { "prob": 0.55, "text": "밤잠을 설쳐가며 버텼지만 자산 평가액이 크게 줄었다.", "wealth": -18, "health": -5, "happiness": -8 }
+      ]
+    },
+    {
+      "id": "e60_1",
+      "age": 60,
+      "title": "황금빛 60세+, 마지막 버킷리스트",
+      "description": "이제껏 달려온 나에게 어떤 선물을 주며 인생의 황금기를 마무리할까?",
+      "choices": [
+        {
+          "label": "아끼지 말고 크루즈·세계 일주 풀코스 플렉스!",
+          "outcomes": [
+            { "prob": 1, "text": "지중해와 남극까지 눈부신 풍경을 마음에 담았다. 여한이 없다!", "wealth": -18, "health": 4, "happiness": 24, "achievement": "5대양 6대주 크루즈 일주" }
+          ]
+        },
+        {
+          "label": "장학 재단·후배 양성에 자산을 환원한다",
+          "outcomes": [
+            { "prob": 1, "text": "수많은 젊은이들이 당신의 이름으로 꿈을 키우며 존경을 받았다.", "wealth": -12, "health": 4, "happiness": 22, "achievement": "미래 세대 장학 기금 설립" }
+          ]
+        },
+        {
+          "label": "조용한 시골 텃밭에서 회고록을 집필한다",
+          "outcomes": [
+            { "prob": 1, "text": "자연 속에서 몸과 마음이 정화되며 평화로운 말년을 보냈다.", "wealth": 4, "health": 14, "happiness": 18 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e60_2",
+      "age": 60,
+      "title": "뜻밖의 글로벌 재평가와 공로상",
+      "description": "수십 년간 묵묵히 쌓아온 당신의 발자취가 뒤늦게 세상의 조명을 받았다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.7, "text": "명예로운 공로상과 감사패를 받으며 인생이 한 편의 영화처럼 빛났다.", "wealth": 12, "health": 2, "happiness": 18, "achievement": "평생 공로상 수상" },
+        { "prob": 0.3, "text": "조용한 축하 속에 소소한 기념 파티를 열었다.", "wealth": 3, "health": 2, "happiness": 10 }
+      ]
+    },
+    {
+      "id": "e60_3",
+      "age": 60,
+      "title": "노년 체력 관리의 마지막 승부",
+      "description": "근력이 빠지기 쉬운 시기, 매일 아침 공원 산책로 앞에 섰다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.7, "text": "매일 만 보 걷기 덕분에 청년 못지않은 정정함을 유지했다.", "wealth": 0, "health": 12, "happiness": 10 },
+        { "prob": 0.3, "text": "무리한 운동으로 허리가 삐끗해 한동안 찜질방 단골이 되었다.", "wealth": -4, "health": -12, "happiness": -4 }
+      ]
+    },
+    {
+      "id": "e60_4",
+      "age": 60,
+      "title": "오래된 취미의 마스터 경지 도달",
+      "description": "남는 시간마다 파고들던 분야가 마침내 장인 수준에 이르렀다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 1, "text": "동네에서 모르는 사람이 없는 최고수 어르신으로 이름을 날렸다.", "wealth": 8, "health": 4, "happiness": 15, "achievement": "60대 취미 마스터 등극" }
+      ]
+    },
+    {
+      "id": "e60_5",
+      "age": 60,
+      "title": "인생의 마지막 복권 잭팟?!",
+      "description": "산책길에 재미 삼아 산 복권 한 장을 조용히 맞춰보았다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 0.15, "text": "세상에! 말년에 1등 당첨! 주변 사람들에게 통 크게 쏘며 축제를 열었다.", "wealth": 40, "health": 4, "happiness": 25, "achievement": "말년 대박 복권 당첨" },
+        { "prob": 0.85, "text": "5등 오천 원 당첨! 그래도 커피 한 잔 공짜로 마시며 웃었다.", "wealth": 1, "health": 0, "happiness": 5 }
+      ]
+    },
+    {
+      "id": "e60_6",
+      "age": 60,
+      "title": "인생 사진첩을 넘기며",
+      "description": "오래된 앨범 속 10대부터 50대까지의 내 모습을 가만히 들여다본다.",
+      "choices": null,
+      "outcomes": [
+        { "prob": 1, "text": "실수도 많고 웃음도 많았지만, 꽤 괜찮고 멋진 한 편의 여행이었다.", "wealth": 0, "health": 2, "happiness": 16 }
+      ]
+    }
+  ],
+  "jobs": [
+    { "id": "chaebol_chair", "name": "글로벌 그룹 회장", "minWealth": 90, "maxWealth": 100, "epitaph": "세상을 움직인 거인, 그러나 마지막엔 따뜻한 커피 한 잔을 그리워했다." },
+    { "id": "legend_investor", "name": "전설의 월가 투자가", "minWealth": 82, "maxWealth": 100, "epitaph": "남들이 공포에 떨 때 웃으며 매수해 평생 편히 잠들었다." },
+    { "id": "unicorn_ceo", "name": "유니콘 스타트업 창업자", "minWealth": 78, "maxWealth": 96, "epitaph": "맨손으로 시대의 판도를 바꾼 영원한 도전자, 여기에 잠들다." },
+    { "id": "secret_philanthropist", "name": "익명의 자선사업가", "minWealth": 72, "maxWealth": 95, "epitaph": "통장보다 세상에 남긴 온기가 더 거대했던 사람." },
+    { "id": "ai_architect", "name": "수석 AI 아키텍트", "minWealth": 68, "maxWealth": 90, "epitaph": "인류보다 똑똑한 기계를 설계하고, 정작 본인은 아날로그를 사랑했다." },
+    { "id": "real_estate_mogul", "name": "글로벌 부동산 큰손", "minWealth": 70, "maxWealth": 92, "epitaph": "지구 어딘가엔 늘 내 이름의 건물이 하나쯤 있었다." },
+    { "id": "global_exec", "name": "다국적 IT 기업 임원", "minWealth": 64, "maxWealth": 85, "epitaph": "수많은 회의와 비행기 마일리지를 거쳐 마침내 영원한 휴가를 떠났다." },
+    { "id": "nobel_researcher", "name": "노벨상 후보 석좌교수", "minWealth": 55, "maxWealth": 85, "epitaph": "끝없는 호기심으로 진리의 문을 두드린 낭만 과학자." },
+    { "id": "mega_youtuber", "name": "300만 구독자 크리에이터", "minWealth": 60, "maxWealth": 88, "epitaph": "구독과 좋아요를 먹고 자라 전설의 실버·골드 버튼을 품에 안았다." },
+    { "id": "michelin_chef", "name": "미슐랭 3스타 셰프", "minWealth": 56, "maxWealth": 82, "epitaph": "평생 가장 맛있는 한 접시로 사람들의 영혼을 달랬다." },
+    { "id": "webnovel_author", "name": "억대 인세 웹소설 작가", "minWealth": 58, "maxWealth": 86, "epitaph": "마감은 지독했지만 내 머릿속 우주만큼은 영원히 반짝였다." },
+    { "id": "space_engineer", "name": "우주항공 수석 엔지니어", "minWealth": 55, "maxWealth": 80, "epitaph": "평생 별을 향해 로켓을 쏘아 올렸고, 이제 직접 별이 되었다." },
+    { "id": "pro_coach", "name": "e스포츠 명장 감독", "minWealth": 50, "maxWealth": 78, "epitaph": "키보드 위 청춘들의 드라마를 가장 가까이서 지휘한 승부사." },
+    { "id": "civil_servant", "name": "30년 근속 모범 공무원", "minWealth": 45, "maxWealth": 70, "epitaph": "흔들리지 않는 성실함으로 한 시대의 일상을 묵묵히 지켰다." },
+    { "id": "chicken_master", "name": "전설의 동네 치킨집 사장님", "minWealth": 44, "maxWealth": 72, "epitaph": "튀김기 앞 20년, 동네 사람들의 야식과 행복을 책임졌다." },
+    { "id": "cafe_owner", "name": "풍경 맛집 카페 사장님", "minWealth": 40, "maxWealth": 74, "epitaph": "향긋한 원두 내음 속에서 느리게 흐르는 오후를 사랑했다." },
+    { "id": "essayist", "name": "베스트셀러 에세이스트", "minWealth": 38, "maxWealth": 72, "epitaph": "사소한 오늘을 기록하다 보니 어느새 한 권의 인생이 되었다." },
+    { "id": "ceramic_master", "name": "국보급 도예 장인", "minWealth": 36, "maxWealth": 70, "epitaph": "흙을 빚고 불을 다스리며 가장 둥글고 단단한 마음을 남겼다." },
+    { "id": "world_traveler", "name": "전 세계 100개국 여행가", "minWealth": 32, "maxWealth": 68, "epitaph": "집은 좁았지만 지구 전체가 나의 앞마당이었다." },
+    { "id": "gym_director", "name": "동네 헬스장 터줏대감 관장", "minWealth": 35, "maxWealth": 64, "epitaph": "인생 마지막 순간까지 3대 500의 자세만은 흐트러지지 않았다." },
+    { "id": "radio_dj", "name": "심야 라디오 전설의 DJ", "minWealth": 30, "maxWealth": 62, "epitaph": "잠 못 드는 밤마다 누군가의 외로움을 목소리로 안아주었다." },
+    { "id": "organic_farmer", "name": "자급자족 유유자적 농부", "minWealth": 25, "maxWealth": 58, "epitaph": "씨 뿌린 만큼 정직하게 돌아오는 땅 위에서 가장 편히 웃었다." },
+    { "id": "busking_artist", "name": "낭만 유랑 버스커", "minWealth": 18, "maxWealth": 50, "epitaph": "주머니는 가벼웠어도 기타 한 대로 온 거리를 물들였다." },
+    { "id": "cat_butler", "name": "동네 고양이 명예 집사", "minWealth": 15, "maxWealth": 48, "epitaph": "사람보다 고양이에게 더 큰 인정을 받았던 따뜻한 영혼." },
+    { "id": "convenience_legend", "name": "편의점 야간 알바 전설", "minWealth": 10, "maxWealth": 42, "epitaph": "새벽 3시 도시의 모든 사연을 묵묵히 지켜본 관조자." },
+    { "id": "alley_philosopher", "name": "무일푼 골목 철학자", "minWealth": 0, "maxWealth": 30, "epitaph": "가진 것은 없었지만 삶에 대한 통찰만큼은 억만장자였다." },
+    { "id": "nature_hermit", "name": "산속 자연인 전향자", "minWealth": 0, "maxWealth": 25, "epitaph": "속세의 빚과 걱정을 뒤로하고 구름과 벗 삼아 사라졌다." },
+    { "id": "legendary_jobless", "name": "전설의 프로 백수", "minWealth": 0, "maxWealth": 38, "epitaph": "아무것도 하지 않는 일에 평생 누구보다 진심이었다." }
+  ]
+}

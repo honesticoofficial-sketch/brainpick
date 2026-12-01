@@ -120,6 +120,27 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'random-life') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-700 p-2.5 flex items-center justify-center relative overflow-hidden select-none">
+        <div className="w-full max-w-[138px] bg-white/95 rounded-xl p-2 shadow-md space-y-1">
+          <div className="flex items-center justify-between text-[8px] font-extrabold text-indigo-700">
+            <span>스위스 · 금수저</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-indigo-100">60세+</span>
+          </div>
+          <div className="text-[10px] font-black text-slate-800 truncate">
+            전설의 투자가
+          </div>
+          <div className="grid grid-cols-3 gap-1 pt-0.5">
+            <div className="h-1.5 rounded-full bg-amber-400" />
+            <div className="h-1.5 rounded-full bg-rose-400" />
+            <div className="h-1.5 rounded-full bg-indigo-500" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

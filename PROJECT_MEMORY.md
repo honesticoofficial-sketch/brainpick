@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 21 — '해적으로 살아남기' 수면 밀착·출신별호 연동·50종 4선택지·스탯 미리보기 UI (2026-12-01)
+- `PirateSceneSVG.tsx` & `ShipIllustration.tsx`: 2중 Canvas(`bgCanvasRef`/`fgCanvasRef`) + `WATER_SURFACE_Y` 기반 홀수선 동기화(`translate(-50%, -81%)`), 반투명 `foregroundWave`로 선체 하단 ~15% 겹침 연출 및 수면 포말 타원 라인 추가(`inScene` 시 정적 그림자 제거)
+- `pirateData.ts` & `PirateSurvivalGame.tsx`: 12종 `PIRATE_BACKGROUNDS` 각각 전용 `epithets` 5개씩 매핑 및 `generatePirateName(regionId, background)` 스토리 연동, 이름 카드 `bg-[#0B1120] border-amber-500/50` 단색 고대비 개선, `getChoiceStatPreview(choice)` 자동 추출 유틸 구현 및 컴팩트 선택지 버튼 하단 `[위험도 배지]` + 성공(에메랄드)/위기(코랄) 미리보기 태그 배치
+- `eaEvents.json`(15종)·`worldEvents.json`(25종)·`bossEvents.json`(10종): 전체 50개 이벤트를 4전략(강습·전술·협상·신중) 4선택지(총 200선택지, 각 4단계 결과 완비)로 확장 및 스키마 검증 완료
+
 ### Chapter 20 — '해적으로 살아남기' 해적 이름 생성기·20종 함선/10종 무기 개별 SVG·7종 사망 일러스트 업그레이드 (2026-12-01)
 - `pirateData.ts`: `PIRATE_EPITHETS`(36종) + `REGION_BASE_NAMES`(6대 해역/시대별 본명) 기반 `generatePirateName(regionId)` 구현, `getDeathSceneType(deathReason, lastSceneType)` 7종 사망 씬(`tavern_gunfight`, `mutiny_betrayal`, `execution_gallows`, `explosion_fire`, `disease_starvation`, `poison_trap`, `sinking_wreck`) 및 육지 사망 여부(`isLandDeath`, `locationBadge`) 추가, `WEAPON_UPGRADES` Lv.6~10 명칭 정밀 보완
 - `ShipIllustration.tsx` & `WeaponIllustration.tsx`: `Lv.1~20` 함선 20종(뗏목·보트·어선·슬루프·정크·스쿠너·초계선·브리간틴·판옥선·카라벨·프리깃·대정크·거북선·갤리온·전열함·동인도상전함·74문황금기함·아르마다기함·100문해왕함·유령전열함) 및 `Lv.1~10` 무기 10종 완전 개별 고디테일 SVG 컴포넌트 신설(`useId()`로 SVG `<defs>` ID 충돌 방지)

@@ -14,24 +14,192 @@
         "text": "불붙은 화공선을 앞세워 초승달 진형의 중앙 기함을 정면 강습한다",
         "riskLevel": "보스전 · 함선 Lv.16 이상 권장",
         "baseChance": 18,
-        "statBonus": { "stat": "combatPower", "weight": 1.0 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1
+        },
         "outcomes": {
-          "great_success": { "text": "화공선이 적 진형을 붕괴시킨 틈을 타 스페인 기함을 나포하고 원정 군자금 황금 궤짝을 싹쓸이했다!", "effects": { "gold": 650, "hp": -10, "hull": -20, "loyalty": 35, "infamy": 80, "ageDelta": 2 } },
-          "success": { "text": "치열한 포격전 끝에 후미 보급 갤리온 한 척을 격침하고 막대한 은화를 인양했다.", "effects": { "gold": 350, "hp": -20, "hull": -30, "loyalty": 15, "infamy": 50, "ageDelta": 2 } },
-          "heavy_damage": { "text": "무적함대의 십자 포화에 휩싸여 돛대가 전부 부러지고 빈사 상태로 해협을 빠져나왔다.", "effects": { "gold": -80, "hp": -50, "hull": -60, "loyalty": -25, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "스페인 갤리온 10여 척의 일제 측면 포격을 정면으로 맞고 배와 함께 산산조각 나 수장되었다.", "deathReason": "스페인 무적함대(아르마다)의 일제 포격에 흔적 없이 폭사" }
+          "great_success": {
+            "text": "화공선이 적 진형을 붕괴시킨 틈을 타 스페인 기함을 나포하고 원정 군자금 황금 궤짝을 싹쓸이했다!",
+            "effects": {
+              "gold": 650,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 35,
+              "infamy": 80,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "치열한 포격전 끝에 후미 보급 갤리온 한 척을 격침하고 막대한 은화를 인양했다.",
+            "effects": {
+              "gold": 350,
+              "hp": -20,
+              "hull": -30,
+              "loyalty": 15,
+              "infamy": 50,
+              "ageDelta": 2
+            }
+          },
+          "heavy_damage": {
+            "text": "무적함대의 십자 포화에 휩싸여 돛대가 전부 부러지고 빈사 상태로 해협을 빠져나왔다.",
+            "effects": {
+              "gold": -80,
+              "hp": -50,
+              "hull": -60,
+              "loyalty": -25,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "스페인 갤리온 10여 척의 일제 측면 포격을 정면으로 맞고 배와 함께 산산조각 나 수장되었다.",
+            "deathReason": "스페인 무적함대(아르마다)의 일제 포격에 흔적 없이 폭사"
+          }
         }
       },
       {
         "text": "북해의 거친 폭풍우를 이용해 낙오된 보물 수송선만 집요하게 사냥한다",
         "riskLevel": "보스전 · 높음",
         "baseChance": 28,
-        "statBonus": { "stat": "combatPower", "weight": 0.9 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
         "outcomes": {
-          "great_success": { "text": "폭풍 속 항해술로 아일랜드 해안에 좌초 직전이던 보물선 두 척의 금은보화를 통째로 회수했다.", "effects": { "gold": 480, "hp": -5, "hull": -15, "loyalty": 25, "infamy": 45, "ageDelta": 2 } },
-          "success": { "text": "파도를 뚫고 낙오선 한 척을 제압해 두둑한 스페인 금화를 챙겼다.", "effects": { "gold": 260, "hp": -10, "hull": -20, "loyalty": 10, "infamy": 30, "ageDelta": 1 } },
-          "heavy_damage": { "text": "스페인 중무장 호위함의 추격 포격에 선체가 반파되고 큰 부상을 입었다.", "effects": { "gold": -50, "hp": -40, "hull": -45, "loyalty": -15, "infamy": 10, "ageDelta": 1 } },
-          "instant_death": { "text": "폭풍우 속에서 스페인 전함의 충각과 암초 사이에 끼어 배가 두 동강 나며 익사했다.", "deathReason": "북해 폭풍 속 스페인 무적함대 추격전에 휘말려 난파 사망" }
+          "great_success": {
+            "text": "폭풍 속 항해술로 아일랜드 해안에 좌초 직전이던 보물선 두 척의 금은보화를 통째로 회수했다.",
+            "effects": {
+              "gold": 480,
+              "hp": -5,
+              "hull": -15,
+              "loyalty": 25,
+              "infamy": 45,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "파도를 뚫고 낙오선 한 척을 제압해 두둑한 스페인 금화를 챙겼다.",
+            "effects": {
+              "gold": 260,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 10,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "스페인 중무장 호위함의 추격 포격에 선체가 반파되고 큰 부상을 입었다.",
+            "effects": {
+              "gold": -50,
+              "hp": -40,
+              "hull": -45,
+              "loyalty": -15,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "폭풍우 속에서 스페인 전함의 충각과 암초 사이에 끼어 배가 두 동강 나며 익사했다.",
+            "deathReason": "북해 폭풍 속 스페인 무적함대 추격전에 휘말려 난파 사망"
+          }
+        }
+      },
+      {
+        "text": "막대한 악명을 앞세워 영국 사략선단 측 용병 대장으로 합류해 포상금을 챙긴다",
+        "riskLevel": "보스전 · 악명/협상",
+        "baseChance": 26,
+        "statBonus": {
+          "stat": "infamy",
+          "weight": 0.25
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "영국 해군의 탄약과 지원 포격을 등에 업고 스페인 보급선 두 척의 전리품을 공식 인정받았다!",
+            "effects": {
+              "gold": 520,
+              "hp": -5,
+              "hull": -15,
+              "loyalty": 28,
+              "infamy": 60,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "측면 교란 임무를 완수하고 영국 여왕 명의의 사략선 상금을 받아냈다.",
+            "effects": {
+              "gold": 300,
+              "hp": -15,
+              "hull": -20,
+              "loyalty": 15,
+              "infamy": 35,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "미끼 부대로 선봉에 서는 바람에 집중 포화를 맞고 상금도 깎였다.",
+            "effects": {
+              "gold": 40,
+              "hp": -40,
+              "hull": -45,
+              "loyalty": -18,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "아군 오인 사격과 스페인 거포 사이에 끼어 선체가 산산조각 나 폭사했다.",
+            "deathReason": "영국 해협 대난전 중 십자 포화를 맞고 폭사"
+          }
+        }
+      },
+      {
+        "text": "무적함대와의 정면 대결을 피하고 도버 해협의 짙은 안개 속으로 전속 후퇴한다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 44,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "안개 속에서 스페인 함선이 버린 구명정과 은화 궤짝까지 건지며 무사히 빠져나왔다!",
+            "effects": {
+              "gold": 180,
+              "hp": 10,
+              "hull": 5,
+              "loyalty": 20,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "대함대의 사정권을 피해 선원들과 함선을 온전히 지켜냈다.",
+            "effects": {
+              "gold": 30,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 12,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "도주 도중 쫓아온 스페인 쾌속선과 스쳐 선체에 큰 파손을 입었다.",
+            "effects": {
+              "gold": -40,
+              "hp": -30,
+              "hull": -38,
+              "loyalty": -12,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "퇴각로에서 거대한 갤리온 충각에 배가 두 동강 나며 차가운 북해에 수장되었다.",
+            "deathReason": "무적함대 포위망 이탈 중 충돌 침몰"
+          }
         }
       }
     ]
@@ -51,24 +219,192 @@
         "text": "최고 등급 무장과 함선 화력을 총동원해 포위망의 틈을 뚫고 외해로 돌파한다",
         "riskLevel": "보스전 · 함선 Lv.16 이상 권장",
         "baseChance": 20,
-        "statBonus": { "stat": "combatPower", "weight": 1.0 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1
+        },
         "outcomes": {
-          "great_success": { "text": "불타는 적선 잔해를 방패 삼아 조·명 연합 함대의 포화를 기적적으로 뚫고 난전 속 표류하던 군자금선을 나포했다!", "effects": { "gold": 580, "hp": -15, "hull": -25, "loyalty": 35, "infamy": 75, "ageDelta": 2 } },
-          "success": { "text": "선체 곳곳에 화살과 포탄 자국을 남긴 채 간신히 남해 외해로 빠져나왔다.", "effects": { "gold": 220, "hp": -20, "hull": -35, "loyalty": 15, "infamy": 45, "ageDelta": 1 } },
-          "heavy_damage": { "text": "판옥선의 현자총통 일제 사격에 키가 부서지고 화상을 입은 채 겨우 표류해 탈출했다.", "effects": { "gold": -60, "hp": -50, "hull": -55, "loyalty": -25, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "조선 수군 주력 함대의 화공과 천자총통 집중 사격을 받고 노량 앞바다에 수장되었다.", "deathReason": "노량 해전에서 조·명 연합 수군의 집중 포화를 맞고 격침" }
+          "great_success": {
+            "text": "불타는 적선 잔해를 방패 삼아 조·명 연합 함대의 포화를 기적적으로 뚫고 난전 속 표류하던 군자금선을 나포했다!",
+            "effects": {
+              "gold": 580,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 35,
+              "infamy": 75,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "선체 곳곳에 화살과 포탄 자국을 남긴 채 간신히 남해 외해로 빠져나왔다.",
+            "effects": {
+              "gold": 220,
+              "hp": -20,
+              "hull": -35,
+              "loyalty": 15,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "판옥선의 현자총통 일제 사격에 키가 부서지고 화상을 입은 채 겨우 표류해 탈출했다.",
+            "effects": {
+              "gold": -60,
+              "hp": -50,
+              "hull": -55,
+              "loyalty": -25,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "조선 수군 주력 함대의 화공과 천자총통 집중 사격을 받고 노량 앞바다에 수장되었다.",
+            "deathReason": "노량 해전에서 조·명 연합 수군의 집중 포화를 맞고 격침"
+          }
         }
       },
       {
         "text": "해적 깃발을 내리고 조선 수군 측에 투항해 왜군 잔당 소탕을 돕겠다고 청한다",
         "riskLevel": "보스전 · 극한 도박",
         "baseChance": 22,
-        "statBonus": { "stat": "combatPower", "weight": 0.85 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.85
+        },
         "outcomes": {
-          "great_success": { "text": "전투 공적을 인정받아 처형을 면했을 뿐 아니라 노획한 왜군 군자금의 일부를 포상받았다.", "effects": { "gold": 400, "hp": 0, "hull": -15, "loyalty": 10, "infamy": -50, "ageDelta": 2 } },
-          "success": { "text": "목숨을 부지하고 해협 밖으로 추방되는 선에서 풀려났다.", "effects": { "gold": -50, "hp": -10, "hull": -10, "loyalty": -15, "infamy": -30, "ageDelta": 1 } },
-          "heavy_damage": { "text": "명나라 수군 진영에서 약탈을 당하며 두들겨 맞은 끝에 반파된 배로 쫓겨났다.", "effects": { "gold": -180, "hp": -40, "hull": -40, "loyalty": -30, "infamy": 0, "ageDelta": 1 } },
-          "instant_death": { "text": "과거 남해안 약탈 전력이 발각되어 군율에 따라 현장에서 즉결 참수되었다.", "deathReason": "노량 해전 투항 도중 과거 해적 죄상이 드러나 참수형" }
+          "great_success": {
+            "text": "전투 공적을 인정받아 처형을 면했을 뿐 아니라 노획한 왜군 군자금의 일부를 포상받았다.",
+            "effects": {
+              "gold": 400,
+              "hp": 0,
+              "hull": -15,
+              "loyalty": 10,
+              "infamy": -50,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "목숨을 부지하고 해협 밖으로 추방되는 선에서 풀려났다.",
+            "effects": {
+              "gold": -50,
+              "hp": -10,
+              "hull": -10,
+              "loyalty": -15,
+              "infamy": -30,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "명나라 수군 진영에서 약탈을 당하며 두들겨 맞은 끝에 반파된 배로 쫓겨났다.",
+            "effects": {
+              "gold": -180,
+              "hp": -40,
+              "hull": -40,
+              "loyalty": -30,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "과거 남해안 약탈 전력이 발각되어 군율에 따라 현장에서 즉결 참수되었다.",
+            "deathReason": "노량 해전 투항 도중 과거 해적 죄상이 드러나 참수형"
+          }
+        }
+      },
+      {
+        "text": "해적들의 어두운 뱃노래와 암초 수로 지식을 총동원해 여수 갯벌 사잇길로 탈출한다",
+        "riskLevel": "보스전 · 전술 우회",
+        "baseChance": 30,
+        "statBonus": {
+          "stat": "loyalty",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "대형 판옥선들이 진입 못 하는 얕은 수로를 타고 완벽히 빠져나가며 표류 보급품을 거뒀다!",
+            "effects": {
+              "gold": 340,
+              "hp": -5,
+              "hull": -10,
+              "loyalty": 28,
+              "infamy": 35,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "선원들의 혼연일체 노 젓기로 불바다 한가운데를 극적으로 빠져나왔다.",
+            "effects": {
+              "gold": 140,
+              "hp": -10,
+              "hull": -18,
+              "loyalty": 18,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "갯벌 모래톱에 잠시 얹혀 불화살과 조총탄을 맞으며 크게 다쳤다.",
+            "effects": {
+              "gold": -40,
+              "hp": -42,
+              "hull": -42,
+              "loyalty": -18,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "물 빠진 모래톱에 좌초된 사이 조선 판옥선의 화공을 맞고 소사했다.",
+            "deathReason": "노량 앞바다 모래톱 좌초 후 화공에 소사"
+          }
+        }
+      },
+      {
+        "text": "퇴각하는 왜군 수군선과 아군 구별 없이 혼선 유도용 깃발을 꽂고 조용히 빠져나간다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 38,
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.7
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "양측 함대의 눈을 감쪽같이 속이고 무사 통과는 물론 주인 잃은 보물 상자까지 실었다!",
+            "effects": {
+              "gold": 240,
+              "hp": 5,
+              "hull": 0,
+              "loyalty": 20,
+              "infamy": 25,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "밤안개와 연기에 섞여 치명상 없이 남해 외해로 빠져나왔다.",
+            "effects": {
+              "gold": 40,
+              "hp": 8,
+              "hull": 5,
+              "loyalty": 12,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "명나라 진린 함대의 수색정에 들켜 포격을 피해 도주하느라 진땀을 뺐다.",
+            "effects": {
+              "gold": -50,
+              "hp": -32,
+              "hull": -36,
+              "loyalty": -15,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "위장 깃발이 들통나 조·명 연합 수군의 집중 사격에 흔적도 없이 침몰했다.",
+            "deathReason": "위장 깃발 발각 후 노량 해협에서 집중 포격 격침"
+          }
         }
       }
     ]
@@ -88,24 +424,192 @@
         "text": "초근접 포격으로 돛대를 부러뜨린 뒤 전 선원을 이끌고 갑판 백병전을 감행한다",
         "riskLevel": "보스전 · 무기 Lv.7 이상 권장",
         "baseChance": 18,
-        "statBonus": { "stat": "combatPower", "weight": 1.05 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1.05
+        },
         "outcomes": {
-          "great_success": { "text": "무굴 정예 근위대를 전설적인 무력으로 제압하고 왕실 다이아몬드와 금괴를 배가 가라앉을 만큼 실었다!", "effects": { "gold": 900, "hp": -15, "hull": -20, "loyalty": 40, "infamy": 100, "ageDelta": 2 } },
-          "success": { "text": "피비린내 나는 백병전 끝에 황실 보물 창고 절반을 털어 유유히 빠져나왔다.", "effects": { "gold": 500, "hp": -25, "hull": -30, "loyalty": 20, "infamy": 70, "ageDelta": 2 } },
-          "heavy_damage": { "text": "80문 대포의 일제 사격과 근위대의 화승총 세례에 뚫리지 못하고 빈사 상태로 후퇴했다.", "effects": { "gold": -50, "hp": -55, "hull": -50, "loyalty": -25, "infamy": 30, "ageDelta": 1 } },
-          "instant_death": { "text": "갑판 백병전 도중 무굴 근위대장의 언월도에 베이고 이어진 대포 폭발에 사망했다.", "deathReason": "무굴 황실 거함 간즈이사와이 강습전 중 전사" }
+          "great_success": {
+            "text": "무굴 정예 근위대를 전설적인 무력으로 제압하고 왕실 다이아몬드와 금괴를 배가 가라앉을 만큼 실었다!",
+            "effects": {
+              "gold": 900,
+              "hp": -15,
+              "hull": -20,
+              "loyalty": 40,
+              "infamy": 100,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "피비린내 나는 백병전 끝에 황실 보물 창고 절반을 털어 유유히 빠져나왔다.",
+            "effects": {
+              "gold": 500,
+              "hp": -25,
+              "hull": -30,
+              "loyalty": 20,
+              "infamy": 70,
+              "ageDelta": 2
+            }
+          },
+          "heavy_damage": {
+            "text": "80문 대포의 일제 사격과 근위대의 화승총 세례에 뚫리지 못하고 빈사 상태로 후퇴했다.",
+            "effects": {
+              "gold": -50,
+              "hp": -55,
+              "hull": -50,
+              "loyalty": -25,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "갑판 백병전 도중 무굴 근위대장의 언월도에 베이고 이어진 대포 폭발에 사망했다.",
+            "deathReason": "무굴 황실 거함 간즈이사와이 강습전 중 전사"
+          }
         }
       },
       {
         "text": "호위함 '파테 무함마드'부터 먼저 격파해 시선을 분산시킨 뒤 접근한다",
         "riskLevel": "보스전 · 높음",
         "baseChance": 26,
-        "statBonus": { "stat": "combatPower", "weight": 0.9 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
         "outcomes": {
-          "great_success": { "text": "호위함을 순식간에 무력화시키고 놀란 거함 선장의 항복을 받아내 막대한 금은보화를 챙겼다.", "effects": { "gold": 720, "hp": -10, "hull": -20, "loyalty": 30, "infamy": 80, "ageDelta": 2 } },
-          "success": { "text": "호위함의 보급 금고만 먼저 턴 뒤 반격이 오기 전 재빠르게 이탈했다.", "effects": { "gold": 320, "hp": -15, "hull": -25, "loyalty": 15, "infamy": 45, "ageDelta": 1 } },
-          "heavy_damage": { "text": "양쪽 거함의 협공 포격에 갇혀 선체가 걸레짝이 된 채 겨우 도망쳤다.", "effects": { "gold": -70, "hp": -45, "hull": -55, "loyalty": -20, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "두 거함 사이에 끼어 120문 대포의 양면 일제 사격을 맞고 흔적도 없이 폭사했다.", "deathReason": "무굴 제국 쌍둥이 거함의 양면 포격에 폭사" }
+          "great_success": {
+            "text": "호위함을 순식간에 무력화시키고 놀란 거함 선장의 항복을 받아내 막대한 금은보화를 챙겼다.",
+            "effects": {
+              "gold": 720,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 30,
+              "infamy": 80,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "호위함의 보급 금고만 먼저 턴 뒤 반격이 오기 전 재빠르게 이탈했다.",
+            "effects": {
+              "gold": 320,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 15,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "양쪽 거함의 협공 포격에 갇혀 선체가 걸레짝이 된 채 겨우 도망쳤다.",
+            "effects": {
+              "gold": -70,
+              "hp": -45,
+              "hull": -55,
+              "loyalty": -20,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "두 거함 사이에 끼어 120문 대포의 양면 일제 사격을 맞고 흔적도 없이 폭사했다.",
+            "deathReason": "무굴 제국 쌍둥이 거함의 양면 포격에 폭사"
+          }
+        }
+      },
+      {
+        "text": "인도양 해적왕 헨리 에브리의 연합 선단과 임시 동맹을 맺고 전리품을 배분받는다",
+        "riskLevel": "보스전 · 협상/연합",
+        "baseChance": 28,
+        "statBonus": {
+          "stat": "infamy",
+          "weight": 0.25
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "연합 함대의 일원으로 당당히 승선해 무굴 황실 보석과 은화 배당금을 두둑히 받았다!",
+            "effects": {
+              "gold": 680,
+              "hp": -10,
+              "hull": -15,
+              "loyalty": 30,
+              "infamy": 70,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "합동 포격으로 거함의 돛대를 꺾고 약정된 전리품 몫을 무사히 챙겼다.",
+            "effects": {
+              "gold": 380,
+              "hp": -15,
+              "hull": -20,
+              "loyalty": 18,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "동맹 해적들과 포상 분배 다툼이 벌어져 다치고 몫도 적게 받았다.",
+            "effects": {
+              "gold": 70,
+              "hp": -38,
+              "hull": -35,
+              "loyalty": -20,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "전리품 독점을 노린 연합 선장의 배신에 칼날을 맞고 갑판에서 숨졌다.",
+            "deathReason": "해적 연합 내부 배신과 칼부림으로 피살"
+          }
+        }
+      },
+      {
+        "text": "80문 거함과의 혈투를 포기하고 순례선 뒤를 따르는 민간 상선들만 털고 빠진다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 42,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.28
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "주력함의 눈을 피해 후미 향료선 두 척을 손쉽게 털며 선원과 함선을 모두 지켰다!",
+            "effects": {
+              "gold": 280,
+              "hp": 5,
+              "hull": 5,
+              "loyalty": 22,
+              "infamy": 25,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "무리하지 않고 향신료와 식량을 넉넉히 확보해 안전히 수평선 너머로 물러났다.",
+            "effects": {
+              "gold": 130,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 15,
+              "infamy": 12,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "뒤늦게 선회한 호위함의 추격 포격을 피해 달아나느라 돛이 찢겼다.",
+            "effects": {
+              "gold": -30,
+              "hp": -28,
+              "hull": -32,
+              "loyalty": -10,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "간즈이사와이 본함의 장거리 선미 포격이 화약실에 명중해 폭사했다.",
+            "deathReason": "무굴 거함의 장거리 포격으로 화약고 유폭 폭사"
+          }
         }
       }
     ]
@@ -125,24 +629,192 @@
         "text": "선미(고물) 사각지대로 파고들어 연쇄 포격으로 키를 파괴한 뒤 나포한다",
         "riskLevel": "보스전 · 함선 Lv.17 이상 권장",
         "baseChance": 16,
-        "statBonus": { "stat": "combatPower", "weight": 1.05 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1.05
+        },
         "outcomes": {
-          "great_success": { "text": "신들린 조타술로 100문 대포의 사각을 찌르고 제독의 항복을 받아내 해적 역사를 새로 썼다!", "effects": { "gold": 850, "hp": -15, "hull": -25, "loyalty": 40, "infamy": 120, "ageDelta": 2 } },
-          "success": { "text": "전열함의 메인 돛대를 부러뜨려 기동 불능으로 만든 뒤 유유히 현장을 벗어났다.", "effects": { "gold": 300, "hp": -20, "hull": -35, "loyalty": 25, "infamy": 70, "ageDelta": 1 } },
-          "heavy_damage": { "text": "3층 갑판에서 쏟아진 32파운드 포탄 세례에 갑판이 무너지고 빈사 상태가 되었다.", "effects": { "gold": -100, "hp": -55, "hull": -65, "loyalty": -30, "infamy": 30, "ageDelta": 1 } },
-          "instant_death": { "text": "1급 전열함의 50문 일제 현측 사격을 지근거리에서 맞고 선체째 가루가 되었다.", "deathReason": "영국 왕립 해군 1급 전열함의 50문 일제 포격에 폭사" }
+          "great_success": {
+            "text": "신들린 조타술로 100문 대포의 사각을 찌르고 제독의 항복을 받아내 해적 역사를 새로 썼다!",
+            "effects": {
+              "gold": 850,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 40,
+              "infamy": 120,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "전열함의 메인 돛대를 부러뜨려 기동 불능으로 만든 뒤 유유히 현장을 벗어났다.",
+            "effects": {
+              "gold": 300,
+              "hp": -20,
+              "hull": -35,
+              "loyalty": 25,
+              "infamy": 70,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "3층 갑판에서 쏟아진 32파운드 포탄 세례에 갑판이 무너지고 빈사 상태가 되었다.",
+            "effects": {
+              "gold": -100,
+              "hp": -55,
+              "hull": -65,
+              "loyalty": -30,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "1급 전열함의 50문 일제 현측 사격을 지근거리에서 맞고 선체째 가루가 되었다.",
+            "deathReason": "영국 왕립 해군 1급 전열함의 50문 일제 포격에 폭사"
+          }
         }
       },
       {
         "text": "연막을 피우고 풍상(바람 불어오는 쪽)을 점령해 전속력으로 따돌린다",
         "riskLevel": "보스전 · 보통",
         "baseChance": 32,
-        "statBonus": { "stat": "combatPower", "weight": 0.85 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.85
+        },
         "outcomes": {
-          "great_success": { "text": "거대한 전열함의 둔중한 선회 속도를 역이용해 코앞에서 농락하며 유유히 사라졌다.", "effects": { "gold": 120, "hp": 0, "hull": -5, "loyalty": 20, "infamy": 40, "ageDelta": 1 } },
-          "success": { "text": "장거리 추격탄 몇 발을 맞았지만 무사히 수평선 너머로 도주했다.", "effects": { "gold": 0, "hp": -5, "hull": -20, "loyalty": 5, "infamy": 20, "ageDelta": 1 } },
-          "heavy_damage": { "text": "추격 프리깃함의 사슬탄에 돛대가 꺾이며 큰 피해를 입고 간신히 탈출했다.", "effects": { "gold": -60, "hp": -35, "hull": -45, "loyalty": -15, "infamy": 10, "ageDelta": 1 } },
-          "instant_death": { "text": "전열함의 함수 추격포에 화약고가 직격당하면서 거대한 불기둥과 함께 침몰했다.", "deathReason": "영국 전열함의 추격 포격에 화약고가 유폭되어 사망" }
+          "great_success": {
+            "text": "거대한 전열함의 둔중한 선회 속도를 역이용해 코앞에서 농락하며 유유히 사라졌다.",
+            "effects": {
+              "gold": 120,
+              "hp": 0,
+              "hull": -5,
+              "loyalty": 20,
+              "infamy": 40,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "장거리 추격탄 몇 발을 맞았지만 무사히 수평선 너머로 도주했다.",
+            "effects": {
+              "gold": 0,
+              "hp": -5,
+              "hull": -20,
+              "loyalty": 5,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "추격 프리깃함의 사슬탄에 돛대가 꺾이며 큰 피해를 입고 간신히 탈출했다.",
+            "effects": {
+              "gold": -60,
+              "hp": -35,
+              "hull": -45,
+              "loyalty": -15,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "전열함의 함수 추격포에 화약고가 직격당하면서 거대한 불기둥과 함께 침몰했다.",
+            "deathReason": "영국 전열함의 추격 포격에 화약고가 유폭되어 사망"
+          }
+        }
+      },
+      {
+        "text": "은화 뭉치와 위조 사략 면허를 미끼로 1급 전열함 장교와의 정전 통행을 흥정한다",
+        "riskLevel": "보스전 · 뇌물/계략",
+        "baseChance": 24,
+        "statBonus": {
+          "stat": "gold",
+          "weight": 0.14
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "스페인 왕실 함대 위치 정보를 비싸게 팔아넘기고 현상 수배까지 면제받았다!",
+            "effects": {
+              "gold": 320,
+              "hp": 5,
+              "hull": 5,
+              "loyalty": 15,
+              "infamy": -35,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "은화 자루를 건네며 군수 물자 수송선으로 신분을 속여 무사히 지나갔다.",
+            "effects": {
+              "gold": -90,
+              "hp": 5,
+              "hull": 5,
+              "loyalty": 8,
+              "infamy": -15,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "면허장 위조가 들통나 즉각 경고사격 세례를 맞고 도주했다.",
+            "effects": {
+              "gold": -120,
+              "hp": -35,
+              "hull": -40,
+              "loyalty": -18,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "전열함에 나포되어 왕립 해군 군법에 따라 선상에서 곧장 교수형에 처해졌다.",
+            "deathReason": "영국 왕립 해군 1급 전열함에 나포되어 교수형"
+          }
+        }
+      },
+      {
+        "text": "1급 전열함의 둔중한 선회 속도를 이용해 야간에 조용히 불을 끄고 빠져나간다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 45,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "칠흑 같은 밤바다에서 감쪽같이 따돌리며 선원들에게 자신감을 불어넣었다!",
+            "effects": {
+              "gold": 80,
+              "hp": 12,
+              "hull": 12,
+              "loyalty": 22,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "피해를 최소화하며 거대한 철벽 요새의 사정권에서 완전히 벗어났다.",
+            "effects": {
+              "gold": 0,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 12,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "어둠 속 조류에 휩쓸려 기암괴석에 긁히며 선체가 상했다.",
+            "effects": {
+              "gold": -25,
+              "hp": -24,
+              "hull": -34,
+              "loyalty": -10,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "조명탄에 위치가 발각되면서 100문 대포의 1차 일제 사격에 산산조각 났다.",
+            "deathReason": "영국 1급 전열함의 100문 일제 포격에 폭사"
+          }
         }
       }
     ]
@@ -162,24 +834,192 @@
         "text": "순풍이 부는 새벽, 화공선과 본함을 일렬로 세워 포르투갈 전함 라인을 돌파한다",
         "riskLevel": "보스전 · 함선 Lv.16 이상 권장",
         "baseChance": 20,
-        "statBonus": { "stat": "combatPower", "weight": 1.0 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1
+        },
         "outcomes": {
-          "great_success": { "text": "포르투갈 전함의 포격 타이밍을 뚫고 봉쇄선을 박살 낸 뒤 청군 보급 기함의 은괴까지 탈취했다!", "effects": { "gold": 620, "hp": -15, "hull": -25, "loyalty": 35, "infamy": 85, "ageDelta": 2 } },
-          "success": { "text": "선체 절반이 불에 그을렸지만 전설적인 돌파력으로 포위망을 뚫고 살아남았다.", "effects": { "gold": 250, "hp": -25, "hull": -35, "loyalty": 20, "infamy": 55, "ageDelta": 1 } },
-          "heavy_damage": { "text": "청군과 포르투갈군의 십자 포격에 갇혀 선원 절반을 잃고 빈사 상태로 탈출했다.", "effects": { "gold": -90, "hp": -55, "hull": -60, "loyalty": -30, "infamy": 25, "ageDelta": 1 } },
-          "instant_death": { "text": "란타우섬 만 입구에서 서양식 중포와 청군 화공선의 협공에 갇혀 침몰했다.", "deathReason": "란타우섬 봉쇄전에서 청·포르투갈 연합 함대에 격침" }
+          "great_success": {
+            "text": "포르투갈 전함의 포격 타이밍을 뚫고 봉쇄선을 박살 낸 뒤 청군 보급 기함의 은괴까지 탈취했다!",
+            "effects": {
+              "gold": 620,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 35,
+              "infamy": 85,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "선체 절반이 불에 그을렸지만 전설적인 돌파력으로 포위망을 뚫고 살아남았다.",
+            "effects": {
+              "gold": 250,
+              "hp": -25,
+              "hull": -35,
+              "loyalty": 20,
+              "infamy": 55,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "청군과 포르투갈군의 십자 포격에 갇혀 선원 절반을 잃고 빈사 상태로 탈출했다.",
+            "effects": {
+              "gold": -90,
+              "hp": -55,
+              "hull": -60,
+              "loyalty": -30,
+              "infamy": 25,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "란타우섬 만 입구에서 서양식 중포와 청군 화공선의 협공에 갇혀 침몰했다.",
+            "deathReason": "란타우섬 봉쇄전에서 청·포르투갈 연합 함대에 격침"
+          }
         }
       },
       {
         "text": "청나라 총독에게 귀순 조건을 역제안하며 벼슬과 안전 보장을 협상한다",
         "riskLevel": "보스전 · 악명 높을수록 유리",
         "baseChance": 25,
-        "statBonus": { "stat": "infamy", "weight": 0.45 },
+        "statBonus": {
+          "stat": "infamy",
+          "weight": 0.45
+        },
         "outcomes": {
-          "great_success": { "text": "토벌을 포기한 청나라 총독이 무릎을 꿇고 수군 관직과 막대한 은자, 함대 유지권을 바쳤다!", "effects": { "gold": 550, "hp": 10, "hull": 20, "loyalty": 15, "infamy": -80, "ageDelta": 2 } },
-          "success": { "text": "사면장을 받아내고 배와 재산을 온전히 보존한 채 포위망을 유유히 통과했다.", "effects": { "gold": 150, "hp": 5, "hull": 10, "loyalty": 0, "infamy": -50, "ageDelta": 1 } },
-          "heavy_damage": { "text": "협상 결렬 후 기습 공격을 받아 큰 부상을 입고 야밤에 도주했다.", "effects": { "gold": -120, "hp": -40, "hull": -35, "loyalty": -25, "infamy": 15, "ageDelta": 1 } },
-          "instant_death": { "text": "무장 해제 후 항복 의식을 치르던 중 청군 매복병들의 일제 사격에 처형당했다.", "deathReason": "청나라 총독의 거짓 사면 협상에 속아 기습 처형" }
+          "great_success": {
+            "text": "토벌을 포기한 청나라 총독이 무릎을 꿇고 수군 관직과 막대한 은자, 함대 유지권을 바쳤다!",
+            "effects": {
+              "gold": 550,
+              "hp": 10,
+              "hull": 20,
+              "loyalty": 15,
+              "infamy": -80,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "사면장을 받아내고 배와 재산을 온전히 보존한 채 포위망을 유유히 통과했다.",
+            "effects": {
+              "gold": 150,
+              "hp": 5,
+              "hull": 10,
+              "loyalty": 0,
+              "infamy": -50,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "협상 결렬 후 기습 공격을 받아 큰 부상을 입고 야밤에 도주했다.",
+            "effects": {
+              "gold": -120,
+              "hp": -40,
+              "hull": -35,
+              "loyalty": -25,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "무장 해제 후 항복 의식을 치르던 중 청군 매복병들의 일제 사격에 처형당했다.",
+            "deathReason": "청나라 총독의 거짓 사면 협상에 속아 기습 처형"
+          }
+        }
+      },
+      {
+        "text": "홍기방 본대의 거대 정크선단 측면을 기습 엄호하며 포르투갈 보급선을 노린다",
+        "riskLevel": "보스전 · 전술 기습",
+        "baseChance": 30,
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.85
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "포르투갈 마카오 보급선을 격파해 최신 서양 대포와 은괴를 통째로 노획했다!",
+            "effects": {
+              "gold": 520,
+              "hp": -10,
+              "hull": -18,
+              "loyalty": 28,
+              "infamy": 55,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "혼란스러운 포연 속에서 보급선 화물칸 은화를 낚아채 빠져나왔다.",
+            "effects": {
+              "gold": 280,
+              "hp": -15,
+              "hull": -24,
+              "loyalty": 15,
+              "infamy": 32,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "포르투갈 전함의 협공 포화에 돛대가 부러지며 큰 손실을 입었다.",
+            "effects": {
+              "gold": -55,
+              "hp": -42,
+              "hull": -45,
+              "loyalty": -18,
+              "infamy": 12,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "란타우만 입구 암초 사이에 갇혀 청·포 연합 포격에 격침되었다.",
+            "deathReason": "란타우 봉쇄전에서 청·포 연합 함대에 격침"
+          }
+        }
+      },
+      {
+        "text": "9일째 밤 썰물을 타고 배의 노를 모두 꺼내 봉쇄선 빈틈으로 소리 없이 기어나간다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 42,
+        "statBonus": {
+          "stat": "loyalty",
+          "weight": 0.32
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "모두의 호흡이 완벽히 맞아떨어져 봉쇄망을 탈출하고 홍기방의 찬사까지 받았다!",
+            "effects": {
+              "gold": 150,
+              "hp": 10,
+              "hull": 8,
+              "loyalty": 24,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "화염과 굶주림의 란타우만을 무사히 빠져나가 남중국해로 복귀했다.",
+            "effects": {
+              "gold": 20,
+              "hp": 8,
+              "hull": 8,
+              "loyalty": 14,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "포위망 끝자락의 불침번 배에 들켜 급히 밧줄을 끊고 도망쳤다.",
+            "effects": {
+              "gold": -35,
+              "hp": -28,
+              "hull": -30,
+              "loyalty": -12,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "봉쇄망에 갇힌 채 식수와 식량이 완전히 바닥나 괴혈병과 갈증으로 쓰러졌다.",
+            "deathReason": "란타우만 장기 봉쇄로 식수 고갈 및 괴혈병 사망"
+          }
         }
       }
     ]
@@ -199,24 +1039,192 @@
         "text": "난전 속에서 오스만 제국 보물 갤리선의 후미를 기습해 금고를 턴다",
         "riskLevel": "보스전 · 무기 Lv.6 이상 권장",
         "baseChance": 22,
-        "statBonus": { "stat": "combatPower", "weight": 0.95 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.95
+        },
         "outcomes": {
-          "great_success": { "text": "혼란을 틈타 오스만 지휘함의 금괴 상자와 보석 단검을 싹쓸이하고 전장을 빠져나왔다!", "effects": { "gold": 560, "hp": -10, "hull": -20, "loyalty": 30, "infamy": 70, "ageDelta": 2 } },
-          "success": { "text": "치열한 노 젓기 추격전 끝에 오스만 군자금선 한 척을 나포하는 데 성공했다.", "effects": { "gold": 310, "hp": -20, "hull": -25, "loyalty": 15, "infamy": 45, "ageDelta": 1 } },
-          "heavy_damage": { "text": "베네치아 갤리어스의 사거리 안으로 잘못 진입해 뱃머리가 부서지고 중상을 입었다.", "effects": { "gold": -60, "hp": -45, "hull": -50, "loyalty": -20, "infamy": 15, "ageDelta": 1 } },
-          "instant_death": { "text": "베네치아 갤리어스의 전방 중포 일제 사격을 맞고 지중해 한가운데서 산산조각 났다.", "deathReason": "레판토 해전에서 베네치아 갤리어스의 집중 포격에 폭사" }
+          "great_success": {
+            "text": "혼란을 틈타 오스만 지휘함의 금괴 상자와 보석 단검을 싹쓸이하고 전장을 빠져나왔다!",
+            "effects": {
+              "gold": 560,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 30,
+              "infamy": 70,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "치열한 노 젓기 추격전 끝에 오스만 군자금선 한 척을 나포하는 데 성공했다.",
+            "effects": {
+              "gold": 310,
+              "hp": -20,
+              "hull": -25,
+              "loyalty": 15,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "베네치아 갤리어스의 사거리 안으로 잘못 진입해 뱃머리가 부서지고 중상을 입었다.",
+            "effects": {
+              "gold": -60,
+              "hp": -45,
+              "hull": -50,
+              "loyalty": -20,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "베네치아 갤리어스의 전방 중포 일제 사격을 맞고 지중해 한가운데서 산산조각 났다.",
+            "deathReason": "레판토 해전에서 베네치아 갤리어스의 집중 포격에 폭사"
+          }
         }
       },
       {
         "text": "신성 동맹 측 용병 함대로 위장 참전해 전리품 배당을 요구한다",
         "riskLevel": "보스전 · 높음",
         "baseChance": 26,
-        "statBonus": { "stat": "combatPower", "weight": 0.85 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.85
+        },
         "outcomes": {
-          "great_success": { "text": "오스만 갤리선 두 척을 격침한 공로로 막대한 금화 포상과 교황청 사면장까지 얻었다!", "effects": { "gold": 480, "hp": -15, "hull": -20, "loyalty": 20, "infamy": -40, "ageDelta": 2 } },
-          "success": { "text": "전투 후 혼란 속에서 약속받은 용병 보수를 챙겨 조용히 이탈했다.", "effects": { "gold": 240, "hp": -15, "hull": -20, "loyalty": 10, "infamy": 10, "ageDelta": 1 } },
-          "heavy_damage": { "text": "가장 치열한 최전선에 배치되어 선체가 걸레짝이 된 채 간신히 살아남았다.", "effects": { "gold": 40, "hp": -45, "hull": -50, "loyalty": -20, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "오스만 정예 예니체리 결사대의 충각 돌격과 백병전에 휩쓸려 전사했다.", "deathReason": "레판토 해전 최전선에서 오스만 예니체리 부대와 백병전 중 전사" }
+          "great_success": {
+            "text": "오스만 갤리선 두 척을 격침한 공로로 막대한 금화 포상과 교황청 사면장까지 얻었다!",
+            "effects": {
+              "gold": 480,
+              "hp": -15,
+              "hull": -20,
+              "loyalty": 20,
+              "infamy": -40,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "전투 후 혼란 속에서 약속받은 용병 보수를 챙겨 조용히 이탈했다.",
+            "effects": {
+              "gold": 240,
+              "hp": -15,
+              "hull": -20,
+              "loyalty": 10,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "가장 치열한 최전선에 배치되어 선체가 걸레짝이 된 채 간신히 살아남았다.",
+            "effects": {
+              "gold": 40,
+              "hp": -45,
+              "hull": -50,
+              "loyalty": -20,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "오스만 정예 예니체리 결사대의 충각 돌격과 백병전에 휩쓸려 전사했다.",
+            "deathReason": "레판토 해전 최전선에서 오스만 예니체리 부대와 백병전 중 전사"
+          }
+        }
+      },
+      {
+        "text": "화공 보트로 적의 베네치아 갤리어스 조타실을 노린 뒤 황금 포상물을 낚아챈다",
+        "riskLevel": "보스전 · 정면 강습",
+        "baseChance": 18,
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "해상 요새 같던 갤리어스 한 척을 무력화하고 십자군 원정 금고 궤짝을 털었다!",
+            "effects": {
+              "gold": 760,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 35,
+              "infamy": 85,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "거함의 선미 창고에 침투해 은화와 성물을 쓸어 담고 도망쳤다.",
+            "effects": {
+              "gold": 410,
+              "hp": -22,
+              "hull": -32,
+              "loyalty": 20,
+              "infamy": 50,
+              "ageDelta": 2
+            }
+          },
+          "heavy_damage": {
+            "text": "갤리어스의 사방 포화에 돛이 모두 타버리고 반파 상태로 표류했다.",
+            "effects": {
+              "gold": -60,
+              "hp": -52,
+              "hull": -55,
+              "loyalty": -22,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "베네치아 갤리어스의 근접 산탄 포격을 정면으로 맞고 전멸했다.",
+            "deathReason": "레판토 해전에서 베네치아 갤리어스 포격으로 폭사"
+          }
+        }
+      },
+      {
+        "text": "지옥의 함대전에서 즉시 기수를 돌려 지중해 그리스 외곽 섬으로 안전 후퇴한다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 44,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "파도에 밀려 나온 전함 보급품을 주워 담고 선원들과 온전히 빠져나왔다.",
+            "effects": {
+              "gold": 140,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 20,
+              "infamy": 10,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "수백 척의 살육전에서 선원과 배를 무사히 건져냈다.",
+            "effects": {
+              "gold": 0,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 12,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "이탈 도중 표류하던 오스만 갤리선의 충각에 선미를 부딪혔다.",
+            "effects": {
+              "gold": -25,
+              "hp": -24,
+              "hull": -34,
+              "loyalty": -10,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "전장 양측의 유탄이 화약 창고에 떨어지며 레판토 바다에 가라앉았다.",
+            "deathReason": "레판토 해전 이탈 도중 유탄에 화약고 폭발"
+          }
         }
       }
     ]
@@ -236,24 +1244,192 @@
         "text": "야간 폭풍을 틈타 호위 전열함 사이로 침투해 보물 갤리온 1척을 단독 나포한다",
         "riskLevel": "보스전 · 함선 Lv.15 이상 권장",
         "baseChance": 20,
-        "statBonus": { "stat": "combatPower", "weight": 1.0 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1
+        },
         "outcomes": {
-          "great_success": { "text": "신들린 은밀 기동으로 스페인 은괴 갤리온 한 척을 통째로 끌고 나와 전설의 대부호가 되었다!", "effects": { "gold": 880, "hp": -10, "hull": -20, "loyalty": 40, "infamy": 95, "ageDelta": 2 } },
-          "success": { "text": "경보가 울리기 직전 은괴 상자 수십 개만 낚아채 어둠 속으로 완벽히 도주했다.", "effects": { "gold": 450, "hp": -10, "hull": -15, "loyalty": 25, "infamy": 60, "ageDelta": 1 } },
-          "heavy_damage": { "text": "프랑스 호위 전열함의 조명탄에 발각되어 집중 포격을 맞고 빈사 상태로 도망쳤다.", "effects": { "gold": -80, "hp": -50, "hull": -55, "loyalty": -20, "infamy": 30, "ageDelta": 1 } },
-          "instant_death": { "text": "32척의 호위 전함 포위망 한가운데서 발각되어 수백 발의 포탄 세례 속에 침몰했다.", "deathReason": "스페인 왕실 대보물선단 습격 중 프랑스 호위 함대에 격침" }
+          "great_success": {
+            "text": "신들린 은밀 기동으로 스페인 은괴 갤리온 한 척을 통째로 끌고 나와 전설의 대부호가 되었다!",
+            "effects": {
+              "gold": 880,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 40,
+              "infamy": 95,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "경보가 울리기 직전 은괴 상자 수십 개만 낚아채 어둠 속으로 완벽히 도주했다.",
+            "effects": {
+              "gold": 450,
+              "hp": -10,
+              "hull": -15,
+              "loyalty": 25,
+              "infamy": 60,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "프랑스 호위 전열함의 조명탄에 발각되어 집중 포격을 맞고 빈사 상태로 도망쳤다.",
+            "effects": {
+              "gold": -80,
+              "hp": -50,
+              "hull": -55,
+              "loyalty": -20,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "32척의 호위 전함 포위망 한가운데서 발각되어 수백 발의 포탄 세례 속에 침몰했다.",
+            "deathReason": "스페인 왕실 대보물선단 습격 중 프랑스 호위 함대에 격침"
+          }
         }
       },
       {
         "text": "선단을 미행하다 해안 방어선 진입 직전 후미의 보급 갤리온을 급습한다",
         "riskLevel": "보스전 · 높음",
         "baseChance": 28,
-        "statBonus": { "stat": "combatPower", "weight": 0.9 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
         "outcomes": {
-          "great_success": { "text": "후미의 보석 및 에메랄드 수송선을 순식간에 제압하고 호위함이 돌아오기 전 사라졌다.", "effects": { "gold": 620, "hp": -5, "hull": -15, "loyalty": 30, "infamy": 65, "ageDelta": 1 } },
-          "success": { "text": "짭짤한 은화 궤짝을 챙겨 추격대가 오기 전 외해로 빠졌다.", "effects": { "gold": 320, "hp": -10, "hull": -20, "loyalty": 15, "infamy": 40, "ageDelta": 1 } },
-          "heavy_damage": { "text": "스페인 해안 요새의 장거리 포격까지 겹치며 선체가 반파되었다.", "effects": { "gold": -50, "hp": -40, "hull": -45, "loyalty": -15, "infamy": 15, "ageDelta": 1 } },
-          "instant_death": { "text": "해안 요새의 작열탄(불타는 포탄)에 돛과 화약고가 불타오르며 폭사했다.", "deathReason": "비고만 해안 요새의 작열탄 포격을 맞고 선상 폭사" }
+          "great_success": {
+            "text": "후미의 보석 및 에메랄드 수송선을 순식간에 제압하고 호위함이 돌아오기 전 사라졌다.",
+            "effects": {
+              "gold": 620,
+              "hp": -5,
+              "hull": -15,
+              "loyalty": 30,
+              "infamy": 65,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "짭짤한 은화 궤짝을 챙겨 추격대가 오기 전 외해로 빠졌다.",
+            "effects": {
+              "gold": 320,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 15,
+              "infamy": 40,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "스페인 해안 요새의 장거리 포격까지 겹치며 선체가 반파되었다.",
+            "effects": {
+              "gold": -50,
+              "hp": -40,
+              "hull": -45,
+              "loyalty": -15,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "해안 요새의 작열탄(불타는 포탄)에 돛과 화약고가 불타오르며 폭사했다.",
+            "deathReason": "비고만 해안 요새의 작열탄 포격을 맞고 선상 폭사"
+          }
+        }
+      },
+      {
+        "text": "은밀히 항구 도선사로 위장해 보물 갤리온 한 척을 암초 항로로 잘못 유도한다",
+        "riskLevel": "보스전 · 계략/기습",
+        "baseChance": 26,
+        "statBonus": {
+          "stat": "infamy",
+          "weight": 0.25
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "모래톱에 얹힌 스페인 보물선의 멕시코 은괴를 30분 만에 몽땅 옮겨 실었다!",
+            "effects": {
+              "gold": 820,
+              "hp": -5,
+              "hull": -10,
+              "loyalty": 32,
+              "infamy": 75,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "혼란을 틈타 은화 궤짝 여러 개를 작은 배로 빼돌리는 데 성공했다.",
+            "effects": {
+              "gold": 430,
+              "hp": -12,
+              "hull": -18,
+              "loyalty": 18,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "위장이 발각되어 프랑스 전열함의 추격 포격을 맞으며 탈출했다.",
+            "effects": {
+              "gold": -50,
+              "hp": -38,
+              "hull": -42,
+              "loyalty": -18,
+              "infamy": 18,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "스페인 항만 요새 군사들에게 체포되어 비고만 광장에서 교수형에 처해졌다.",
+            "deathReason": "비고만 도선사 위장 발각 후 체포되어 교수형"
+          }
+        }
+      },
+      {
+        "text": "프랑스 전열함 15척의 위엄에 맞서지 않고 스페인 연안 외곽으로 조용히 빠진다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 45,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "전투 없이 무역 항구에서 정비하며 선원 사기와 내구도를 탄탄히 회복했다.",
+            "effects": {
+              "gold": 90,
+              "hp": 14,
+              "hull": 15,
+              "loyalty": 18,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "대함대 호위선단과의 불필요한 충돌을 피해 안전히 물러났다.",
+            "effects": {
+              "gold": 0,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 10,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "외곽 초계선의 경고 포격에 쫓겨 물자 일부를 버리고 달아났다.",
+            "effects": {
+              "gold": -35,
+              "hp": -22,
+              "hull": -26,
+              "loyalty": -10,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "대서양 돌풍에 떠밀려 대보물선단 앞쪽으로 휩쓸리며 그대로 격침되었다.",
+            "deathReason": "비고만 돌풍에 휘말려 호위 전열함 포격 격침"
+          }
         }
       }
     ]
@@ -273,24 +1449,192 @@
         "text": "네덜란드 구원 함대의 보급 갤리온을 노려 서양 화포와 은화를 약탈한다",
         "riskLevel": "보스전 · 함선 Lv.15 이상 권장",
         "baseChance": 22,
-        "statBonus": { "stat": "combatPower", "weight": 0.95 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.95
+        },
         "outcomes": {
-          "great_success": { "text": "난전 속에서 네덜란드 동인도회사의 군자금선과 최신 청동 대포를 통째로 노획했다!", "effects": { "gold": 600, "hp": -10, "hull": -15, "loyalty": 30, "infamy": 75, "ageDelta": 2 } },
-          "success": { "text": "혼란을 틈타 은화와 향신료 화물을 싣고 유유히 전장을 이탈했다.", "effects": { "gold": 330, "hp": -15, "hull": -25, "loyalty": 15, "infamy": 45, "ageDelta": 1 } },
-          "heavy_damage": { "text": "네덜란드 전함의 정밀 포격에 선체가 찢기고 큰 부상을 입었다.", "effects": { "gold": -60, "hp": -45, "hull": -50, "loyalty": -20, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "네덜란드 전함의 집중 포격과 정성공 화공선 사이에 끼어 불길 속에 가라앉았다.", "deathReason": "대만 해협 패권전에서 네덜란드 전함의 포격에 격침" }
+          "great_success": {
+            "text": "난전 속에서 네덜란드 동인도회사의 군자금선과 최신 청동 대포를 통째로 노획했다!",
+            "effects": {
+              "gold": 600,
+              "hp": -10,
+              "hull": -15,
+              "loyalty": 30,
+              "infamy": 75,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "혼란을 틈타 은화와 향신료 화물을 싣고 유유히 전장을 이탈했다.",
+            "effects": {
+              "gold": 330,
+              "hp": -15,
+              "hull": -25,
+              "loyalty": 15,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "네덜란드 전함의 정밀 포격에 선체가 찢기고 큰 부상을 입었다.",
+            "effects": {
+              "gold": -60,
+              "hp": -45,
+              "hull": -50,
+              "loyalty": -20,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "네덜란드 전함의 집중 포격과 정성공 화공선 사이에 끼어 불길 속에 가라앉았다.",
+            "deathReason": "대만 해협 패권전에서 네덜란드 전함의 포격에 격침"
+          }
         }
       },
       {
         "text": "포위망을 탈출하려는 네덜란드 총독의 비밀 보물선을 매복 기습한다",
         "riskLevel": "보스전 · 높음",
         "baseChance": 25,
-        "statBonus": { "stat": "combatPower", "weight": 0.9 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
         "outcomes": {
-          "great_success": { "text": "야간에 탈출하던 네덜란드 상관의 비자금선을 정확히 낚아채 막대한 황금을 손에 넣었다!", "effects": { "gold": 680, "hp": -5, "hull": -15, "loyalty": 35, "infamy": 70, "ageDelta": 1 } },
-          "success": { "text": "호위선을 따돌리고 탈출선에서 값비싼 도자기와 은괴를 빼앗았다.", "effects": { "gold": 340, "hp": -10, "hull": -20, "loyalty": 15, "infamy": 45, "ageDelta": 1 } },
-          "heavy_damage": { "text": "정성공 순찰 함대에 발각되어 쫓기면서 큰 피해를 입었다.", "effects": { "gold": -50, "hp": -35, "hull": -40, "loyalty": -15, "infamy": 15, "ageDelta": 1 } },
-          "instant_death": { "text": "정성공의 철갑 수군에 포위되어 항복조차 거부당한 채 전멸했다.", "deathReason": "대만 해협에서 정성공 철갑 함대에 포위 격침" }
+          "great_success": {
+            "text": "야간에 탈출하던 네덜란드 상관의 비자금선을 정확히 낚아채 막대한 황금을 손에 넣었다!",
+            "effects": {
+              "gold": 680,
+              "hp": -5,
+              "hull": -15,
+              "loyalty": 35,
+              "infamy": 70,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "호위선을 따돌리고 탈출선에서 값비싼 도자기와 은괴를 빼앗았다.",
+            "effects": {
+              "gold": 340,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 15,
+              "infamy": 45,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "정성공 순찰 함대에 발각되어 쫓기면서 큰 피해를 입었다.",
+            "effects": {
+              "gold": -50,
+              "hp": -35,
+              "hull": -40,
+              "loyalty": -15,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "정성공의 철갑 수군에 포위되어 항복조차 거부당한 채 전멸했다.",
+            "deathReason": "대만 해협에서 정성공 철갑 함대에 포위 격침"
+          }
+        }
+      },
+      {
+        "text": "은화를 풀고 양측 진영에 군수 화약을 이중 납품하며 전쟁 특수를 독식한다",
+        "riskLevel": "보스전 · 뇌물/거래",
+        "baseChance": 30,
+        "statBonus": {
+          "stat": "gold",
+          "weight": 0.14
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "양측에 비싼 값으로 화약을 팔아넘기고 네덜란드 튤립 은화 궤짝까지 손에 넣었다!",
+            "effects": {
+              "gold": 560,
+              "hp": 5,
+              "hull": 5,
+              "loyalty": 24,
+              "infamy": 40,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "안정적인 밀매 수익을 거두고 전쟁터에서 유유히 빠져나왔다.",
+            "effects": {
+              "gold": 290,
+              "hp": 0,
+              "hull": 0,
+              "loyalty": 12,
+              "infamy": 22,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "이중 거래가 들켜 양쪽 모두에게 쫓기며 큰 화상을 입고 도망쳤다.",
+            "effects": {
+              "gold": -90,
+              "hp": -35,
+              "hull": -35,
+              "loyalty": -18,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "질란디아 요새 지하에서 배신자로 몰려 화약 폭발과 함께 폭사했다.",
+            "deathReason": "질란디아 이중 납품 발각 후 화약 폭발 폭사"
+          }
+        }
+      },
+      {
+        "text": "400척 대함대 충돌을 피해 팽호 방면 외해로 전속 항해하며 배를 보존한다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 45,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "전쟁의 여파를 비껴가며 조용한 항구에서 함선 수리와 휴식을 마쳤다.",
+            "effects": {
+              "gold": 70,
+              "hp": 15,
+              "hull": 15,
+              "loyalty": 16,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "선원과 배의 안전을 최우선으로 지켜내며 다음 해역으로 이동했다.",
+            "effects": {
+              "gold": 0,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 10,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "이탈 도중 암초를 스쳐 선저 수리에 은화와 시간을 허비했다.",
+            "effects": {
+              "gold": -30,
+              "hp": -18,
+              "hull": -28,
+              "loyalty": -8,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "전장을 벗어나던 길에 정성공 초계선의 불화살에 돛이 불타 소사했다.",
+            "deathReason": "대만 해역 이탈 중 불화살 피격 소사"
+          }
         }
       }
     ]
@@ -310,24 +1654,192 @@
         "text": "선두 함선에 닻을 걸고 선장인 당신이 직접 선봉에 서서 적장을 베어버린다",
         "riskLevel": "보스전 · 무기 Lv.8 이상 권장",
         "baseChance": 18,
-        "statBonus": { "stat": "combatPower", "weight": 1.05 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1.05
+        },
         "outcomes": {
-          "great_success": { "text": "함정으로 숨어 있던 해군 결사대를 압도적인 무력으로 쓸어버리고 왕립 해군 토벌대를 전멸시켰다!", "effects": { "gold": 550, "hp": -20, "hull": -20, "loyalty": 45, "infamy": 130, "ageDelta": 2 } },
-          "success": { "text": "온몸에 칼상을 입으면서도 적장을 후퇴시키고 토벌대의 포위를 뚫었다.", "effects": { "gold": 250, "hp": -30, "hull": -25, "loyalty": 25, "infamy": 80, "ageDelta": 1 } },
-          "heavy_damage": { "text": "갑판 아래에서 튀어나온 해군 결사대의 기습에 칼과 총탄을 맞고 빈사 상태로 탈출했다.", "effects": { "gold": -80, "hp": -60, "hull": -35, "loyalty": -25, "infamy": 30, "ageDelta": 1 } },
-          "instant_death": { "text": "사방에서 덤벼든 왕립 해군 결사대의 칼날과 권총 사격에 난자당하며 전설의 최후를 맞았다.", "deathReason": "왕립 해군 해적 사냥꾼과의 갑판 혈투 끝에 전사" }
+          "great_success": {
+            "text": "함정으로 숨어 있던 해군 결사대를 압도적인 무력으로 쓸어버리고 왕립 해군 토벌대를 전멸시켰다!",
+            "effects": {
+              "gold": 550,
+              "hp": -20,
+              "hull": -20,
+              "loyalty": 45,
+              "infamy": 130,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "온몸에 칼상을 입으면서도 적장을 후퇴시키고 토벌대의 포위를 뚫었다.",
+            "effects": {
+              "gold": 250,
+              "hp": -30,
+              "hull": -25,
+              "loyalty": 25,
+              "infamy": 80,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "갑판 아래에서 튀어나온 해군 결사대의 기습에 칼과 총탄을 맞고 빈사 상태로 탈출했다.",
+            "effects": {
+              "gold": -80,
+              "hp": -60,
+              "hull": -35,
+              "loyalty": -25,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "사방에서 덤벼든 왕립 해군 결사대의 칼날과 권총 사격에 난자당하며 전설의 최후를 맞았다.",
+            "deathReason": "왕립 해군 해적 사냥꾼과의 갑판 혈투 끝에 전사"
+          }
         }
       },
       {
         "text": "얕은 모래톱 수로로 유인해 적 전함을 좌초시킨 뒤 포격으로 마무리한다",
         "riskLevel": "보스전 · 함선 Lv.15 이상 권장",
         "baseChance": 26,
-        "statBonus": { "stat": "combatPower", "weight": 0.9 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
         "outcomes": {
-          "great_success": { "text": "흘수가 깊은 영국 전함들이 모래톱에 갇힌 틈을 타 일방적인 포격으로 항복을 받아냈다!", "effects": { "gold": 480, "hp": -5, "hull": -15, "loyalty": 35, "infamy": 90, "ageDelta": 1 } },
-          "success": { "text": "적함 한 척을 모래톱에 좌초시키고 유유히 외해로 빠져나왔다.", "effects": { "gold": 200, "hp": -10, "hull": -20, "loyalty": 20, "infamy": 55, "ageDelta": 1 } },
-          "heavy_damage": { "text": "우리 배마저 얕은 암초에 긁히면서 집중 포화를 맞고 간신히 벗어났다.", "effects": { "gold": -60, "hp": -35, "hull": -50, "loyalty": -15, "infamy": 20, "ageDelta": 1 } },
-          "instant_death": { "text": "모래톱에 뱃머리가 박힌 채 움직이지 못하다 영국 해군의 영거리 포격에 산산조각 났다.", "deathReason": "오크라코크 모래톱에 좌초된 채 영국 해군 포격으로 사망" }
+          "great_success": {
+            "text": "흘수가 깊은 영국 전함들이 모래톱에 갇힌 틈을 타 일방적인 포격으로 항복을 받아냈다!",
+            "effects": {
+              "gold": 480,
+              "hp": -5,
+              "hull": -15,
+              "loyalty": 35,
+              "infamy": 90,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "적함 한 척을 모래톱에 좌초시키고 유유히 외해로 빠져나왔다.",
+            "effects": {
+              "gold": 200,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 20,
+              "infamy": 55,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "우리 배마저 얕은 암초에 긁히면서 집중 포화를 맞고 간신히 벗어났다.",
+            "effects": {
+              "gold": -60,
+              "hp": -35,
+              "hull": -50,
+              "loyalty": -15,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "모래톱에 뱃머리가 박힌 채 움직이지 못하다 영국 해군의 영거리 포격에 산산조각 났다.",
+            "deathReason": "오크라코크 모래톱에 좌초된 채 영국 해군 포격으로 사망"
+          }
+        }
+      },
+      {
+        "text": "수년간 쌓은 거대한 악명과 은화를 과시하며 해적 사냥꾼의 배신을 역매수한다",
+        "riskLevel": "보스전 · 뇌물/악명",
+        "baseChance": 26,
+        "statBonus": {
+          "stat": "infamy",
+          "weight": 0.25
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "내부 배신자가 해군 창고 빗장을 열어줘 토벌대 보급선까지 털고 탈출했다!",
+            "effects": {
+              "gold": 480,
+              "hp": -5,
+              "hull": -10,
+              "loyalty": 28,
+              "infamy": 65,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "거액의 은화를 건네고 추격 망 한쪽이 슬그머니 열리는 틈으로 탈출했다.",
+            "effects": {
+              "gold": -80,
+              "hp": 0,
+              "hull": -10,
+              "loyalty": 15,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "매수에 속아 함정으로 들어가며 해군 결사대의 일제 사격에 피를 흘렸다.",
+            "effects": {
+              "gold": -110,
+              "hp": -42,
+              "hull": -38,
+              "loyalty": -18,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "메이너드 대위의 매복 함정에 걸려 갑판 위 권총 난사 속에 전사했다.",
+            "deathReason": "메이너드 대위 토벌대에 포위되어 총격 전사"
+          }
+        }
+      },
+      {
+        "text": "만 안쪽에 낡은 거룻배를 미끼로 띄우고 밤사이 맹그로브 늪지 수로로 빠져나간다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 44,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "토벌대가 빈 거룻배를 포격하는 동안 반대편 수로로 유유히 도주했다!",
+            "effects": {
+              "gold": 100,
+              "hp": 12,
+              "hull": 12,
+              "loyalty": 24,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "수많은 사냥꾼들의 시선을 따돌리고 카리브해 공해로 벗어났다.",
+            "effects": {
+              "gold": 0,
+              "hp": 8,
+              "hull": 8,
+              "loyalty": 14,
+              "infamy": 15,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "좁은 수로 맹그로브 뿌리에 선체가 긁히고 모기 열병에 시달렸다.",
+            "effects": {
+              "gold": -25,
+              "hp": -30,
+              "hull": -28,
+              "loyalty": -10,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "늪지 출구에서 대기하던 해군 부대에 발각되어 즉결 교수형에 처해졌다.",
+            "deathReason": "맹그로브 수로에서 왕립 해군에 체포 후 교수형"
+          }
         }
       }
     ]
@@ -347,24 +1859,192 @@
         "text": "저격수를 돛대 위에 배치해 적 지휘관을 제압하며 포격전으로 항복을 받아낸다",
         "riskLevel": "보스전 · 함선 Lv.18 & 무기 Lv.8 이상 권장",
         "baseChance": 18,
-        "statBonus": { "stat": "combatPower", "weight": 1.05 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 1.05
+        },
         "outcomes": {
-          "great_success": { "text": "완벽한 사격과 포술로 세계 최강의 보물선 코바동가를 나포하고 마차 30대 분량의 은화를 손에 넣었다!", "effects": { "gold": 1200, "hp": -10, "hull": -20, "loyalty": 50, "infamy": 150, "ageDelta": 2 } },
-          "success": { "text": "장시간의 포격전 끝에 갤리온 선장의 백기를 받아내고 보물 창고를 열었다.", "effects": { "gold": 750, "hp": -20, "hull": -30, "loyalty": 30, "infamy": 100, "ageDelta": 2 } },
-          "heavy_damage": { "text": "티크나무 장갑에 포탄이 튕겨 나오고, 반격 포격에 선체가 대파된 채 후퇴했다.", "effects": { "gold": -100, "hp": -50, "hull": -60, "loyalty": -25, "infamy": 40, "ageDelta": 1 } },
-          "instant_death": { "text": "마닐라 갤리온의 중포 일제 사격에 메인 돛대가 쓰러지며 갑판을 덮쳐 압사·침몰했다.", "deathReason": "마닐라 갤리온 코바동가 습격전 중 포격에 격침" }
+          "great_success": {
+            "text": "완벽한 사격과 포술로 세계 최강의 보물선 코바동가를 나포하고 마차 30대 분량의 은화를 손에 넣었다!",
+            "effects": {
+              "gold": 1200,
+              "hp": -10,
+              "hull": -20,
+              "loyalty": 50,
+              "infamy": 150,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "장시간의 포격전 끝에 갤리온 선장의 백기를 받아내고 보물 창고를 열었다.",
+            "effects": {
+              "gold": 750,
+              "hp": -20,
+              "hull": -30,
+              "loyalty": 30,
+              "infamy": 100,
+              "ageDelta": 2
+            }
+          },
+          "heavy_damage": {
+            "text": "티크나무 장갑에 포탄이 튕겨 나오고, 반격 포격에 선체가 대파된 채 후퇴했다.",
+            "effects": {
+              "gold": -100,
+              "hp": -50,
+              "hull": -60,
+              "loyalty": -25,
+              "infamy": 40,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "마닐라 갤리온의 중포 일제 사격에 메인 돛대가 쓰러지며 갑판을 덮쳐 압사·침몰했다.",
+            "deathReason": "마닐라 갤리온 코바동가 습격전 중 포격에 격침"
+          }
         }
       },
       {
         "text": "밤이 깊어질 때까지 추적한 뒤 소형 보트로 은밀히 잠입해 선장을 인질로 잡는다",
         "riskLevel": "보스전 · 무기 Lv.9 이상 권장",
         "baseChance": 22,
-        "statBonus": { "stat": "combatPower", "weight": 0.95 },
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.95
+        },
         "outcomes": {
-          "great_success": { "text": "선장실 침투에 완벽히 성공해 피 한 방울 흘리지 않고 130만 페소 보물선의 주인이 되었다!", "effects": { "gold": 1100, "hp": -5, "hull": 0, "loyalty": 45, "infamy": 130, "ageDelta": 2 } },
-          "success": { "text": "경비병들을 제압하고 선장실 금고의 보석과 금화만 챙겨 탈출했다.", "effects": { "gold": 520, "hp": -15, "hull": -10, "loyalty": 20, "infamy": 75, "ageDelta": 1 } },
-          "heavy_damage": { "text": "갑판 순찰병에게 발각되어 총격전 끝에 바다로 뛰어내려 겨우 생환했다.", "effects": { "gold": -80, "hp": -55, "hull": -20, "loyalty": -20, "infamy": 30, "ageDelta": 1 } },
-          "instant_death": { "text": "선장실 문을 여는 순간 대기하던 스페인 총사수들의 일제 사격에 벌집이 되어 사망했다.", "deathReason": "마닐라 갤리온 야간 잠입 작전 중 매복 총격에 사망" }
+          "great_success": {
+            "text": "선장실 침투에 완벽히 성공해 피 한 방울 흘리지 않고 130만 페소 보물선의 주인이 되었다!",
+            "effects": {
+              "gold": 1100,
+              "hp": -5,
+              "hull": 0,
+              "loyalty": 45,
+              "infamy": 130,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "경비병들을 제압하고 선장실 금고의 보석과 금화만 챙겨 탈출했다.",
+            "effects": {
+              "gold": 520,
+              "hp": -15,
+              "hull": -10,
+              "loyalty": 20,
+              "infamy": 75,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "갑판 순찰병에게 발각되어 총격전 끝에 바다로 뛰어내려 겨우 생환했다.",
+            "effects": {
+              "gold": -80,
+              "hp": -55,
+              "hull": -20,
+              "loyalty": -20,
+              "infamy": 30,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "선장실 문을 여는 순간 대기하던 스페인 총사수들의 일제 사격에 벌집이 되어 사망했다.",
+            "deathReason": "마닐라 갤리온 야간 잠입 작전 중 매복 총격에 사망"
+          }
+        }
+      },
+      {
+        "text": "두꺼운 티크나무 선체를 피해 돛과 밧줄만 집중 사격해 기동력을 완전히 묶는다",
+        "riskLevel": "보스전 · 전술 포격",
+        "baseChance": 26,
+        "statBonus": {
+          "stat": "combatPower",
+          "weight": 0.9
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "주 돛대가 무너져 내린 코바동가호가 항복해 130만 페소 보물고의 주인이 되었다!",
+            "effects": {
+              "gold": 950,
+              "hp": -12,
+              "hull": -22,
+              "loyalty": 40,
+              "infamy": 95,
+              "ageDelta": 2
+            }
+          },
+          "success": {
+            "text": "기동 불능이 된 마닐라 갤리온에서 동양 비단과 은화 상자 상당수를 빼앗았다.",
+            "effects": {
+              "gold": 520,
+              "hp": -20,
+              "hull": -28,
+              "loyalty": 22,
+              "infamy": 60,
+              "ageDelta": 2
+            }
+          },
+          "heavy_damage": {
+            "text": "갤리온의 두꺼운 선체에서 튕겨 나온 반격 포탄에 내구도가 급감했다.",
+            "effects": {
+              "gold": -60,
+              "hp": -44,
+              "hull": -50,
+              "loyalty": -20,
+              "infamy": 20,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "코바동가호의 근접 포격이 선장실을 직격해 배와 함께 바닷속으로 가라앉았다.",
+            "deathReason": "마닐라 갤리온 코바동가 반격 포격으로 격침"
+          }
+        }
+      },
+      {
+        "text": "난공불락 거함을 상대로 무리하지 않고 태평양 항로를 우회하며 선단을 보존한다",
+        "riskLevel": "보스전 · 신중 이탈",
+        "baseChance": 45,
+        "statBonus": {
+          "stat": "hull",
+          "weight": 0.3
+        },
+        "outcomes": {
+          "great_success": {
+            "text": "안정적인 항해 끝에 열대 섬에서 보물 단서와 신선한 과일·식수를 넉넉히 확보했다.",
+            "effects": {
+              "gold": 120,
+              "hp": 15,
+              "hull": 12,
+              "loyalty": 20,
+              "infamy": 5,
+              "ageDelta": 1
+            }
+          },
+          "success": {
+            "text": "무모한 희생을 피하고 선원들과 함선을 최상의 상태로 유지했다.",
+            "effects": {
+              "gold": 0,
+              "hp": 10,
+              "hull": 10,
+              "loyalty": 12,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "heavy_damage": {
+            "text": "긴 우회 항해로 식량이 떨어지면서 선원 불만이 커졌다.",
+            "effects": {
+              "gold": -30,
+              "hp": -20,
+              "hull": -18,
+              "loyalty": -18,
+              "infamy": 0,
+              "ageDelta": 1
+            }
+          },
+          "instant_death": {
+            "text": "망망대해 우회 항해 중 갑작스런 괴혈병과 폭풍이 겹쳐 선상에서 쓰러졌다.",
+            "deathReason": "태평양 장기 항해 중 괴혈병과 열병으로 사망"
+          }
         }
       }
     ]

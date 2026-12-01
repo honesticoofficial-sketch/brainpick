@@ -10,6 +10,7 @@ interface ShipIllustrationProps {
   sailStyle?: ShipSailStyle;
   regionId?: SeaRegionId;
   broken?: boolean;
+  inScene?: boolean;
   className?: string;
 }
 
@@ -119,6 +120,7 @@ export default function ShipIllustration({
   sailStyle = 'patched',
   regionId,
   broken = false,
+  inScene = false,
   className = '',
 }: ShipIllustrationProps) {
   const uid = useId().replace(/:/g, '');
@@ -157,15 +159,17 @@ export default function ShipIllustration({
         </radialGradient>
       </defs>
 
-      {/* Waterline Foam Shadow */}
-      <ellipse
-        cx={shadowX}
-        cy={122}
-        rx={lv <= 3 ? 44 : lv <= 8 ? 64 : 84}
-        ry={6.5}
-        fill={lv === 20 ? '#38bdf8' : '#0f172a'}
-        opacity={lv === 20 ? 0.35 : 0.32}
-      />
+      {/* Waterline Foam Shadow (preview card only; scene canvas draws live white seafoam) */}
+      {!inScene && (
+        <ellipse
+          cx={shadowX}
+          cy={122}
+          rx={lv <= 3 ? 44 : lv <= 8 ? 64 : 84}
+          ry={6.5}
+          fill={lv === 20 ? '#38bdf8' : '#0f172a'}
+          opacity={lv === 20 ? 0.35 : 0.32}
+        />
+      )}
 
       {/* Escort silhouettes for Lv.18 Armada Flagship */}
       {lv === 18 && !broken && (

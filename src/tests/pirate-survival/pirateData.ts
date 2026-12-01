@@ -104,6 +104,7 @@ export interface PirateBackgroundSpec {
   name: string;
   desc: string;
   sailStyle: 'patched' | 'navy' | 'pirate';
+  epithets: string[];
   goldMod: number;
   hpMod: number;
   hullMod: number;
@@ -280,13 +281,21 @@ export const REGION_BASE_NAMES: Record<SeaRegionId, string[]> = {
   ],
 };
 
-export function generatePirateName(regionId: SeaRegionId): {
+export function generatePirateName(
+  regionId: SeaRegionId,
+  background?: PirateBackgroundSpec | string
+): {
   epithet: string;
   baseName: string;
   fullName: string;
 } {
-  const epithet =
-    PIRATE_EPITHETS[Math.floor(Math.random() * PIRATE_EPITHETS.length)];
+  const bgSpec =
+    typeof background === 'string'
+      ? PIRATE_BACKGROUNDS.find((b) => b.id === background)
+      : background;
+  const epithetPool =
+    bgSpec && bgSpec.epithets.length > 0 ? bgSpec.epithets : PIRATE_EPITHETS;
+  const epithet = epithetPool[Math.floor(Math.random() * epithetPool.length)];
   const names = REGION_BASE_NAMES[regionId] ?? REGION_BASE_NAMES.ea;
   const baseName = names[Math.floor(Math.random() * names.length)];
   return {
@@ -392,6 +401,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '조선 수군 탈영병',
     desc: '곤장 맞고 도망쳐 나왔지만 판옥선 조타와 화포만큼은 눈 감고도 다룬다.',
     sailStyle: 'patched',
+    epithets: [
+      '곤장 맞다 뜀박질친',
+      '화포 소리에 경기 일으키는',
+      '통제영 군량미 훔쳐 달아난',
+      '노 젓기 싫어 탈영한',
+      '판옥선 키 부러뜨린',
+    ],
     goldMod: -10,
     hpMod: 10,
     hullMod: 10,
@@ -403,6 +419,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '왜관 밀무역꾼',
     desc: '인삼과 은괴 시세를 귀신같이 꿰뚫어 보는 부산포 밤거리의 큰손.',
     sailStyle: 'pirate',
+    epithets: [
+      '가짜 인삼 팔다 걸린',
+      '은괴 무게 속이다 들킨',
+      '동래부 포졸 피해 뱃사람 된',
+      '관아 수배 전단 1면',
+      '세관원 뇌물 주다 들킨',
+    ],
     goldMod: 65,
     hpMod: 0,
     hullMod: -5,
@@ -414,6 +437,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '몰락한 상선 선장',
     desc: '폭풍에 전 재산을 날렸지만 선원들 마음을 쥐락펴락하는 카리스마는 남았다.',
     sailStyle: 'navy',
+    epithets: [
+      '보물지도 거꾸로 읽는',
+      '풍향 반대로 읽다 파산한',
+      '사채업자 피해 바다로 튄',
+      '항해 일지 대신 가계부 쓰는',
+      '전리품 1/N 계산 틀린',
+    ],
     goldMod: 15,
     hpMod: -5,
     hullMod: 5,
@@ -425,6 +455,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '왕립 해군 탈영병',
     desc: '딱딱한 군율이 싫어 해적 깃발로 갈아탄 전직 함대 사격 교관.',
     sailStyle: 'patched',
+    epithets: [
+      '제독 가발 훔쳐 쓴',
+      '럼주 창고 털다 쫓겨난',
+      '함장 명령 거꾸로 들은',
+      '군함 닻 내리는 걸 까먹은',
+      '해군 식량창고 털이범',
+    ],
     goldMod: 0,
     hpMod: 10,
     hullMod: 12,
@@ -436,6 +473,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '빚더미 어부',
     desc: '세금 독촉장을 불태우고 낚싯배 대신 칼을 쥔 생계형 바다 사나이.',
     sailStyle: 'patched',
+    epithets: [
+      '그물에 멸치만 걸리는',
+      '수영 못 하는',
+      '지독한 배멀미의',
+      '갈매기한테 도시락 뺏긴',
+      '소금물 마시고 배탈 난',
+    ],
     goldMod: -15,
     hpMod: 12,
     hullMod: 5,
@@ -447,6 +491,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '면허받은 사략선 포수',
     desc: '합법 약탈 면허를 훈장처럼 흔들며 백발백중 포격을 퍼붓는 베테랑.',
     sailStyle: 'navy',
+    epithets: [
+      '대포 쏘다 귀 먹은',
+      '화약통 옆에서 담배 피우는',
+      '아군 돛대에 포탄 쏜',
+      '조준경 거꾸로 보는',
+      '대포알 대신 수박 넣은',
+    ],
     goldMod: 35,
     hpMod: 5,
     hullMod: 8,
@@ -458,6 +509,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '난파선 유일 생존자',
     desc: '폭풍우 속에서 혼자 살아남은 뒤로 바다 귀신조차 두렵지 않다.',
     sailStyle: 'patched',
+    epithets: [
+      '구명조끼 껴입고 출항한',
+      '태풍 오면 배 밑에 숨는',
+      '상어한테 물리고 살아남은',
+      '갈매기랑 눈싸움하다 진',
+      '파도만 보면 멀미약 찾는',
+    ],
     goldMod: 0,
     hpMod: 15,
     hullMod: 12,
@@ -469,6 +527,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '항구 선술집 주방장',
     desc: '특제 스튜와 럼주 한 잔으로 흉악한 선원들도 순한 양으로 만든다.',
     sailStyle: 'pirate',
+    epithets: [
+      '감자 깎기 장인',
+      '항구 외상값 1위',
+      '럼주 한 잔에 뻗는',
+      '해적선 돛에 빨래 너는',
+      '앵무새한테 욕먹는',
+    ],
     goldMod: 20,
     hpMod: 5,
     hullMod: 0,
@@ -480,6 +545,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '유배지 탈출 서생',
     desc: '붓 대신 해도를 쥐고 바다 위에서 병법을 시험하는 괴짜 전략가.',
     sailStyle: 'pirate',
+    epithets: [
+      '해적 규율서 안 읽은',
+      '나침반 고장 낸',
+      '선원 이름 죄다 헷갈리는',
+      '안대 쓰고 거리 감각 잃은',
+      '적함 보고 손 흔들어 준',
+    ],
     goldMod: 25,
     hpMod: -5,
     hullMod: -5,
@@ -491,6 +563,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '동인도회사 해고 서기',
     desc: '비밀 보물선 항로와 금고 번호를 죄다 외워 나온 위험한 내부자.',
     sailStyle: 'navy',
+    epithets: [
+      '금화 이빨로 깨물다 이 부러진',
+      '보물 상자 열쇠 잃어버린',
+      '비밀 회계장부 훔쳐 나온',
+      '보석 무게 눈속임 들킨',
+      '금고 암호 까먹고 쫓겨난',
+    ],
     goldMod: 75,
     hpMod: -5,
     hullMod: -5,
@@ -502,6 +581,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '뱃노래꾼 외팔이 항해사',
     desc: '별자리만 보고도 암초를 피해 가는 소문난 낭만파 노장.',
     sailStyle: 'pirate',
+    epithets: [
+      '왼쪽 눈만 두 개인',
+      '노 젓다 쥐 난',
+      '별자리 반대로 짚는',
+      '선장 모자만 번지르르한',
+      '낮잠 자다 출항 놓친',
+    ],
     goldMod: 15,
     hpMod: -5,
     hullMod: 10,
@@ -513,6 +599,13 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
     name: '명문가 막내 방랑아',
     desc: '화려한 저택을 박차고 두둑한 금화 주머니만 훔쳐 나온 반항아.',
     sailStyle: 'navy',
+    epithets: [
+      '비단 옷에 흙칠한',
+      '칼보다 주먹이 먼저 나가는',
+      '저택 은식기 훔쳐 나온',
+      '가문 족보에서 파인',
+      '럼주 대신 포도주 찾는',
+    ],
     goldMod: 90,
     hpMod: 0,
     hullMod: 0,
@@ -552,7 +645,7 @@ export function generateInitialSetup() {
   const region = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
   const background =
     PIRATE_BACKGROUNDS[Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)];
-  const pirateName = generatePirateName(region.id);
+  const pirateName = generatePirateName(region.id, background);
 
   const ageRatio = (age - 15) / 30;
   const gold = Math.max(
@@ -766,6 +859,45 @@ export function rollChoiceOutcome(
     rollNumber,
     survivalDetail: choice.outcomes.heavy_damage,
   };
+}
+
+export interface ChoiceStatPreview {
+  successText: string;
+  riskText: string;
+  hasInstantDeath: boolean;
+}
+
+const PREVIEW_STAT_FIELDS: Array<{
+  key: keyof Omit<StatEffects, 'ageDelta'>;
+  label: string;
+}> = [
+  { key: 'gold', label: '은화' },
+  { key: 'hp', label: '체력' },
+  { key: 'hull', label: '내구' },
+  { key: 'loyalty', label: '충성' },
+  { key: 'infamy', label: '악명' },
+];
+
+export function getChoiceStatPreview(choice: PirateChoice): ChoiceStatPreview {
+  const successEff = choice.outcomes.success.effects;
+  const greatEff = choice.outcomes.great_success.effects;
+  const damageEff = choice.outcomes.heavy_damage.effects;
+
+  const successArrows = PREVIEW_STAT_FIELDS
+    .filter(({ key }) => successEff[key] > 0 || greatEff[key] > 0)
+    .map(({ label }) => `${label}↑`);
+
+  const riskArrows = PREVIEW_STAT_FIELDS
+    .filter(({ key }) => damageEff[key] < 0)
+    .map(({ label }) => `${label}↓`);
+
+  const hasInstantDeath = Boolean(choice.outcomes.instant_death?.deathReason);
+  const successText =
+    successArrows.length > 0 ? `성공: ${successArrows.join(' ')}` : '성공: 무사생존';
+  const riskCore = riskArrows.length > 0 ? `위기: ${riskArrows.join(' ')}` : '위기: 피해경미';
+  const riskText = hasInstantDeath ? `${riskCore} · 즉사위험` : riskCore;
+
+  return { successText, riskText, hasInstantDeath };
 }
 
 export interface DeathSceneMeta {

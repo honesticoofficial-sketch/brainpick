@@ -94,6 +94,16 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 21 (2026-12-01) — '해적으로 살아남기' 수면 밀착 물리 연출 · 출신↔별호 100% 연동 · 50종 이벤트 4선택지 확장 · 스탯 변동 미리보기 UI
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`, `ShipIllustration.tsx`:
+  - **배 공중 부양 버그 수정**: `WATER_SURFACE_Y` 기준으로 배 홀수선을 내리고 2중 Canvas(`bgCanvas` + `fgCanvas`) 구조를 도입해 선체 하단 ~15%가 앞쪽 반투명 파도(`foregroundWave`) 뒤에 살짝 잠기며 물보라(포말) 타원 라인과 파도 출렁임이 동기화되도록 개선
+- `src/tests/pirate-survival/pirateData.ts`, `PirateSurvivalGame.tsx`:
+  - **이름 카드 가독성 개선**: 우측 회색·흰색 그라데이션 제거 및 딥 옵시디언(`#0B1120`) 단색 배경 + `border-amber-500/50` + `#FFFFFF`/`#FBBF24` 고대비 적용
+  - **[출신 배경 ↔ 별호] 100% 연동**: 12종 전체 출신 배경 객체에 맞춤형 유머 별호 5종씩(`epithets`)을 직접 내장해 출신 배경과 해역 본명이 스토리로 이어지도록 개선
+  - **선택지 스탯 미리보기 UI (`getChoiceStatPreview`)**: 선택지 버튼 하단 `[위험도 배지]` 아래에 에메랄드(`성공: 은화↑ 악명↑`)와 코랄(`위기: 내구↓ 체력↓ · 즉사위험`) 요약 태그 자동 계산·표시
+- `eaEvents.json`, `worldEvents.json`, `bossEvents.json`:
+  - 일반 40종 + 보스 10종 **총 50개 전체 이벤트**를 `[정면 강습/승부수]`, `[기습/전술 우회]`, `[협상/뇌물/계략]`, `[신중 후퇴/선원 보호]` **4개 전략 선택지**(총 200개 선택지, 모두 4단계 결과 완비)로 확장
+
 ### Chapter 20 (2026-12-01) — '해적으로 살아남기' 해적 이름 생성기 · 20종 함선 & 10종 무기 SVG · 7종 사망 장소/원인별 일러스트 고도화
 - `src/tests/pirate-survival/pirateData.ts`:
   - **시대·해역 맞춤형 해적 이름 생성기**(`generatePirateName`): 36종 유머러스한 별호(`PIRATE_EPITHETS`) + 6대 해역/시대별 본명 풀(`REGION_BASE_NAMES`) 조합

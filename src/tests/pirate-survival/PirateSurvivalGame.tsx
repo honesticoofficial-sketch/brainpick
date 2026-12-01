@@ -30,11 +30,11 @@ import WeaponIllustration from './WeaponIllustration';
 import {
   SEA_REGIONS,
   PIRATE_BACKGROUNDS,
-  PIRATE_EPITHETS,
   REGION_BASE_NAMES,
   clampStat,
   getShipSpec,
   getWeaponSpec,
+  getChoiceStatPreview,
   generatePirateName,
   generateInitialSetup,
   pickNextPirateEvent,
@@ -106,9 +106,9 @@ export default function PirateSurvivalGame() {
     baseName: string;
     fullName: string;
   }>({
-    epithet: PIRATE_EPITHETS[0],
+    epithet: PIRATE_BACKGROUNDS[0].epithets[0],
     baseName: REGION_BASE_NAMES.ea[0],
-    fullName: `'${PIRATE_EPITHETS[0]}' ${REGION_BASE_NAMES.ea[0]}`,
+    fullName: `'${PIRATE_BACKGROUNDS[0].epithets[0]}' ${REGION_BASE_NAMES.ea[0]}`,
   });
   const [slotStep, setSlotStep] = useState(0);
 
@@ -218,20 +218,20 @@ export default function PirateSurvivalGame() {
     let locked = 0;
     rollIntervalRef.current = setInterval(() => {
       if (locked < 1) setAge(15 + Math.floor(Math.random() * 31));
-      if (locked < 2) {
-        const randReg = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
-        setRegion(randReg);
-        if (locked < 4) setPirateName(generatePirateName(randReg.id));
-      } else if (locked < 4) {
-        setPirateName(generatePirateName(setup.region.id));
-      }
-      if (locked < 3) {
-        setBackground(
-          PIRATE_BACKGROUNDS[
-            Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)
-          ]
-        );
-      }
+      const spinRegion =
+        locked < 2
+          ? SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)]
+          : setup.region;
+      const spinBg =
+        locked < 3
+          ? PIRATE_BACKGROUNDS[
+              Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)
+            ]
+          : setup.background;
+
+      if (locked < 2) setRegion(spinRegion);
+      if (locked < 3) setBackground(spinBg);
+      if (locked < 4) setPirateName(generatePirateName(spinRegion.id, spinBg));
     }, 65);
 
     const t1 = setTimeout(() => {
@@ -634,17 +634,15 @@ export default function PirateSurvivalGame() {
 
           {/* 잘림 없는 반응형 카드 (해적 명호 + 나이/해역/배경) */}
           <div className="grid grid-cols-1 gap-2.5">
-            <div
-              className={`rounded-2xl border p-4 text-center transition-all ${
-                slotStep >= 4
-                  ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/50 border-amber-400/70 text-[#F8FAFC] shadow-md shadow-amber-500/10'
-                  : 'bg-slate-800 border-slate-700 text-slate-300'
-              }`}
-            >
-              <div className="text-[11px] font-extrabold text-amber-300 mb-1">
-                선장의 운명적 명호 (별호 + 본명)
+            <div className="rounded-2xl border border-amber-500/50 bg-[#0B1120] p-4 text-center shadow-md transition-all">
+              <div className="text-[11px] font-extrabold text-[#FBBF24] mb-1">
+                선장의 운명적 명호 (출신 별호 + 해역 본명)
               </div>
-              <div className="text-lg sm:text-xl font-black text-[#F8FAFC] tracking-tight">
+              <div
+                className={`text-lg sm:text-xl font-black tracking-tight transition-opacity ${
+                  slotStep >= 4 ? 'text-[#FFFFFF]' : 'text-[#FFFFFF]/80'
+                }`}
+              >
                 {pirateName.fullName}
               </div>
             </div>
@@ -1076,28 +1074,43 @@ export default function PirateSurvivalGame() {
               </div>
             )}
 
-            {/* 선택지 버튼 */}
+            {/* 선택지 버튼 (3~4 전략 + 성공/위기 스탯 미리보기) */}
             {!isRollingDice && !outcome && (
-              <div className="space-y-2.5 pt-0.5">
-                {currentEvent.choices.map((c, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleChoose(idx)}
-                    className="w-full text-left px-4 py-3.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700/90 hover:border-amber-400/70 transition-all active:scale-[0.99] flex items-center justify-between gap-2.5 cursor-pointer"
-                  >
-                    <span className="text-[14px] sm:text-[15px] font-bold text-[#F8FAFC] leading-snug">
-                      {c.text}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${getRiskBadgeClass(
-                        c.riskLevel
-                      )}`}
+              <div className="space-y-2 pt-0.5">
+                {currentEvent.choices.map((c, idx) => {
+                  const preview = getChoiceStatPreview(c);
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleChoose(idx)}
+                      className="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700/90 hover:border-amber-400/70 transition-all active:scale-[0.99] flex flex-col gap-1.5 cursor-pointer"
                     >
-                      위험도: {c.riskLevel}
-                    </span>
-                  </button>
-                ))}
+                      <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#F8FAFC] leading-snug">
+                        {c.text}
+                      </span>
+
+                      <div className="flex items-center flex-wrap gap-1.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getRiskBadgeClass(
+                            c.riskLevel
+                          )}`}
+                        >
+                          위험도: {c.riskLevel}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center flex-wrap gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
+                          {preview.successText}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">
+                          {preview.riskText}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
 

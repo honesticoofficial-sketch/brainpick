@@ -105,6 +105,65 @@ interface Particle {
   kind: 'rain' | 'spark' | 'smoke' | 'ring' | 'splinter' | 'gold' | 'bubble';
 }
 
+interface ShipPlacement {
+  visible: boolean;
+  leftPct: number;
+  waterlineYPx: number;
+  widthPct: number;
+  broken: boolean;
+  baseRotate: number;
+  opacity: number;
+}
+
+const CANVAS_W = 640;
+const CANVAS_H = 360;
+// 기준 수면 Y좌표 (배경 중층 파도 및 함선 홀수선 동기화)
+const WATER_SURFACE_Y = 266;
+
+function drawWaveLayer(
+  ctx: CanvasRenderingContext2D,
+  baseY: number,
+  amp: number,
+  freq: number,
+  speed: number,
+  t: number,
+  color: string,
+  alpha = 1,
+  crestHighlight = false
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, CANVAS_H);
+  for (let wx = 0; wx <= CANVAS_W; wx += 14) {
+    const wy =
+      baseY +
+      Math.sin(wx * freq + t * speed) * amp +
+      Math.cos(wx * freq * 0.6 - t * speed * 0.7) * (amp * 0.45);
+    ctx.lineTo(wx, wy);
+  }
+  ctx.lineTo(CANVAS_W, CANVAS_H);
+  ctx.closePath();
+  ctx.fill();
+
+  if (crestHighlight) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let wx = 0; wx <= CANVAS_W; wx += 14) {
+      const wy =
+        baseY +
+        Math.sin(wx * freq + t * speed) * amp +
+        Math.cos(wx * freq * 0.6 - t * speed * 0.7) * (amp * 0.45);
+      if (wx === 0) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawTurtleEnemy(ctx: CanvasRenderingContext2D, x: number, y: number, tilt: number, t: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -193,36 +252,100 @@ function drawEnemyGalleon(ctx: CanvasRenderingContext2D, x: number, y: number, t
   ctx.restore();
 }
 
-function getShipPlacement(sceneType: SceneType): {
-  visible: boolean;
-  left: string;
-  top: string;
-  width: string;
-  broken: boolean;
-  baseRotate: number;
-  opacity: number;
-} {
+function getShipPlacement(sceneType: SceneType): ShipPlacement {
   switch (sceneType) {
     case 'voyage':
     case 'mutiny':
-      return { visible: true, left: '50%', top: '41%', width: '44%', broken: false, baseRotate: 0, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 50,
+        waterlineYPx: WATER_SURFACE_Y + 8,
+        widthPct: 40,
+        broken: false,
+        baseRotate: 0,
+        opacity: 1,
+      };
     case 'storm':
-      return { visible: true, left: '46%', top: '41%', width: '42%', broken: false, baseRotate: -7, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 47,
+        waterlineYPx: WATER_SURFACE_Y + 9,
+        widthPct: 39,
+        broken: false,
+        baseRotate: -6,
+        opacity: 1,
+      };
     case 'battle':
     case 'eastern_fleet':
-      return { visible: true, left: '30%', top: '43%', width: '39%', broken: false, baseRotate: 0, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 31,
+        waterlineYPx: WATER_SURFACE_Y + 7,
+        widthPct: 36,
+        broken: false,
+        baseRotate: 0,
+        opacity: 1,
+      };
     case 'treasure':
-      return { visible: true, left: '74%', top: '42%', width: '36%', broken: false, baseRotate: 0, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 74,
+        waterlineYPx: WATER_SURFACE_Y + 6,
+        widthPct: 34,
+        broken: false,
+        baseRotate: 0,
+        opacity: 1,
+      };
     case 'shipwreck':
-      return { visible: true, left: '49%', top: '42%', width: '40%', broken: true, baseRotate: 12, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 48,
+        waterlineYPx: WATER_SURFACE_Y + 13,
+        widthPct: 38,
+        broken: true,
+        baseRotate: 12,
+        opacity: 1,
+      };
     case 'ending_glory':
-      return { visible: true, left: '50%', top: '39%', width: '48%', broken: false, baseRotate: 0, opacity: 1 };
+      return {
+        visible: true,
+        leftPct: 50,
+        waterlineYPx: WATER_SURFACE_Y + 7,
+        widthPct: 43,
+        broken: false,
+        baseRotate: 0,
+        opacity: 1,
+      };
     case 'explosion_fire':
-      return { visible: true, left: '50%', top: '42%', width: '42%', broken: true, baseRotate: -10, opacity: 0.96 };
+      return {
+        visible: true,
+        leftPct: 50,
+        waterlineYPx: WATER_SURFACE_Y + 10,
+        widthPct: 40,
+        broken: true,
+        baseRotate: -8,
+        opacity: 0.96,
+      };
     case 'sinking_wreck':
-      return { visible: true, left: '49%', top: '47%', width: '43%', broken: true, baseRotate: 18, opacity: 0.86 };
+      return {
+        visible: true,
+        leftPct: 49,
+        waterlineYPx: WATER_SURFACE_Y + 24,
+        widthPct: 41,
+        broken: true,
+        baseRotate: 16,
+        opacity: 0.86,
+      };
     default:
-      return { visible: false, left: '50%', top: '42%', width: '42%', broken: false, baseRotate: 0, opacity: 1 };
+      return {
+        visible: false,
+        leftPct: 50,
+        waterlineYPx: WATER_SURFACE_Y + 8,
+        widthPct: 40,
+        broken: false,
+        baseRotate: 0,
+        opacity: 1,
+      };
   }
 }
 
@@ -243,7 +366,8 @@ export default function PirateSceneSVG({
   locationBadge?: string;
   hideShipBadge?: boolean;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const shipOverlayRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef({ sceneType, regionId, shipLevel, sailStyle, isBoss });
 
@@ -252,10 +376,12 @@ export default function PirateSceneSVG({
   }, [sceneType, regionId, shipLevel, sailStyle, isBoss]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const W = 640;
-    const H = 360;
+    const bgCanvas = bgCanvasRef.current;
+    const fgCanvas = fgCanvasRef.current;
+    if (!bgCanvas || !fgCanvas) return;
+
+    const W = CANVAS_W;
+    const H = CANVAS_H;
     const particles: Particle[] = [];
 
     const spawnParticles = (st: SceneType, bossMode: boolean) => {
@@ -264,7 +390,7 @@ export default function PirateSceneSVG({
           const isSpark = Math.random() < 0.35;
           particles.push({
             x: 240 + Math.random() * 340,
-            y: 165 + Math.random() * 65,
+            y: 175 + Math.random() * 65,
             vx: (Math.random() - 0.5) * 2.8,
             vy: -1.1 - Math.random() * 2.0,
             size: isSpark ? 3 + Math.random() * 2.5 : 13 + Math.random() * 18,
@@ -296,8 +422,8 @@ export default function PirateSceneSVG({
           const isRing = Math.random() < 0.14;
           const isSplinter = Math.random() < 0.22;
           particles.push({
-            x: st === 'explosion_fire' ? 240 + Math.random() * 160 : 255 + Math.random() * 140,
-            y: st === 'explosion_fire' ? 175 + Math.random() * 55 : 185 + Math.random() * 25,
+            x: st === 'explosion_fire' ? 240 + Math.random() * 160 : 215 + Math.random() * 195,
+            y: st === 'explosion_fire' ? 205 + Math.random() * 55 : 210 + Math.random() * 30,
             vx: (Math.random() - 0.5) * (isSplinter ? 5.5 : 2.2),
             vy: isSplinter ? -2.5 - Math.random() * 3 : -0.9 - Math.random() * 1.6,
             size: isRing ? 6 : isSplinter ? 7 : 9 + Math.random() * 12,
@@ -312,7 +438,7 @@ export default function PirateSceneSVG({
         if (Math.random() < 0.4) {
           particles.push({
             x: 110 + Math.random() * 420,
-            y: 230 + Math.random() * 20,
+            y: 235 + Math.random() * 20,
             vx: (Math.random() - 0.5) * 0.8,
             vy: -1.2 - Math.random() * 1.4,
             size: 3 + Math.random() * 3,
@@ -377,48 +503,54 @@ export default function PirateSceneSVG({
       const pal = REGION_PALETTES[reg] ?? REGION_PALETTES.ea;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
+      for (const c of [bgCanvas, fgCanvas]) {
+        if (c.width !== W * dpr || c.height !== H * dpr) {
+          c.width = W * dpr;
+          c.height = H * dpr;
+        }
       }
 
       const isStormy = st === 'storm' || st === 'shipwreck';
-      const bob = Math.sin(t * 2.1) * 5;
-      const pitchRad = Math.sin(t * 1.7) * (isStormy ? 0.13 : 0.045);
+      const isIndoor =
+        st === 'tavern' ||
+        st === 'tavern_gunfight' ||
+        st === 'pardon' ||
+        st === 'disease_starvation' ||
+        st === 'poison_trap';
+      const isSinking = st === 'sinking_wreck';
+      const isBloodMoon = st === 'execution_gallows' || st === 'gallows';
+      const ampBoost = isStormy ? 1.85 : 1;
 
+      const placement = getShipPlacement(st);
+      const bob = Math.sin(t * 2.1) * (isStormy ? 4.8 : 3.2);
+      const sway = Math.cos(t * 1.45) * (isStormy ? 3.5 : 2.2);
+      const pitchRad = Math.sin(t * 1.7) * (isStormy ? 0.11 : 0.042);
+
+      // 수면(waterSurfaceY)에 홀수선을 밀착시킨 함선 오버레이 동기화
       if (shipOverlayRef.current) {
-        const placement = getShipPlacement(st);
         const pitchDeg = (pitchRad * 180) / Math.PI + placement.baseRotate;
-        const yOffset = (bob / H) * 100;
-        shipOverlayRef.current.style.transform = `translate(-50%, calc(-50% + ${yOffset.toFixed(2)}%)) rotate(${pitchDeg.toFixed(2)}deg)`;
+        shipOverlayRef.current.style.transform = `translate(calc(-50% + ${(sway * 0.35).toFixed(2)}%), calc(-81% + ${(bob * 0.65).toFixed(2)}%)) rotate(${pitchDeg.toFixed(2)}deg)`;
       }
 
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.save();
-        ctx.scale(dpr, dpr);
+      const bgCtx = bgCanvas.getContext('2d');
+      const fgCtx = fgCanvas.getContext('2d');
 
-        const isIndoor =
-          st === 'tavern' ||
-          st === 'tavern_gunfight' ||
-          st === 'pardon' ||
-          st === 'disease_starvation' ||
-          st === 'poison_trap';
-        const isSinking = st === 'sinking_wreck';
-        const isBloodMoon = st === 'execution_gallows' || st === 'gallows';
+      if (bgCtx) {
+        bgCtx.save();
+        bgCtx.scale(dpr, dpr);
 
         // 1. 하늘 / 실내 배경
         if (isIndoor) {
-          const roomGrad = ctx.createLinearGradient(0, 0, 0, H);
+          const roomGrad = bgCtx.createLinearGradient(0, 0, 0, H);
           roomGrad.addColorStop(
             0,
             st === 'pardon' ? '#2c1e12' : st === 'poison_trap' ? '#1f0d24' : '#140c08'
           );
           roomGrad.addColorStop(1, '#070403');
-          ctx.fillStyle = roomGrad;
-          ctx.fillRect(0, 0, W, H);
+          bgCtx.fillStyle = roomGrad;
+          bgCtx.fillRect(0, 0, W, H);
         } else {
-          const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.74);
+          const skyGrad = bgCtx.createLinearGradient(0, 0, 0, H * 0.74);
           if (isSinking) {
             skyGrad.addColorStop(0, '#020617');
             skyGrad.addColorStop(0.55, '#082f49');
@@ -436,25 +568,25 @@ export default function PirateSceneSVG({
             skyGrad.addColorStop(0.55, bossMode ? '#6b1420' : pal.skyMid);
             skyGrad.addColorStop(1, bossMode ? '#b91c1c' : pal.skyBottom);
           }
-          ctx.fillStyle = skyGrad;
-          ctx.fillRect(0, 0, W, H);
+          bgCtx.fillStyle = skyGrad;
+          bgCtx.fillRect(0, 0, W, H);
 
           // 태양/달 & 은은한 후광
           if (!isStormy && !isSinking) {
             const orbX = isBloodMoon ? 485 : 508;
             const orbY = isBloodMoon ? 92 : 94;
-            const halo = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, 105);
+            const halo = bgCtx.createRadialGradient(orbX, orbY, 10, orbX, orbY, 105);
             halo.addColorStop(0, isBloodMoon ? 'rgba(239, 68, 68, 0.55)' : pal.sunGlow);
             halo.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = halo;
-            ctx.beginPath();
-            ctx.arc(orbX, orbY, 105, 0, Math.PI * 2);
-            ctx.fill();
+            bgCtx.fillStyle = halo;
+            bgCtx.beginPath();
+            bgCtx.arc(orbX, orbY, 105, 0, Math.PI * 2);
+            bgCtx.fill();
 
-            ctx.fillStyle = isBloodMoon ? '#ef4444' : pal.sunColor;
-            ctx.beginPath();
-            ctx.arc(orbX, orbY, isBloodMoon ? 42 : 34, 0, Math.PI * 2);
-            ctx.fill();
+            bgCtx.fillStyle = isBloodMoon ? '#ef4444' : pal.sunColor;
+            bgCtx.beginPath();
+            bgCtx.arc(orbX, orbY, isBloodMoon ? 42 : 34, 0, Math.PI * 2);
+            bgCtx.fill();
           }
 
           // 천천히 흐르는 구름
@@ -462,410 +594,473 @@ export default function PirateSceneSVG({
             for (let ci = 0; ci < 3; ci++) {
               const cx = ((t * (10 + ci * 4) + ci * 220) % (W + 240)) - 120;
               const cy = 48 + ci * 32;
-              ctx.fillStyle = isStormy ? 'rgba(15, 23, 42, 0.55)' : pal.cloudColor;
-              ctx.beginPath();
-              ctx.ellipse(cx, cy, 78, 18, 0, 0, Math.PI * 2);
-              ctx.ellipse(cx + 35, cy - 8, 52, 16, 0, 0, Math.PI * 2);
-              ctx.fill();
+              bgCtx.fillStyle = isStormy ? 'rgba(15, 23, 42, 0.55)' : pal.cloudColor;
+              bgCtx.beginPath();
+              bgCtx.ellipse(cx, cy, 78, 18, 0, 0, Math.PI * 2);
+              bgCtx.ellipse(cx + 35, cy - 8, 52, 16, 0, 0, Math.PI * 2);
+              bgCtx.fill();
             }
           }
 
           // 번개 섬광
           if ((isStormy || reg === 'north_atlantic') && Math.sin(t * 2.8) > 0.93) {
-            ctx.fillStyle = 'rgba(226, 232, 240, 0.28)';
-            ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(475, 14);
-            ctx.lineTo(445, 92);
-            ctx.lineTo(470, 92);
-            ctx.lineTo(426, 196);
-            ctx.stroke();
+            bgCtx.fillStyle = 'rgba(226, 232, 240, 0.28)';
+            bgCtx.fillRect(0, 0, W, H);
+            bgCtx.strokeStyle = '#fef08a';
+            bgCtx.lineWidth = 4;
+            bgCtx.beginPath();
+            bgCtx.moveTo(475, 14);
+            bgCtx.lineTo(445, 92);
+            bgCtx.lineTo(470, 92);
+            bgCtx.lineTo(426, 196);
+            bgCtx.stroke();
           }
 
-          // 원경 섬/절벽 실루엣
+          // 원경 섬/절벽 실루엣 (수평선 y=246에 맞닿음)
           if (!isSinking && !isBloodMoon) {
-            ctx.fillStyle = pal.islandColor;
-            ctx.beginPath();
+            bgCtx.fillStyle = pal.islandColor;
+            bgCtx.beginPath();
             if (reg === 'ea' || reg === 'south_china') {
-              ctx.moveTo(0, 248);
-              ctx.quadraticCurveTo(45, 178, 95, 224);
-              ctx.quadraticCurveTo(135, 196, 178, 248);
-              ctx.moveTo(465, 248);
-              ctx.quadraticCurveTo(530, 172, 582, 220);
-              ctx.quadraticCurveTo(615, 194, 640, 248);
+              bgCtx.moveTo(0, 250);
+              bgCtx.quadraticCurveTo(45, 182, 95, 226);
+              bgCtx.quadraticCurveTo(135, 198, 178, 250);
+              bgCtx.moveTo(465, 250);
+              bgCtx.quadraticCurveTo(530, 174, 582, 222);
+              bgCtx.quadraticCurveTo(615, 196, 640, 250);
             } else {
-              ctx.moveTo(18, 248);
-              ctx.quadraticCurveTo(110, 206, 205, 248);
-              ctx.moveTo(455, 248);
-              ctx.quadraticCurveTo(550, 204, 640, 248);
+              bgCtx.moveTo(18, 250);
+              bgCtx.quadraticCurveTo(110, 208, 205, 250);
+              bgCtx.moveTo(455, 250);
+              bgCtx.quadraticCurveTo(550, 206, 640, 250);
             }
-            ctx.fill();
+            bgCtx.fill();
 
             if (reg === 'ea') {
               const fogShift = Math.sin(t * 0.4) * 28;
-              ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
-              ctx.beginPath();
-              ctx.ellipse(180 + fogShift, 222, 175, 24, 0, 0, Math.PI * 2);
-              ctx.ellipse(470 - fogShift, 232, 190, 22, 0, 0, Math.PI * 2);
-              ctx.fill();
+              bgCtx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+              bgCtx.beginPath();
+              bgCtx.ellipse(180 + fogShift, 226, 175, 24, 0, 0, Math.PI * 2);
+              bgCtx.ellipse(470 - fogShift, 234, 190, 22, 0, 0, Math.PI * 2);
+              bgCtx.fill();
             }
           }
         }
 
-        // 2. 장면별 배경/소품 아트워크 (플레이어 함선은 SVG 오버레이로 렌더)
+        // 2. 원경 파도 (배 뒤쪽 레이어) + 적 함선 (WATER_SURFACE_Y 에 수면 밀착)
+        if (!isIndoor && st !== 'mutiny_betrayal') {
+          drawWaveLayer(
+            bgCtx,
+            WATER_SURFACE_Y - 22,
+            5 * ampBoost,
+            0.022,
+            1.8,
+            t,
+            isSinking ? '#082f49' : pal.seaBack,
+            0.96
+          );
+        }
+
         if (bossMode && !isIndoor) {
-          ctx.save();
-          ctx.globalAlpha = 0.72;
-          drawEnemyGalleon(ctx, 355, 226 + bob * 0.5, -pitchRad * 0.5);
-          drawEnemyGalleon(ctx, 560, 224 - bob * 0.6, pitchRad * 0.4);
+          bgCtx.save();
+          bgCtx.globalAlpha = 0.74;
+          drawEnemyGalleon(bgCtx, 365, WATER_SURFACE_Y - 14 + bob * 0.45, -pitchRad * 0.4);
+          drawEnemyGalleon(bgCtx, 558, WATER_SURFACE_Y - 16 - bob * 0.55, pitchRad * 0.35);
           if (reg === 'ea' || reg === 'south_china') {
-            drawTurtleEnemy(ctx, 430, 222 + bob * 0.4, -pitchRad * 0.4, t);
+            drawTurtleEnemy(bgCtx, 435, WATER_SURFACE_Y - 14 + bob * 0.35, -pitchRad * 0.35, t);
           }
-          ctx.restore();
+          bgCtx.restore();
         }
 
         if (st === 'battle') {
-          drawEnemyGalleon(ctx, 485, 224 - bob * 0.8, -pitchRad);
+          drawEnemyGalleon(bgCtx, 488, WATER_SURFACE_Y - 14 - bob * 0.7, -pitchRad);
           const shotProgress = (t * 0.9) % 1;
-          const sx = 240 + shotProgress * 195;
-          const sy = 212 - Math.sin(shotProgress * Math.PI) * 58;
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          const sx = 240 + shotProgress * 200;
+          const sy = 236 - Math.sin(shotProgress * Math.PI) * 58;
+          bgCtx.fillStyle = '#fde047';
+          bgCtx.beginPath();
+          bgCtx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          bgCtx.fill();
         } else if (st === 'eastern_fleet') {
-          drawTurtleEnemy(ctx, 485, 224 - bob * 0.9, -pitchRad * 0.8, t);
+          drawTurtleEnemy(bgCtx, 488, WATER_SURFACE_Y - 14 - bob * 0.8, -pitchRad * 0.8, t);
         } else if (st === 'shipwreck') {
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.moveTo(350, 260);
-          ctx.lineTo(425, 172);
-          ctx.lineTo(505, 260);
-          ctx.closePath();
-          ctx.fill();
-        } else if (st === 'treasure') {
-          ctx.fillStyle = '#a16207';
-          ctx.beginPath();
-          ctx.moveTo(0, 255);
-          ctx.quadraticCurveTo(170, 215, 320, 275);
-          ctx.lineTo(320, H);
-          ctx.lineTo(0, H);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(110, 224, 96, 54);
-          ctx.fillStyle = '#fbbf24';
-          for (let i = 0; i < 6; i++) {
-            ctx.beginPath();
-            ctx.arc(124 + i * 14, 224, 7, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          bgCtx.fillStyle = '#0f172a';
+          bgCtx.beginPath();
+          bgCtx.moveTo(355, WATER_SURFACE_Y + 8);
+          bgCtx.lineTo(432, 186);
+          bgCtx.lineTo(512, WATER_SURFACE_Y + 8);
+          bgCtx.closePath();
+          bgCtx.fill();
         } else if (st === 'tavern') {
           const flicker = 0.16 + Math.sin(t * 9) * 0.04;
-          ctx.fillStyle = `rgba(245, 158, 11, ${flicker})`;
-          ctx.beginPath();
-          ctx.arc(320, 115, 118, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(306, 78, 28, 38);
-          ctx.fillStyle = '#451a03';
-          ctx.fillRect(200, 252, 240, 18);
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(245, 198, 20, 0, Math.PI * 2);
-          ctx.arc(395, 198, 20, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(212, 252);
-          ctx.quadraticCurveTo(245, 212, 278, 252);
-          ctx.moveTo(362, 252);
-          ctx.quadraticCurveTo(395, 212, 428, 252);
-          ctx.fill();
+          bgCtx.fillStyle = `rgba(245, 158, 11, ${flicker})`;
+          bgCtx.beginPath();
+          bgCtx.arc(320, 115, 118, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#fbbf24';
+          bgCtx.fillRect(306, 78, 28, 38);
+          bgCtx.fillStyle = '#451a03';
+          bgCtx.fillRect(200, 252, 240, 18);
+          bgCtx.fillStyle = '#0f172a';
+          bgCtx.beginPath();
+          bgCtx.arc(245, 198, 20, 0, Math.PI * 2);
+          bgCtx.arc(395, 198, 20, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.beginPath();
+          bgCtx.moveTo(212, 252);
+          bgCtx.quadraticCurveTo(245, 212, 278, 252);
+          bgCtx.moveTo(362, 252);
+          bgCtx.quadraticCurveTo(395, 212, 428, 252);
+          bgCtx.fill();
         } else if (st === 'tavern_gunfight') {
-          // 1. 항구 주점 총격전: 붉은 화염 · 부서진 식탁 · 쓰러진 의자 · 깨진 술병 · 연기 나는 권총
           const flicker = 0.22 + Math.sin(t * 11) * 0.06;
-          ctx.fillStyle = `rgba(220, 38, 38, ${flicker})`;
-          ctx.beginPath();
-          ctx.arc(320, 130, 145, 0, Math.PI * 2);
-          ctx.fill();
-          // 판자 바닥
-          ctx.fillStyle = '#29150b';
-          ctx.fillRect(0, 248, W, 112);
-          // 뒤집어진 주점 탁자
-          ctx.save();
-          ctx.translate(225, 245);
-          ctx.rotate(-0.28);
-          ctx.fillStyle = '#5c2d16';
-          ctx.fillRect(-75, -14, 150, 18);
-          ctx.fillRect(-58, 4, 10, 46);
-          ctx.fillRect(46, 4, 10, 46);
-          ctx.restore();
-          // 깨진 술병 & 유리 조각
-          ctx.fillStyle = '#15803d';
-          ctx.beginPath();
-          ctx.ellipse(420, 286, 22, 10, -0.35, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(134, 239, 172, 0.55)';
-          ctx.fillRect(448, 288, 9, 5);
-          ctx.fillRect(462, 282, 7, 6);
-          // 떨어진 부싯돌 권총
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(310, 276, 28, 12);
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillRect(334, 274, 46, 7);
-          // 떨어져 빛나는 금화들
-          ctx.fillStyle = '#fbbf24';
+          bgCtx.fillStyle = `rgba(220, 38, 38, ${flicker})`;
+          bgCtx.beginPath();
+          bgCtx.arc(320, 130, 145, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#29150b';
+          bgCtx.fillRect(0, 248, W, 112);
+          bgCtx.save();
+          bgCtx.translate(225, 245);
+          bgCtx.rotate(-0.28);
+          bgCtx.fillStyle = '#5c2d16';
+          bgCtx.fillRect(-75, -14, 150, 18);
+          bgCtx.fillRect(-58, 4, 10, 46);
+          bgCtx.fillRect(46, 4, 10, 46);
+          bgCtx.restore();
+          bgCtx.fillStyle = '#15803d';
+          bgCtx.beginPath();
+          bgCtx.ellipse(420, 286, 22, 10, -0.35, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = 'rgba(134, 239, 172, 0.55)';
+          bgCtx.fillRect(448, 288, 9, 5);
+          bgCtx.fillRect(462, 282, 7, 6);
+          bgCtx.fillStyle = '#78350f';
+          bgCtx.fillRect(310, 276, 28, 12);
+          bgCtx.fillStyle = '#94a3b8';
+          bgCtx.fillRect(334, 274, 46, 7);
+          bgCtx.fillStyle = '#fbbf24';
           [285, 298, 344, 368].forEach((cx, i) => {
-            ctx.beginPath();
-            ctx.arc(cx, 298 + (i % 2) * 8, 4.5, 0, Math.PI * 2);
-            ctx.fill();
+            bgCtx.beginPath();
+            bgCtx.arc(cx, 298 + (i % 2) * 8, 4.5, 0, Math.PI * 2);
+            bgCtx.fill();
           });
         } else if (st === 'mutiny') {
-          ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
-          ctx.beginPath();
-          ctx.arc(320, 195, 92, 0, Math.PI * 2);
-          ctx.fill();
+          bgCtx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+          bgCtx.beginPath();
+          bgCtx.arc(320, 210, 96, 0, Math.PI * 2);
+          bgCtx.fill();
         } else if (st === 'pardon') {
-          ctx.fillStyle = '#fef3c7';
-          ctx.strokeStyle = '#92400e';
-          ctx.lineWidth = 4;
-          ctx.fillRect(170, 50, 300, 260);
-          ctx.strokeRect(170, 50, 300, 260);
-          ctx.strokeStyle = '#78350f';
+          bgCtx.fillStyle = '#fef3c7';
+          bgCtx.strokeStyle = '#92400e';
+          bgCtx.lineWidth = 4;
+          bgCtx.fillRect(170, 50, 300, 260);
+          bgCtx.strokeRect(170, 50, 300, 260);
+          bgCtx.strokeStyle = '#78350f';
           for (let ly = 96; ly <= 186; ly += 28) {
-            ctx.beginPath();
-            ctx.moveTo(210, ly);
-            ctx.lineTo(430, ly);
-            ctx.stroke();
+            bgCtx.beginPath();
+            bgCtx.moveTo(210, ly);
+            bgCtx.lineTo(430, ly);
+            bgCtx.stroke();
           }
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.arc(395, 246, 30, 0, Math.PI * 2);
-          ctx.fill();
+          bgCtx.fillStyle = '#dc2626';
+          bgCtx.beginPath();
+          bgCtx.arc(395, 246, 30, 0, Math.PI * 2);
+          bgCtx.fill();
         } else if (st === 'gallows') {
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(340, 232, 180, 20);
-          ctx.fillStyle = '#292524';
-          ctx.fillRect(368, 76, 14, 156);
-          ctx.fillRect(368, 76, 108, 14);
-          ctx.strokeStyle = '#d6d3d1';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(456, 90);
-          ctx.lineTo(456, 154);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(456, 166, 9, 12, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          bgCtx.fillStyle = '#1e293b';
+          bgCtx.fillRect(340, 232, 180, 20);
+          bgCtx.fillStyle = '#292524';
+          bgCtx.fillRect(368, 76, 14, 156);
+          bgCtx.fillRect(368, 76, 108, 14);
+          bgCtx.strokeStyle = '#d6d3d1';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.moveTo(456, 90);
+          bgCtx.lineTo(456, 154);
+          bgCtx.stroke();
+          bgCtx.beginPath();
+          bgCtx.ellipse(456, 166, 9, 12, 0, 0, Math.PI * 2);
+          bgCtx.stroke();
         } else if (st === 'ending_glory') {
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
-          ctx.beginPath();
-          ctx.arc(320, 152, 130, 0, Math.PI * 2);
-          ctx.fill();
-          drawEnemyGalleon(ctx, 132, 224 + bob * 0.5, pitchRad * 0.5);
-          drawEnemyGalleon(ctx, 512, 224 + bob * 0.5, -pitchRad * 0.5);
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(46, 250, 74, 42);
-          ctx.fillStyle = '#fbbf24';
-          for (let i = 0; i < 4; i++) {
-            ctx.beginPath();
-            ctx.arc(58 + i * 16, 248, 6, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (st === 'sinking_wreck') {
-          // 7. 침몰·익사: 깊은 바닷속 부유 잔해
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-          ctx.fillRect(190, 285, 76, 10);
-          ctx.fillRect(375, 298, 64, 9);
+          bgCtx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+          bgCtx.beginPath();
+          bgCtx.arc(320, 175, 130, 0, Math.PI * 2);
+          bgCtx.fill();
+          drawEnemyGalleon(bgCtx, 132, WATER_SURFACE_Y - 14 + bob * 0.45, pitchRad * 0.45);
+          drawEnemyGalleon(bgCtx, 512, WATER_SURFACE_Y - 14 + bob * 0.45, -pitchRad * 0.45);
         } else if (st === 'execution_gallows') {
-          // 3. 공개 처형장: 붉은 달 + 교수대 + 까마귀 + 횃불 든 관중 실루엣
-          ctx.fillStyle = '#18181b';
-          ctx.fillRect(190, 244, 260, 22);
-          ctx.fillRect(230, 72, 16, 172);
-          ctx.fillRect(230, 72, 130, 16);
-          const sway = Math.sin(t * 2) * 5;
-          ctx.strokeStyle = '#e4e4e7';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(335, 88);
-          ctx.lineTo(335 + sway, 162);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(335 + sway, 178, 12, 16, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = '#09090b';
-          ctx.lineWidth = 2.5;
+          bgCtx.fillStyle = '#18181b';
+          bgCtx.fillRect(190, 244, 260, 22);
+          bgCtx.fillRect(230, 72, 16, 172);
+          bgCtx.fillRect(230, 72, 130, 16);
+          const swayNoose = Math.sin(t * 2) * 5;
+          bgCtx.strokeStyle = '#e4e4e7';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.moveTo(335, 88);
+          bgCtx.lineTo(335 + swayNoose, 162);
+          bgCtx.stroke();
+          bgCtx.beginPath();
+          bgCtx.ellipse(335 + swayNoose, 178, 12, 16, 0, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.strokeStyle = '#09090b';
+          bgCtx.lineWidth = 2.5;
           [0, 1, 2].forEach((ci) => {
             const cx = ((t * 32 + ci * 130) % 520) + 60;
             const cy = 58 + ci * 22 + Math.sin(t * 6 + ci) * 4;
-            ctx.beginPath();
-            ctx.moveTo(cx - 10, cy + 4);
-            ctx.quadraticCurveTo(cx - 4, cy - 5, cx, cy);
-            ctx.quadraticCurveTo(cx + 4, cy - 5, cx + 10, cy + 4);
-            ctx.stroke();
+            bgCtx.beginPath();
+            bgCtx.moveTo(cx - 10, cy + 4);
+            bgCtx.quadraticCurveTo(cx - 4, cy - 5, cx, cy);
+            bgCtx.quadraticCurveTo(cx + 4, cy - 5, cx + 10, cy + 4);
+            bgCtx.stroke();
           });
-          // 아래 관중 실루엣
-          ctx.fillStyle = '#09090b';
+          bgCtx.fillStyle = '#09090b';
           for (let px = 40; px <= 600; px += 46) {
-            ctx.beginPath();
-            ctx.arc(px, 322, 11, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(px - 14, 332, 28, 30);
+            bgCtx.beginPath();
+            bgCtx.arc(px, 322, 11, 0, Math.PI * 2);
+            bgCtx.fill();
+            bgCtx.fillRect(px - 14, 332, 28, 30);
           }
         } else if (st === 'mutiny_betrayal') {
-          // 2. 선상 반란 · 피살: 어두운 선장실/갑판 위 삼각모, 피 묻은 사브르, 엎질러진 럼주병
-          ctx.fillStyle = '#2e1a0f';
-          ctx.fillRect(0, 215, W, 145);
-          ctx.strokeStyle = '#1a0e07';
-          ctx.lineWidth = 2;
+          bgCtx.fillStyle = '#2e1a0f';
+          bgCtx.fillRect(0, 215, W, 145);
+          bgCtx.strokeStyle = '#1a0e07';
+          bgCtx.lineWidth = 2;
           for (let py = 235; py < H; py += 26) {
-            ctx.beginPath();
-            ctx.moveTo(0, py);
-            ctx.lineTo(W, py);
-            ctx.stroke();
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, py);
+            bgCtx.lineTo(W, py);
+            bgCtx.stroke();
           }
-          ctx.fillStyle = 'rgba(153, 27, 27, 0.84)';
-          ctx.beginPath();
-          ctx.ellipse(315, 286, 86, 22, 0.08, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.moveTo(180, 258);
-          ctx.quadraticCurveTo(232, 206, 286, 256);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(310, 278);
-          ctx.quadraticCurveTo(385, 250, 445, 212);
-          ctx.stroke();
-          ctx.fillStyle = '#b91c1c';
-          ctx.fillRect(425, 214, 16, 6);
-          ctx.fillStyle = '#15803d';
-          ctx.beginPath();
-          ctx.ellipse(480, 282, 26, 12, -0.2, 0, Math.PI * 2);
-          ctx.fill();
+          bgCtx.fillStyle = 'rgba(153, 27, 27, 0.84)';
+          bgCtx.beginPath();
+          bgCtx.ellipse(315, 286, 86, 22, 0.08, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#0f172a';
+          bgCtx.beginPath();
+          bgCtx.moveTo(180, 258);
+          bgCtx.quadraticCurveTo(232, 206, 286, 256);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.strokeStyle = '#fbbf24';
+          bgCtx.lineWidth = 2.5;
+          bgCtx.stroke();
+          bgCtx.strokeStyle = '#e2e8f0';
+          bgCtx.lineWidth = 5;
+          bgCtx.beginPath();
+          bgCtx.moveTo(310, 278);
+          bgCtx.quadraticCurveTo(385, 250, 445, 212);
+          bgCtx.stroke();
+          bgCtx.fillStyle = '#b91c1c';
+          bgCtx.fillRect(425, 214, 16, 6);
+          bgCtx.fillStyle = '#15803d';
+          bgCtx.beginPath();
+          bgCtx.ellipse(480, 282, 26, 12, -0.2, 0, Math.PI * 2);
+          bgCtx.fill();
         } else if (st === 'explosion_fire') {
-          // 4. 화약고 폭발 · 소사
           const flash = 0.28 + Math.sin(t * 10) * 0.14;
-          ctx.fillStyle = `rgba(249, 115, 22, ${flash})`;
-          ctx.beginPath();
-          ctx.arc(320, 186, 155, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#7c2d12';
-          ctx.fillRect(285, 196, 36, 46);
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.arc(304, 188, 24 + Math.sin(t * 14) * 5, 0, Math.PI * 2);
-          ctx.fill();
+          bgCtx.fillStyle = `rgba(249, 115, 22, ${flash})`;
+          bgCtx.beginPath();
+          bgCtx.arc(320, 220, 155, 0, Math.PI * 2);
+          bgCtx.fill();
         } else if (st === 'disease_starvation') {
-          // 5. 전염병 · 아사 · 탈수
-          ctx.fillStyle = '#291a11';
-          ctx.fillRect(0, 238, W, 122);
-          ctx.fillStyle = '#d6c39c';
-          ctx.fillRect(150, 252, 160, 74);
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(150, 252, 160, 74);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(355, 185);
-          ctx.lineTo(395, 185);
-          ctx.lineTo(355, 255);
-          ctx.lineTo(395, 255);
-          ctx.closePath();
-          ctx.stroke();
-          ctx.fillStyle = '#451a03';
-          ctx.fillRect(435, 195, 58, 72);
-          ctx.strokeStyle = '#78350f';
-          ctx.strokeRect(435, 195, 58, 72);
+          bgCtx.fillStyle = '#291a11';
+          bgCtx.fillRect(0, 238, W, 122);
+          bgCtx.fillStyle = '#d6c39c';
+          bgCtx.fillRect(150, 252, 160, 74);
+          bgCtx.strokeStyle = '#78350f';
+          bgCtx.lineWidth = 2;
+          bgCtx.strokeRect(150, 252, 160, 74);
+          bgCtx.strokeStyle = '#fbbf24';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.moveTo(355, 185);
+          bgCtx.lineTo(395, 185);
+          bgCtx.lineTo(355, 255);
+          bgCtx.lineTo(395, 255);
+          bgCtx.closePath();
+          bgCtx.stroke();
+          bgCtx.fillStyle = '#451a03';
+          bgCtx.fillRect(435, 195, 58, 72);
+          bgCtx.strokeStyle = '#78350f';
+          bgCtx.strokeRect(435, 195, 58, 72);
         } else if (st === 'poison_trap') {
-          // 6. 연회 · 독살 함정
-          ctx.fillStyle = '#24140c';
-          ctx.fillRect(0, 236, W, 124);
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-          ctx.beginPath();
-          ctx.arc(220, 160, 78, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fef3c7';
-          ctx.fillRect(212, 178, 16, 62);
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.ellipse(220, 166 + Math.sin(t * 8) * 1.5, 6, 11, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.moveTo(300, 245);
-          ctx.lineTo(345, 225);
-          ctx.lineTo(355, 255);
-          ctx.lineTo(308, 265);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#581c87';
-          ctx.beginPath();
-          ctx.ellipse(392, 262, 56, 15, 0, 0, Math.PI * 2);
-          ctx.fill();
+          bgCtx.fillStyle = '#24140c';
+          bgCtx.fillRect(0, 236, W, 124);
+          bgCtx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+          bgCtx.beginPath();
+          bgCtx.arc(220, 160, 78, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#fef3c7';
+          bgCtx.fillRect(212, 178, 16, 62);
+          bgCtx.fillStyle = '#fbbf24';
+          bgCtx.beginPath();
+          bgCtx.ellipse(220, 166 + Math.sin(t * 8) * 1.5, 6, 11, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#fbbf24';
+          bgCtx.beginPath();
+          bgCtx.moveTo(300, 245);
+          bgCtx.lineTo(345, 225);
+          bgCtx.lineTo(355, 255);
+          bgCtx.lineTo(308, 265);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.fillStyle = '#581c87';
+          bgCtx.beginPath();
+          bgCtx.ellipse(392, 262, 56, 15, 0, 0, Math.PI * 2);
+          bgCtx.fill();
         }
 
-        // 3. 실시간 다중 파도 + 수면 반사광 (실내/선상피살 제외)
+        // 중층 파도 (배 바로 뒤쪽 수면 경계)
         if (!isIndoor && st !== 'mutiny_betrayal') {
-          const drawWaveLayer = (
-            baseY: number,
-            amp: number,
-            freq: number,
-            speed: number,
-            color: string,
-            alpha = 1
-          ) => {
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.moveTo(0, H);
-            for (let wx = 0; wx <= W; wx += 14) {
-              const wy =
-                baseY +
-                Math.sin(wx * freq + t * speed) * amp +
-                Math.cos(wx * freq * 0.6 - t * speed * 0.7) * (amp * 0.45);
-              ctx.lineTo(wx, wy);
-            }
-            ctx.lineTo(W, H);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          };
+          drawWaveLayer(
+            bgCtx,
+            WATER_SURFACE_Y - 2,
+            5.5 * ampBoost,
+            0.026,
+            -2.2,
+            t,
+            isSinking ? '#042033' : pal.seaMid,
+            0.94
+          );
+        }
 
-          const ampBoost = isStormy ? 1.85 : 1;
-          drawWaveLayer(244, 5 * ampBoost, 0.022, 1.8, isSinking ? '#082f49' : pal.seaBack, 0.96);
-          drawWaveLayer(268, 6 * ampBoost, 0.026, -2.2, isSinking ? '#042033' : pal.seaMid, 0.93);
+        bgCtx.restore();
+      }
 
-          if (!isStormy && !isSinking) {
-            ctx.save();
-            ctx.strokeStyle = isBloodMoon ? 'rgba(248, 113, 113, 0.35)' : 'rgba(254, 249, 195, 0.28)';
-            ctx.lineWidth = 2;
-            for (let ri = 0; ri < 6; ri++) {
-              const rx = 460 + Math.sin(t * 2 + ri) * 18;
-              const ry = 262 + ri * 14;
-              const rw = 34 - ri * 3;
-              ctx.beginPath();
-              ctx.moveTo(rx - rw, ry);
-              ctx.lineTo(rx + rw, ry);
-              ctx.stroke();
-            }
-            ctx.restore();
+      // 3. 전경 캔버스 (배 하단 15%를 가리는 반투명 앞 파도 + 수면 포말 + 파티클 + 비네트)
+      if (fgCtx) {
+        fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
+        fgCtx.save();
+        fgCtx.scale(dpr, dpr);
+
+        if (!isIndoor && st !== 'mutiny_betrayal') {
+          // 배 홀수선 맞닿는 하얀 물보라(포말) 타원 라인
+          if (placement.visible) {
+            const shipCenterX = (placement.leftPct / 100) * W + sway * 1.1;
+            const foamY = placement.waterlineYPx + 1 + bob * 0.9;
+            const foamRx = (placement.widthPct / 100) * W * 0.36;
+
+            fgCtx.save();
+            fgCtx.strokeStyle = isSinking
+              ? 'rgba(125, 211, 252, 0.55)'
+              : 'rgba(255, 255, 255, 0.68)';
+            fgCtx.lineWidth = 2.4;
+            fgCtx.beginPath();
+            fgCtx.ellipse(
+              shipCenterX,
+              foamY,
+              foamRx + Math.sin(t * 3.6) * 6,
+              4.2 + Math.cos(t * 2.8) * 1.1,
+              (pitchRad * 0.5),
+              0,
+              Math.PI
+            );
+            fgCtx.stroke();
+
+            fgCtx.fillStyle = isSinking
+              ? 'rgba(186, 230, 253, 0.25)'
+              : 'rgba(255, 255, 255, 0.32)';
+            fgCtx.beginPath();
+            fgCtx.ellipse(
+              shipCenterX - 4,
+              foamY + 2,
+              foamRx * 0.85,
+              3.2,
+              0,
+              0,
+              Math.PI * 2
+            );
+            fgCtx.fill();
+            fgCtx.restore();
           }
 
-          drawWaveLayer(294, 7 * ampBoost, 0.019, 2.6, isSinking ? '#020617' : pal.seaFront, 0.97);
+          // 선체 하단 ~15%를 살짝 가리는 반투명 전경 파도 (foregroundWave)
+          drawWaveLayer(
+            fgCtx,
+            WATER_SURFACE_Y + 6,
+            5.8 * ampBoost,
+            0.021,
+            2.4,
+            t,
+            isSinking ? '#031524' : pal.seaFront,
+            0.74,
+            true
+          );
+
+          // 수면 반사광 하이라이트
+          if (!isStormy && !isSinking) {
+            fgCtx.save();
+            fgCtx.strokeStyle = isBloodMoon
+              ? 'rgba(248, 113, 113, 0.35)'
+              : 'rgba(254, 249, 195, 0.26)';
+            fgCtx.lineWidth = 2;
+            for (let ri = 0; ri < 5; ri++) {
+              const rx = 460 + Math.sin(t * 2 + ri) * 18;
+              const ry = WATER_SURFACE_Y + 18 + ri * 14;
+              const rw = 32 - ri * 3;
+              fgCtx.beginPath();
+              fgCtx.moveTo(rx - rw, ry);
+              fgCtx.lineTo(rx + rw, ry);
+              fgCtx.stroke();
+            }
+            fgCtx.restore();
+          }
+
+          // 최전경 깊은 파도 레이어
+          drawWaveLayer(
+            fgCtx,
+            WATER_SURFACE_Y + 34,
+            6.5 * ampBoost,
+            0.018,
+            -2.7,
+            t,
+            isSinking ? '#020617' : pal.seaFront,
+            0.92
+          );
+
+          // 전경 육지/보물상자 소품 (파도 위 전경)
+          if (st === 'treasure') {
+            fgCtx.fillStyle = '#a16207';
+            fgCtx.beginPath();
+            fgCtx.moveTo(0, 268);
+            fgCtx.quadraticCurveTo(155, 224, 305, 286);
+            fgCtx.lineTo(305, H);
+            fgCtx.lineTo(0, H);
+            fgCtx.closePath();
+            fgCtx.fill();
+            fgCtx.fillStyle = '#78350f';
+            fgCtx.fillRect(96, 238, 96, 52);
+            fgCtx.fillStyle = '#fbbf24';
+            for (let i = 0; i < 6; i++) {
+              fgCtx.beginPath();
+              fgCtx.arc(110 + i * 14, 238, 7, 0, Math.PI * 2);
+              fgCtx.fill();
+            }
+          } else if (st === 'ending_glory') {
+            fgCtx.fillStyle = '#78350f';
+            fgCtx.fillRect(40, 282, 74, 42);
+            fgCtx.fillStyle = '#fbbf24';
+            for (let i = 0; i < 4; i++) {
+              fgCtx.beginPath();
+              fgCtx.arc(52 + i * 16, 280, 6, 0, Math.PI * 2);
+              fgCtx.fill();
+            }
+          } else if (st === 'explosion_fire') {
+            fgCtx.fillStyle = '#7c2d12';
+            fgCtx.fillRect(285, 240, 34, 44);
+            fgCtx.fillStyle = '#fde047';
+            fgCtx.beginPath();
+            fgCtx.arc(302, 232, 22 + Math.sin(t * 14) * 5, 0, Math.PI * 2);
+            fgCtx.fill();
+          } else if (st === 'sinking_wreck') {
+            fgCtx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            fgCtx.fillRect(190, 295, 76, 10);
+            fgCtx.fillRect(375, 308, 64, 9);
+          }
         }
 
-        // 4. 실시간 파티클 업데이트 & 렌더
+        // 실시간 파티클 업데이트 & 렌더
         spawnParticles(st, bossMode);
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
@@ -880,37 +1075,37 @@ export default function PirateSceneSVG({
             continue;
           }
 
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
+          fgCtx.save();
+          fgCtx.globalAlpha = Math.max(0, p.alpha);
           if (p.kind === 'rain') {
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x + p.vx * 1.4, p.y + p.size);
-            ctx.stroke();
+            fgCtx.strokeStyle = p.color;
+            fgCtx.lineWidth = 1.4;
+            fgCtx.beginPath();
+            fgCtx.moveTo(p.x, p.y);
+            fgCtx.lineTo(p.x + p.vx * 1.4, p.y + p.size);
+            fgCtx.stroke();
           } else if (p.kind === 'ring') {
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.stroke();
+            fgCtx.strokeStyle = p.color;
+            fgCtx.lineWidth = 2;
+            fgCtx.beginPath();
+            fgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fgCtx.stroke();
           } else if (p.kind === 'splinter') {
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size * 0.5, -1.5, p.size, 3);
+            fgCtx.translate(p.x, p.y);
+            fgCtx.rotate(p.rot);
+            fgCtx.fillStyle = p.color;
+            fgCtx.fillRect(-p.size * 0.5, -1.5, p.size, 3);
           } else {
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
+            fgCtx.fillStyle = p.color;
+            fgCtx.beginPath();
+            fgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fgCtx.fill();
           }
-          ctx.restore();
+          fgCtx.restore();
         }
 
-        // 5. 레트로 목판화 가장자리 비네트
-        const vig = ctx.createRadialGradient(
+        // 레트로 목판화 가장자리 비네트
+        const vig = fgCtx.createRadialGradient(
           W / 2,
           H / 2,
           H * 0.35,
@@ -920,10 +1115,10 @@ export default function PirateSceneSVG({
         );
         vig.addColorStop(0, 'rgba(0,0,0,0)');
         vig.addColorStop(1, 'rgba(0,0,0,0.42)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, W, H);
+        fgCtx.fillStyle = vig;
+        fgCtx.fillRect(0, 0, W, H);
 
-        ctx.restore();
+        fgCtx.restore();
       }
 
       rafId = requestAnimationFrame(render);
@@ -935,25 +1130,28 @@ export default function PirateSceneSVG({
 
   const shipName = getShipSpec(shipLevel).name;
   const placement = getShipPlacement(sceneType);
+  const topPct = (placement.waterlineYPx / CANVAS_H) * 100;
 
   return (
     <div className="w-full aspect-video rounded-2xl overflow-hidden border-2 border-slate-800/90 shadow-md bg-slate-950 relative select-none">
+      {/* 배경 하늘 + 원경 파도 */}
       <canvas
-        ref={canvasRef}
-        className="w-full h-full block"
+        ref={bgCanvasRef}
+        className="w-full h-full block relative z-0"
         aria-label={`항해 장면: ${sceneType}`}
       />
 
+      {/* 수면 좌표에 홀수선이 밀착된 함선 오버레이 */}
       {placement.visible && (
         <div
           ref={shipOverlayRef}
-          className="pointer-events-none absolute"
+          className="pointer-events-none absolute z-10"
           style={{
-            left: placement.left,
-            top: placement.top,
-            width: placement.width,
+            left: `${placement.leftPct}%`,
+            top: `${topPct.toFixed(2)}%`,
+            width: `${placement.widthPct}%`,
             opacity: placement.opacity,
-            transform: `translate(-50%, -50%) rotate(${placement.baseRotate}deg)`,
+            transform: `translate(-50%, -81%) rotate(${placement.baseRotate}deg)`,
           }}
         >
           <ShipIllustration
@@ -961,19 +1159,27 @@ export default function PirateSceneSVG({
             sailStyle={sailStyle}
             regionId={regionId}
             broken={placement.broken}
-            className="w-full h-auto drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+            inScene
+            className="w-full h-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]"
           />
         </div>
       )}
 
+      {/* 전경 반투명 파도(선체 하단 15% 겹침) + 물보라 + 파티클 */}
+      <canvas
+        ref={fgCanvasRef}
+        className="pointer-events-none absolute inset-0 w-full h-full block z-20"
+        aria-hidden="true"
+      />
+
       {!hideShipBadge && (
-        <div className="absolute bottom-2 right-2.5 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-amber-200 text-[10px] font-extrabold">
+        <div className="absolute bottom-2 right-2.5 z-30 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-amber-200 text-[10px] font-extrabold">
           {shipName}
         </div>
       )}
 
       {hideShipBadge && locationBadge && (
-        <div className="absolute bottom-2 right-2.5 px-2.5 py-0.5 rounded-full bg-rose-950/85 border border-rose-500/40 backdrop-blur-xs text-rose-200 text-[10px] font-extrabold">
+        <div className="absolute bottom-2 right-2.5 z-30 px-2.5 py-0.5 rounded-full bg-rose-950/85 border border-rose-500/40 backdrop-blur-xs text-rose-200 text-[10px] font-extrabold">
           {locationBadge}
         </div>
       )}

@@ -31,6 +31,10 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 28 — '해적으로 살아남기' 피날레 요약 카드·1080×1350 Canvas 이미지 저장기·쓰레드 결과 복사 (2026-12-01)
+- `VoyageReplayModal.tsx` & `PirateSurvivalGame.tsx`: 재생 타임라인·액션 바와 분리된 순수 피날레 요약 카드(`finaleCardRef`) 정돈(최상단 사망/전설 배지·메인 일러스트·선장 명호/결말/원인·핵심 스펙 4칸 그리드·출항 배경/달성 미션·하단 워터마크); 외부 DOM 캡처 라이브러리 없이 DOM 캔버스+SVG를 1080×1350px 딥 네이비 PNG 포스터로 그리는 `exportFinaleCardImage` 구현(PC `해적연대기_[해적이름].png` 즉시 저장, 모바일·인앱 브라우저 `navigator.share({ files })` 및 미지원 시 롱터치 저장용 미리보기 오버레이 제공); 이모지·장식 기호 없는 쓰레드 맞춤형 줄바꿈 텍스트 생성 유틸 `buildThreadsResultText` 신설 및 엔딩/피날레 공통 적용
+- `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인
+
 ### Chapter 27 — '해적으로 살아남기' 시네마틱 자동 재생 회상 스토리 릴 개편 (2026-12-01)
 - `VoyageReplayModal.tsx` & `PirateSurvivalGame.tsx`: 하단 이전/다음 수동 버튼 제거 후 상단 `[logs.length + 1]` 분할 프로그레스 바(턴당 3.8초 `requestAnimationFrame` 자동 진행, 좌 30% 이전/우 70% 다음 탭, 상단 `[Pause/Play]` 토글) 구현; 켄 번즈 줌(`scale(1.0→1.07)`), 암전 페이드, 0.0s/0.4s/0.9s/1.5s 자막 순차 등장, 치명상·사망 핏빛 비네트 및 대성공 황금빛 광채 적용; 마지막 턴 후 `ending`/`finalAge`/`finalShipLevel` 기반 피날레 클라이맥스 슬라이드 자동 연결 및 완료 시 `[회상 다시 재생]`/`[닫기]` 제공
 - `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인

@@ -34,7 +34,10 @@ import PirateSceneSVG from './PirateSceneSVG';
 import ShipIllustration from './ShipIllustration';
 import WeaponIllustration from './WeaponIllustration';
 import AchievementEncyclopediaModal from './AchievementEncyclopediaModal';
-import VoyageReplayModal, { type VoyageLogEntry } from './VoyageReplayModal';
+import VoyageReplayModal, {
+  buildThreadsResultText,
+  type VoyageLogEntry,
+} from './VoyageReplayModal';
 import {
   SEA_REGIONS,
   PIRATE_BACKGROUNDS,
@@ -962,34 +965,22 @@ export default function PirateSurvivalGame() {
     if (!ending) return;
     const url = typeof window !== 'undefined' ? window.location.href : '';
 
-    const lines = [
-      '[브레인픽 해적으로 살아남기 항해 결산]',
-      '',
-      `해적 명호: ${pirateName.fullName}`,
-      `출항: ${startAge}세 · ${region.name} (${background.name})`,
-      `결과: ${ending.title} (${ending.subtitle})`,
-    ];
-
-    if (ending.deathReason) {
-      lines.push(`사망 원인: ${ending.deathReason}`);
-    }
-
-    lines.push(
-      `최종 함선 등급: ${shipSpec.name}`,
-      `최종 무기 등급: ${weaponSpec.name}`,
-      `생존 기록: ${survivalDurationLabel}`,
-      `최종 스탯: 은화 ${gold}냥 / 체력 ${hp}% / 내구도 ${hull}% / 충성도 ${loyalty}% / 악명 ${infamy}`
-    );
-
-    if (runMissions.length > 0) {
-      lines.push(
-        `달성 히든 미션: ${runMissions.map((m) => m.title).join(', ')}`
-      );
-    }
-
-    lines.push('', `나도 출항하기: ${url}`);
-
-    const text = lines.join('\n');
+    const text = buildThreadsResultText({
+      pirateFullName: pirateName.fullName,
+      endingTitle: ending.title,
+      endingSubtitle: ending.subtitle,
+      deathReason: ending.deathReason,
+      survivalDurationLabel,
+      shipName: shipSpec.name,
+      weaponName: weaponSpec.name,
+      gold,
+      infamy,
+      startAge,
+      regionName: region.name,
+      backgroundName: background.name,
+      missionTitles: runMissions.map((m) => m.title),
+      shareUrl: url,
+    });
 
     try {
       await navigator.clipboard.writeText(text);
@@ -1004,7 +995,7 @@ export default function PirateSurvivalGame() {
       document.body.removeChild(textarea);
     }
     setCopied(true);
-    showToast('항해 결과가 복사되었어요!');
+    showToast('쓰레드용 항해 결과가 복사되었어요!');
     setTimeout(() => setCopied(false), 2400);
   };
 
@@ -2040,7 +2031,16 @@ export default function PirateSurvivalGame() {
         endingTitle={ending?.title || '항해 기록'}
         ending={ending}
         finalAge={age}
+        startAge={startAge}
         finalShipLevel={shipLevel}
+        regionName={region.name}
+        backgroundName={background.name}
+        survivalDurationLabel={survivalDurationLabel}
+        shipName={shipSpec.name}
+        weaponName={weaponSpec.name}
+        finalGold={gold}
+        finalInfamy={infamy}
+        runMissions={runMissions}
       />
 
       {/* 토스트 알림 */}

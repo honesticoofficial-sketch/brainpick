@@ -100,6 +100,13 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 27 (2026-12-01) — '숫자 야구' 미리보기 야구공·배트 일러스트 및 스타디움 전광판 UI 전면 고도화
+- `src/components/GamePreview.tsx`:
+  - 야구장 서치라이트·내야 다이아몬드 라인 배경 위에 스윙 궤적이 담긴 나무 야구 배트 + 빨간 실밥 야구공 속도선 벡터 SVG + LED 전광판 카드를 결합해 역동적인 16:10 썸네일 구현
+- `src/tests/number-baseball/NumberBaseballGame.tsx`:
+  - **야구장 전광판 메인 보드**: 딥 네이비 스타디움 전광판 하우징, LED 점등 입력 슬롯, 실시간 S/B/O 카운트 램프, 이닝 진행 트랙 바 및 중계 콜아웃(`PLAY BALL` / `STRIKE` / `BALL` / `OUT` / `HOME RUN`) 적용
+  - **작전 메모 & 입체 3D 키패드**: 투구 기록 내 제외·후보 상태 연동 표시, 범례가 추가된 0~9 작전 메모 바, `border-b-[3px]` 입체 오락실 숫자 키패드, 야구공·교차 배트 커스텀 엠블럼 SVG 적용
+
 ### Chapter 26 (2026-12-01) — 9호 게임 '숫자 야구 (Bulls & Cows)' 추가
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
   - `number-baseball` 테스트 등록 (`brain` 카테고리, `hash` SVG 아이콘, `isNew: true`), 메인 카드 16:10 미리보기 및 상세 라우트 연결

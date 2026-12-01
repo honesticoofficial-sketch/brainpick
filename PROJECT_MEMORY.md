@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 27 — '숫자 야구' 미리보기 야구공·배트 SVG & 전광판 UI/입체 키패드 고도화 (2026-12-01)
+- `src/components/GamePreview.tsx`: `number-baseball` 16:10 썸네일을 야구장 서치라이트·다이아몬드 라인 + 스윙 배트 SVG + 실밥 야구공 SVG + LED BSO 전광판 스타일로 전면 업그레이드
+- `src/tests/number-baseball/NumberBaseballGame.tsx`: 상단부를 다크 네이비 스타디움 전광판 UI(`BaseballEmblemSVG`, `BaseballSVG`, LED 입력 슬롯, 실시간 S/B/O LED 카운트 램프, 이닝 진행 트랙, 실시간 중계 콜아웃)로 고도화하고, 투구 기록과 추리 메모(`제외`/`후보`) 연동 강조, `border-b-[3px]` 입체 3D 숫자 키패드, 홈런 엠블럼 결과 모달 적용 (시스템 이모지 미사용 규칙 준수)
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
 ### Chapter 26 — 9호 게임 '숫자 야구(number-baseball)' 추가 (2026-12-01)
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `number-baseball` 등록 (`brain`, `hash` 아이콘, `isNew: true`), 메인 허브 카드 16:10 미리보기 및 `/test/number-baseball` 라우트 연결
 - `src/tests/number-baseball/baseballEngine.ts`: `YYYY-MM-DD` 결정론적 시드 기반 오늘의 암호(3·4자리 각각 생성) 및 무한 모드 랜덤 생성, S/B/OUT 판정, `localStorage`(`brainpick_baseball_daily_v1`) 데일리 클리어/시도 횟수 저장, 두뇌 등급(1~3회 `천재 해커`·4~6회 `예리한 명탐정`·7회+ `끈기의 승부사`) 및 정답 비공개 `🟢🟡⚪` 공유 문자열 생성 구현

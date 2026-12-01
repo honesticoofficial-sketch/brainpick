@@ -12,9 +12,7 @@ import {
   CornerDownLeft,
   RotateCcw,
   Share2,
-  Trophy,
   AlertCircle,
-  Sparkles,
   Award,
   Eraser,
 } from 'lucide-react';
@@ -53,6 +51,72 @@ function nextMemoState(prev: MemoState): MemoState {
   return 'default';
 }
 
+function BaseballEmblemSVG({ className = 'w-6 h-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      {/* 교차 야구 배트 */}
+      <g transform="translate(24,24) rotate(-38)">
+        <rect x="-2.2" y="-19" width="4.4" height="36" rx="2.2" fill="#f59e0b" />
+        <rect x="-1.6" y="7" width="3.2" height="10" rx="1.2" fill="#334155" />
+      </g>
+      <g transform="translate(24,24) rotate(38)">
+        <rect x="-2.2" y="-19" width="4.4" height="36" rx="2.2" fill="#fbbf24" />
+        <rect x="-1.6" y="7" width="3.2" height="10" rx="1.2" fill="#1e293b" />
+      </g>
+      {/* 중앙 야구공 */}
+      <circle cx="24" cy="24" r="11" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+      <path
+        d="M 18.5 16 Q 22.5 24 18.5 32"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 29.5 16 Q 25.5 24 29.5 32"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 17.5 19.5 L 20.5 20.2 M 18 24 L 21 24 M 17.5 28.5 L 20.5 27.8 M 30.5 19.5 L 27.5 20.2 M 30 24 L 27 24 M 30.5 28.5 L 27.5 27.8"
+        stroke="#ef4444"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function BaseballSVG({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+      <path
+        d="M 10 6.5 Q 14.5 16 10 25.5"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 22 6.5 Q 17.5 16 22 25.5"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 9 10.5 L 12 11.2 M 9.5 16 L 12.8 16 M 9 21.5 L 12 20.8 M 23 10.5 L 20 11.2 M 22.5 16 L 19.2 16 M 23 21.5 L 20 20.8"
+        stroke="#ef4444"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function NumberBaseballGame() {
   const [dateKey, setDateKey] = useState<string | null>(null);
   const [mode, setMode] = useState<BaseballMode>('daily');
@@ -71,11 +135,13 @@ export default function NumberBaseballGame() {
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showResultModal, setShowResultModal] = useState(false);
   const [shakeInput, setShakeInput] = useState(false);
+  const [boardFlash, setBoardFlash] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const historyScrollRef = useRef<HTMLDivElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dateKeyRef = useRef<string | null>(null);
 
   const maxAttempts = DIFFICULTY_CONFIG[digits].maxAttempts;
@@ -96,10 +162,19 @@ export default function NumberBaseballGame() {
     }, 380);
   }, []);
 
+  const triggerFlash = useCallback(() => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    setBoardFlash(true);
+    flashTimerRef.current = setTimeout(() => {
+      setBoardFlash(false);
+    }, 280);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, []);
 
@@ -116,6 +191,7 @@ export default function NumberBaseballGame() {
       setCurrentInput([]);
       setMemoMap(createInitialMemo());
       setShakeInput(false);
+      setBoardFlash(false);
 
       if (targetMode === 'daily') {
         const recordKey = getDailyRecordKey(targetDateKey, targetDigits);
@@ -252,6 +328,7 @@ export default function NumberBaseballGame() {
     const nextHistory = [...history, nextRecord];
     setHistory(nextHistory);
     setCurrentInput([]);
+    triggerFlash();
 
     const isWin = result.strikes === digits;
     const isLoss = !isWin && nextHistory.length >= maxAttempts;
@@ -263,7 +340,6 @@ export default function NumberBaseballGame() {
 
       if (mode === 'daily') {
         const recordKey = getDailyRecordKey(dateKey, digits);
-        // 오늘의 첫 완료 기록이 아직 없을 때만 공식 기록 저장 (다시 풀기 시에도 기록 보존)
         if (!dailySaves[recordKey]) {
           const entry = {
             dateKey,
@@ -281,7 +357,7 @@ export default function NumberBaseballGame() {
 
       setTimeout(() => {
         setShowResultModal(true);
-      }, 220);
+      }, 260);
     }
   }, [
     status,
@@ -295,6 +371,7 @@ export default function NumberBaseballGame() {
     dailySaves,
     elapsedSeconds,
     triggerShake,
+    triggerFlash,
     showToast,
   ]);
 
@@ -375,9 +452,9 @@ export default function NumberBaseballGame() {
   // 초기 하이드레이션 스켈레톤
   if (!dateKey || !secret) {
     return (
-      <div className="max-w-[460px] mx-auto py-4 space-y-3">
+      <div className="max-w-[460px] mx-auto py-3 space-y-3">
         <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
-        <div className="h-16 bg-slate-100 rounded-2xl animate-pulse" />
+        <div className="h-36 bg-slate-900/10 rounded-2xl animate-pulse" />
         <div className="h-44 bg-slate-100 rounded-2xl animate-pulse" />
         <div className="h-36 bg-slate-100 rounded-2xl animate-pulse" />
       </div>
@@ -388,12 +465,24 @@ export default function NumberBaseballGame() {
     mode === 'daily' ? dailySaves[getDailyRecordKey(dateKey, digits)] : undefined;
   const remainingAttempts = Math.max(0, maxAttempts - history.length);
   const rankInfo = getBrainRank(history.length, status === 'won');
+  const latestAttempt = history[history.length - 1] ?? null;
+
+  const calloutText = (() => {
+    if (status === 'won') return `HOME RUN! ${history.length}회 만에 암호 해독!`;
+    if (status === 'lost') return `GAME OVER · 정답은 ${secret} 입니다`;
+    if (!latestAttempt) return `PLAY BALL! 중복 없는 ${digits}자리 숫자를 입력하세요`;
+    if (latestAttempt.isOut) return `${latestAttempt.round}회 OUT! 방금 숫자는 모두 제외하세요`;
+    const parts: string[] = [];
+    if (latestAttempt.strikes > 0) parts.push(`${latestAttempt.strikes} STRIKE`);
+    if (latestAttempt.balls > 0) parts.push(`${latestAttempt.balls} BALL`);
+    return `${latestAttempt.round}회 판정: ${parts.join(' · ')}`;
+  })();
 
   return (
     <div className="max-w-[460px] mx-auto select-none">
       {/* 1. 상단 모드 탭 + 도움말 */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
-        <div className="flex-1 grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+        <div className="flex-1 grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
           <button
             type="button"
             onClick={() => handleModeChange('daily')}
@@ -431,55 +520,205 @@ export default function NumberBaseballGame() {
         </button>
       </div>
 
-      {/* 2. 난이도 토글 + 상태 바 */}
-      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/60">
-          {([3, 4] as BaseballDigits[]).map((d) => {
-            const active = digits === d;
-            const clearedToday =
-              mode === 'daily' && dailySaves[getDailyRecordKey(dateKey, d)]?.won;
-            return (
-              <button
-                key={d}
-                type="button"
-                onClick={() => handleDigitsChange(d)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <span>{DIFFICULTY_CONFIG[d].label}</span>
-                {clearedToday && (
-                  <Check
-                    className={`w-3 h-3 ${active ? 'text-emerald-300' : 'text-emerald-600'}`}
-                  />
-                )}
-              </button>
-            );
-          })}
+      {/* 2. 야구장 전광판 메인 보드 */}
+      <div
+        className={`relative rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#152842] to-[#08332E] text-white p-3 sm:p-3.5 mb-2.5 shadow-lg border border-slate-800 overflow-hidden transition-all ${
+          shakeInput ? 'animate-shake ring-2 ring-rose-500/80' : ''
+        } ${boardFlash ? 'ring-2 ring-emerald-400/70' : ''}`}
+      >
+        {/* 배경 그라운드 라인 데코 */}
+        <svg
+          viewBox="0 0 360 140"
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-25"
+          aria-hidden="true"
+        >
+          <path
+            d="M 210 140 Q 290 60 370 110"
+            fill="none"
+            stroke="#34d399"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          <circle cx="325" cy="24" r="36" fill="#38bdf8" opacity="0.16" />
+        </svg>
+
+        {/* 전광판 상단 바: 난이도 토글 & 타이머/이닝 */}
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+          <div className="inline-flex items-center gap-1 bg-white/10 p-0.5 rounded-lg border border-white/10">
+            {([3, 4] as BaseballDigits[]).map((d) => {
+              const active = digits === d;
+              const clearedToday =
+                mode === 'daily' && dailySaves[getDailyRecordKey(dateKey, d)]?.won;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => handleDigitsChange(d)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-emerald-500 text-slate-950 shadow-xs font-extrabold'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <span>{DIFFICULTY_CONFIG[d].label}</span>
+                  {clearedToday && (
+                    <Check
+                      className={`w-3 h-3 ${active ? 'text-slate-950' : 'text-emerald-400'}`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 text-slate-200 tabular-nums">
+              <Clock className="w-3 h-3 text-sky-300" />
+              {formatDuration(elapsedSeconds)}
+            </span>
+            <span
+              className={`px-2 py-1 rounded-lg tabular-nums font-extrabold ${
+                remainingAttempts <= 2 && status === 'playing'
+                  ? 'bg-rose-500/25 text-rose-200 border border-rose-400/40'
+                  : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30'
+              }`}
+            >
+              남은 기회 {remainingAttempts}/{maxAttempts}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-600 tabular-nums">
-            <Clock className="w-3 h-3 text-slate-400" />
-            {formatDuration(elapsedSeconds)}
-          </span>
-          <span
-            className={`px-2.5 py-1 rounded-lg tabular-nums ${
-              remainingAttempts <= 2 && status === 'playing'
-                ? 'bg-rose-100 text-rose-700'
-                : 'bg-indigo-50 text-indigo-700'
-            }`}
-          >
-            기회 {remainingAttempts}/{maxAttempts}
-          </span>
+        {/* 전광판 중단: LED 입력 슬롯 + 실시간 BSO 카운트 램프 */}
+        <div className="relative z-10 flex items-center justify-between gap-2.5 bg-slate-950/55 border border-white/10 rounded-xl p-2.5">
+          {/* 입력 숫자 슬롯 */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {Array.from({ length: digits }).map((_, idx) => {
+              const val = status === 'playing' ? currentInput[idx] : secret[idx];
+              const isCurrentTarget =
+                status === 'playing' && idx === currentInput.length;
+              const isRevealedEnd = status !== 'playing';
+
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    if (status === 'playing' && val !== undefined) {
+                      setCurrentInput((prev) => prev.filter((_, i) => i !== idx));
+                    }
+                  }}
+                  disabled={status !== 'playing' || val === undefined}
+                  className={`w-11 h-13 sm:w-13 sm:h-14 rounded-xl flex items-center justify-center text-2xl sm:text-[26px] font-black tabular-nums transition-all duration-150 ${
+                    isRevealedEnd
+                      ? status === 'won'
+                        ? 'bg-emerald-500 text-slate-950 border-2 border-emerald-300 shadow-[0_0_14px_rgba(52,211,153,0.45)]'
+                        : 'bg-rose-500/85 text-white border-2 border-rose-300'
+                      : val !== undefined
+                      ? 'bg-slate-800 text-amber-300 border-2 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.28)] animate-tile-reveal cursor-pointer hover:bg-slate-700'
+                      : isCurrentTarget
+                      ? 'bg-slate-900 text-sky-400 border-2 border-sky-400 ring-2 ring-sky-400/30'
+                      : 'bg-slate-900/70 text-slate-600 border border-slate-700'
+                  }`}
+                  aria-label={`${idx + 1}번째 숫자 슬롯`}
+                >
+                  {val ?? (isCurrentTarget ? '_' : '')}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 우측 BSO 전광판 LED 램프 */}
+          <div className="flex flex-col gap-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 shrink-0">
+            {/* S 램프 */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black text-emerald-400 w-3">S</span>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: digits }).map((_, i) => {
+                  const lit = latestAttempt ? i < latestAttempt.strikes : false;
+                  return (
+                    <span
+                      key={i}
+                      className={`w-2.5 h-2.5 rounded-full transition-all ${
+                        lit
+                          ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
+                          : 'bg-slate-700'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+            {/* B 램프 */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black text-amber-400 w-3">B</span>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: digits }).map((_, i) => {
+                  const lit = latestAttempt ? i < latestAttempt.balls : false;
+                  return (
+                    <span
+                      key={i}
+                      className={`w-2.5 h-2.5 rounded-full transition-all ${
+                        lit
+                          ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]'
+                          : 'bg-slate-700'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+            {/* O 램프 */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black text-slate-400 w-3">O</span>
+              <div className="flex items-center gap-1">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full transition-all ${
+                    latestAttempt?.isOut
+                      ? 'bg-rose-400 shadow-[0_0_8px_#fb7185]'
+                      : 'bg-slate-700'
+                  }`}
+                />
+                <span className="text-[9px] font-bold text-slate-400">
+                  {latestAttempt?.isOut ? 'OUT' : '-'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 전광판 하단: 이닝 트랙 & 실시간 중계 문구 */}
+        <div className="relative z-10 mt-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-slate-200 truncate">
+            <BaseballSVG className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{calloutText}</span>
+          </div>
+
+          <div className="flex items-center gap-0.5 shrink-0" aria-label="이닝 진행">
+            {Array.from({ length: maxAttempts }).map((_, idx) => {
+              const rec = history[idx];
+              let dotClass = 'bg-slate-700';
+              if (rec) {
+                if (rec.strikes === digits) dotClass = 'bg-emerald-400';
+                else if (rec.isOut) dotClass = 'bg-slate-400';
+                else if (rec.strikes > 0) dotClass = 'bg-emerald-400/85';
+                else dotClass = 'bg-amber-400';
+              } else if (idx === history.length && status === 'playing') {
+                dotClass = 'bg-sky-400 animate-pulse';
+              }
+              return (
+                <span
+                  key={idx}
+                  className={`w-1.5 h-2.5 rounded-[2px] transition-colors ${dotClass}`}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* 데일리 완료 알림 배너 (저장된 기록 표시) */}
+      {/* 데일리 완료 기록 배너 */}
       {mode === 'daily' && dailySavedRecord && (
-        <div className="mb-2.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <div className="mb-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
             <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             오늘의 {digits}자리 기록 ({dateKey}):{' '}
@@ -499,70 +738,26 @@ export default function NumberBaseballGame() {
         </div>
       )}
 
-      {/* 3. 상단 입력 슬롯 */}
-      <div
-        className={`flex items-center justify-center gap-2.5 sm:gap-3 mb-3 py-2.5 px-3 rounded-2xl bg-slate-50 border border-slate-200/80 ${
-          shakeInput ? 'animate-shake border-rose-400 bg-rose-50/50' : ''
-        }`}
-      >
-        {Array.from({ length: digits }).map((_, idx) => {
-          const val =
-            status === 'playing'
-              ? currentInput[idx]
-              : secret[idx];
-          const isCurrentTarget =
-            status === 'playing' && idx === currentInput.length;
-          const isRevealedEnd = status !== 'playing';
-
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                if (status === 'playing' && val !== undefined) {
-                  setCurrentInput((prev) => prev.filter((_, i) => i !== idx));
-                }
-              }}
-              disabled={status !== 'playing' || val === undefined}
-              className={`w-13 h-13 sm:w-15 sm:h-15 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-black tracking-tight transition-all duration-150 ${
-                isRevealedEnd
-                  ? status === 'won'
-                    ? 'bg-emerald-500 text-white border-2 border-emerald-600 shadow-sm'
-                    : 'bg-slate-700 text-white border-2 border-slate-800 shadow-sm'
-                  : val !== undefined
-                  ? 'bg-white text-slate-900 border-2 border-indigo-500 shadow-sm scale-[1.02] cursor-pointer hover:bg-rose-50'
-                  : isCurrentTarget
-                  ? 'bg-white text-slate-300 border-2 border-indigo-400 ring-4 ring-indigo-100'
-                  : 'bg-slate-100/80 text-slate-300 border-2 border-dashed border-slate-300'
-              }`}
-              aria-label={`${idx + 1}번째 숫자 슬롯`}
-            >
-              {val ?? ''}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 4. 시도 기록 리스트 (회차 | 입력한 숫자 | 판정 결과) */}
-      <div className="mb-3 rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
-        <div className="grid grid-cols-[52px_1fr_auto] items-center px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[11px] font-bold text-slate-400">
+      {/* 3. 시도 기록 리스트 (회차 | 입력 숫자 | 판정 결과) */}
+      <div className="mb-2.5 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="grid grid-cols-[54px_1fr_auto] items-center px-3 py-1.5 bg-slate-50 border-b border-slate-200/70 text-[11px] font-extrabold text-slate-500">
           <span>회차</span>
-          <span>입력 숫자</span>
+          <span>입력한 숫자</span>
           <span className="text-right">판정 결과</span>
         </div>
 
         <div
           ref={historyScrollRef}
-          className="h-[168px] sm:h-[200px] overflow-y-auto divide-y divide-slate-100 scroll-smooth"
+          className="h-[148px] sm:h-[180px] overflow-y-auto divide-y divide-slate-100 scroll-smooth"
         >
           {history.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-4 text-slate-400">
-              <Sparkles className="w-5 h-5 mb-1.5 text-indigo-400" />
-              <p className="text-xs font-bold text-slate-500">
-                중복 없는 {digits}자리 숫자를 입력해보세요
+              <BaseballEmblemSVG className="w-9 h-9 mb-1.5 opacity-90" />
+              <p className="text-xs font-bold text-slate-600">
+                아래 키패드로 {digits}자리 첫 투구를 던져보세요!
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                단서를 모아 {maxAttempts}회 안에 암호를 해독하면 성공!
+                {maxAttempts}회 안에 비밀 암호를 해독하면 홈런입니다
               </p>
             </div>
           ) : (
@@ -571,26 +766,39 @@ export default function NumberBaseballGame() {
               return (
                 <div
                   key={item.round}
-                  className={`grid grid-cols-[52px_1fr_auto] items-center px-3 py-2 transition-colors ${
-                    isLatest ? 'bg-indigo-50/40 animate-fade-in-up' : ''
+                  className={`grid grid-cols-[54px_1fr_auto] items-center px-3 py-1.5 sm:py-2 transition-colors ${
+                    isLatest
+                      ? 'bg-indigo-50/55 animate-fade-in-up'
+                      : item.round % 2 === 0
+                      ? 'bg-slate-50/40'
+                      : 'bg-white'
                   }`}
                 >
-                  <span className="text-xs font-extrabold text-slate-400 tabular-nums">
+                  <span className="inline-flex items-center justify-center w-9 py-0.5 rounded-md bg-slate-100 text-[11px] font-extrabold text-slate-600 tabular-nums">
                     {item.round}회
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    {item.guess.split('').map((ch, i) => (
-                      <span
-                        key={i}
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 text-slate-800 font-black text-sm sm:text-base flex items-center justify-center tabular-nums"
-                      >
-                        {ch}
-                      </span>
-                    ))}
+                    {item.guess.split('').map((ch, i) => {
+                      const memo = memoMap[ch];
+                      return (
+                        <span
+                          key={i}
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg font-black text-sm sm:text-base flex items-center justify-center tabular-nums border ${
+                            memo === 'candidate'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                              : memo === 'excluded'
+                              ? 'bg-slate-100 text-slate-400 border-slate-200 line-through'
+                              : 'bg-white text-slate-800 border-slate-200 shadow-2xs'
+                          }`}
+                        >
+                          {ch}
+                        </span>
+                      );
+                    })}
                   </div>
 
-                  <div className="flex items-center justify-end gap-1.5">
+                  <div className="flex items-center justify-end gap-1">
                     {item.isOut ? (
                       <span className="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 border border-slate-300 text-xs font-black tracking-wide">
                         OUT
@@ -598,12 +806,12 @@ export default function NumberBaseballGame() {
                     ) : (
                       <>
                         {item.strikes > 0 && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-black tabular-nums">
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-black tabular-nums">
                             {item.strikes}S
                           </span>
                         )}
                         {item.balls > 0 && (
-                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-200 text-xs font-black tabular-nums">
+                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-300 text-xs font-black tabular-nums">
                             {item.balls}B
                           </span>
                         )}
@@ -617,16 +825,24 @@ export default function NumberBaseballGame() {
         </div>
       </div>
 
-      {/* 5. 추리 메모 바 (0~9 숫자 칩) */}
-      <div className="mb-2.5 px-2.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/80">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-bold text-slate-500">
-            추리 메모 <span className="text-slate-400 font-medium">(탭: 제외 → 후보 → 해제)</span>
-          </span>
+      {/* 4. 추리 메모 바 (0~9 숫자 칩) */}
+      <div className="mb-2 px-2.5 py-2 rounded-2xl bg-slate-100/90 border border-slate-200">
+        <div className="flex items-center justify-between mb-1.5 gap-2">
+          <div className="flex items-center gap-2 text-[11px] font-extrabold text-slate-600">
+            <span>추리 메모</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
+              <span className="w-2 h-2 rounded-full bg-slate-300" />
+              제외
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              후보
+            </span>
+          </div>
           <button
             type="button"
             onClick={handleResetMemo}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
           >
             <Eraser className="w-3 h-3" />
             초기화
@@ -641,12 +857,12 @@ export default function NumberBaseballGame() {
                 key={d}
                 type="button"
                 onClick={() => handleToggleMemo(d)}
-                className={`h-8 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer tabular-nums ${
+                className={`h-8 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer tabular-nums border ${
                   state === 'excluded'
-                    ? 'bg-slate-200/60 text-slate-400 line-through opacity-45'
+                    ? 'bg-slate-200/70 border-slate-300/60 text-slate-400 line-through opacity-55'
                     : state === 'candidate'
-                    ? 'bg-indigo-600 text-white ring-2 ring-indigo-300 shadow-xs'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'
+                    ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs ring-2 ring-emerald-200'
+                    : 'bg-white border-slate-200 border-b-2 text-slate-700 hover:border-slate-300'
                 }`}
                 aria-label={`메모 숫자 ${d}`}
               >
@@ -657,63 +873,46 @@ export default function NumberBaseballGame() {
         </div>
       </div>
 
-      {/* 6. 하단 전용 숫자 키패드 (또는 종료 후 액션 바) */}
+      {/* 5. 하단 전용 입체 숫자 키패드 (또는 종료 후 액션 바) */}
       {status === 'playing' ? (
         <div className="space-y-1.5">
-          <div className="grid grid-cols-5 gap-1.5">
-            {KEYPAD_ROW_1.map((d) => {
-              const used = currentInput.includes(d);
-              const excludedMemo = memoMap[d] === 'excluded';
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  disabled={used}
-                  onClick={() => handleDigitPress(d)}
-                  className={`h-11 sm:h-12 rounded-xl text-base sm:text-lg font-black transition-all tabular-nums ${
-                    used
-                      ? 'bg-slate-100 text-slate-300 border border-slate-200/60 cursor-not-allowed'
-                      : excludedMemo
-                      ? 'bg-slate-100 text-slate-400 border border-slate-200 hover:bg-slate-200 active:scale-[0.96] cursor-pointer'
-                      : 'bg-white text-slate-800 border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.96] shadow-2xs cursor-pointer'
-                  }`}
-                >
-                  {d}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-5 gap-1.5">
-            {KEYPAD_ROW_2.map((d) => {
-              const used = currentInput.includes(d);
-              const excludedMemo = memoMap[d] === 'excluded';
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  disabled={used}
-                  onClick={() => handleDigitPress(d)}
-                  className={`h-11 sm:h-12 rounded-xl text-base sm:text-lg font-black transition-all tabular-nums ${
-                    used
-                      ? 'bg-slate-100 text-slate-300 border border-slate-200/60 cursor-not-allowed'
-                      : excludedMemo
-                      ? 'bg-slate-100 text-slate-400 border border-slate-200 hover:bg-slate-200 active:scale-[0.96] cursor-pointer'
-                      : 'bg-white text-slate-800 border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.96] shadow-2xs cursor-pointer'
-                  }`}
-                >
-                  {d}
-                </button>
-              );
-            })}
-          </div>
+          {[KEYPAD_ROW_1, KEYPAD_ROW_2].map((row, rowIdx) => (
+            <div key={rowIdx} className="grid grid-cols-5 gap-1.5">
+              {row.map((d) => {
+                const used = currentInput.includes(d);
+                const memo = memoMap[d] ?? 'default';
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    disabled={used}
+                    onClick={() => handleDigitPress(d)}
+                    className={`relative h-11 sm:h-12 rounded-xl text-base sm:text-lg font-black transition-all tabular-nums border-2 ${
+                      used
+                        ? 'bg-slate-100 border-slate-200/60 text-slate-300 cursor-not-allowed'
+                        : memo === 'excluded'
+                        ? 'bg-slate-50 border-slate-200 border-b-[3px] text-slate-400 hover:bg-slate-100 active:translate-y-[1px] active:border-b-2 cursor-pointer'
+                        : memo === 'candidate'
+                        ? 'bg-emerald-50 border-emerald-400 border-b-[3px] text-emerald-800 hover:bg-emerald-100 active:translate-y-[1px] active:border-b-2 shadow-2xs cursor-pointer'
+                        : 'bg-white border-slate-200 border-b-[3px] text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40 active:translate-y-[1px] active:border-b-2 shadow-2xs cursor-pointer'
+                    }`}
+                  >
+                    {d}
+                    {!used && memo === 'candidate' && (
+                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
 
           <div className="grid grid-cols-2 gap-1.5 pt-0.5">
             <button
               type="button"
               onClick={handleBackspace}
               disabled={currentInput.length === 0}
-              className="h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              className="h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 border-b-[3px] text-slate-700 font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] active:border-b disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             >
               <Delete className="w-4 h-4" />
               지우기
@@ -722,14 +921,14 @@ export default function NumberBaseballGame() {
             <button
               type="button"
               onClick={handleSubmit}
-              className={`h-11 sm:h-12 rounded-xl font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer ${
+              className={`h-11 sm:h-12 rounded-xl font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer ${
                 currentInput.length === digits
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200'
-                  : 'bg-slate-800 text-white/85 hover:bg-slate-900'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 border border-emerald-600 border-b-[3px] text-white shadow-md shadow-emerald-200'
+                  : 'bg-slate-800 hover:bg-slate-900 border border-slate-900 border-b-[3px] text-white/90'
               }`}
             >
               <CornerDownLeft className="w-4 h-4" />
-              확인 ({currentInput.length}/{digits})
+              투구 확인 ({currentInput.length}/{digits})
             </button>
           </div>
         </div>
@@ -740,7 +939,7 @@ export default function NumberBaseballGame() {
             onClick={() => setShowResultModal(true)}
             className="h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-md shadow-indigo-200 active:scale-[0.98] transition-all cursor-pointer"
           >
-            <Trophy className="w-4 h-4" />
+            <Award className="w-4 h-4" />
             결과 / 공유
           </button>
           <button
@@ -766,8 +965,8 @@ export default function NumberBaseballGame() {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                  <HelpCircle className="w-4 h-4" />
+                <span className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center">
+                  <BaseballEmblemSVG className="w-6 h-6" />
                 </span>
                 <h3 className="text-base sm:text-lg font-black text-slate-800">
                   숫자 야구 10초 규칙
@@ -867,12 +1066,12 @@ export default function NumberBaseballGame() {
             <div
               className={`w-16 h-16 rounded-2xl mx-auto mb-3.5 flex items-center justify-center text-white shadow-lg ${
                 status === 'won'
-                  ? 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-200'
+                  ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-800 shadow-emerald-200'
                   : 'bg-gradient-to-br from-slate-600 to-slate-800 shadow-slate-200'
               }`}
             >
               {status === 'won' ? (
-                <Trophy className="w-8 h-8" />
+                <BaseballEmblemSVG className="w-11 h-11" />
               ) : (
                 <AlertCircle className="w-8 h-8" />
               )}
@@ -884,14 +1083,14 @@ export default function NumberBaseballGame() {
             </div>
 
             <h3 className="text-xl font-black text-slate-800 mb-1">
-              {status === 'won' ? '암호 해독 성공!' : '기회를 모두 소진했어요'}
+              {status === 'won' ? '홈런! 암호 해독 성공!' : '아쉽게 삼진 아웃!'}
             </h3>
             <p className="text-xs text-slate-500 mb-4 leading-relaxed">
               {rankInfo.description}
             </p>
 
             {/* 정답 숫자 공개 */}
-            <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-3.5 mb-4">
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 mb-4">
               <div className="text-[11px] font-bold text-slate-400 mb-2">
                 정답 암호 ({DIFFICULTY_CONFIG[digits].label})
               </div>
@@ -899,8 +1098,10 @@ export default function NumberBaseballGame() {
                 {secret.split('').map((ch, idx) => (
                   <span
                     key={idx}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl font-black text-white shadow-xs ${
-                      status === 'won' ? 'bg-emerald-500' : 'bg-slate-700'
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl font-black shadow-xs ${
+                      status === 'won'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'bg-slate-700 text-white'
                     }`}
                   >
                     {ch}

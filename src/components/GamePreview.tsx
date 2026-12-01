@@ -183,7 +183,6 @@ export default function GamePreview({ slug }: { slug: string }) {
   if (slug === 'number-baseball') {
     return (
       <div className="w-full aspect-[16/10] bg-gradient-to-b from-sky-500 via-emerald-600 to-green-800 p-2.5 flex flex-col items-center justify-center relative overflow-hidden select-none">
-        {/* 야구장 잔디 & 내야 다이아몬드 라인 배경 */}
         <svg
           viewBox="0 0 200 125"
           className="absolute inset-0 w-full h-full pointer-events-none"
@@ -200,17 +199,14 @@ export default function GamePreview({ slug }: { slug: string }) {
           />
         </svg>
 
-        {/* 좌측 입체 나무 배트 일러스트 */}
         <div className="pointer-events-none absolute -left-0.5 bottom-0.5 -rotate-[26deg] drop-shadow-md">
           <ProSingleBatSVG className="w-11 h-22 sm:w-12 sm:h-24" idPrefix="preview-bat" />
         </div>
 
-        {/* 우측 상단 3D 실밥 야구공 일러스트 */}
         <div className="pointer-events-none absolute right-1.5 top-1.5 drop-shadow-md">
           <ProBaseballSVG className="w-9 h-9 sm:w-10 sm:h-10" idPrefix="preview-ball" />
         </div>
 
-        {/* 중앙 밝은 야구 점수판 카드 */}
         <div className="relative z-10 bg-white/95 border border-white rounded-xl px-2.5 py-2 shadow-md flex flex-col items-center gap-1.5">
           <div className="flex items-center gap-1">
             {['4', '8', '2', '?'].map((ch, idx) => (
@@ -240,6 +236,57 @@ export default function GamePreview({ slug }: { slug: string }) {
             </span>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (slug === 'last-frequency') {
+    return (
+      <div className="w-full aspect-[16/10] bg-[#0b0c10] p-2 flex items-center justify-center relative overflow-hidden select-none">
+        <svg viewBox="0 0 200 125" className="w-full h-full">
+          <defs>
+            <radialGradient id="lfGlow" cx="38%" cy="68%" r="48%">
+              <stop offset="0%" stopColor="#ff9d42" stopOpacity="0.65" />
+              <stop offset="55%" stopColor="#ff9d42" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#ff9d42" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          <rect x="18" y="14" width="164" height="98" fill="#13151b" stroke="#2d323e" strokeWidth="2" />
+          <line x1="18" y1="62" x2="182" y2="62" stroke="#2a2f3a" strokeWidth="3" />
+          <line x1="142" y1="112" x2="160" y2="62" stroke="#474e5e" strokeWidth="2" />
+
+          <rect x="20" y="64" width="160" height="46" fill="url(#lfGlow)" />
+
+          <rect x="44" y="48" width="26" height="12" fill="#232732" />
+          <rect x="49" y="40" width="16" height="8" fill="#3a404f" />
+          <circle cx="53" cy="44" r="1.5" fill="#ff9d42" />
+          <path
+            d="M 88 38 L 96 38 L 100 30 L 105 46 L 110 34 L 114 40 L 122 38"
+            fill="none"
+            stroke="#ff9d42"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <text x="88" y="25" fill="#ff9d42" fontSize="9" fontWeight="800" fontFamily="monospace">
+            93.7 MHz
+          </text>
+
+          <path d="M 68 108 L 84 108 L 76 92 Z" fill="#ff9d42" />
+          <path d="M 72 108 L 80 108 L 76 98 Z" fill="#fef08a" />
+
+          <g>
+            <circle cx="52" cy="74" r="3" fill="#12141a" stroke="#ff9d42" strokeWidth="0.9" />
+            <path d="M 48 78 L 56 78 L 55 92 L 49 92 Z" fill="#12141a" stroke="#ff9d42" strokeWidth="0.8" />
+            <line x1="50" y1="92" x2="49" y2="108" stroke="#12141a" strokeWidth="2.6" strokeLinecap="round" />
+            <line x1="54" y1="92" x2="55" y2="108" stroke="#12141a" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cx="40" cy="89" r="2.2" fill="#12141a" stroke="#ff9d42" strokeWidth="0.7" />
+            <path d="M 38 92 L 42 92 L 42 101 L 38 101 Z" fill="#12141a" />
+            <line x1="39" y1="101" x2="39" y2="108" stroke="#12141a" strokeWidth="1.8" />
+            <line x1="41" y1="101" x2="41" y2="108" stroke="#12141a" strokeWidth="1.8" />
+          </g>
+        </svg>
       </div>
     );
   }

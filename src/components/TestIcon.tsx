@@ -17,6 +17,7 @@ import {
   Cpu,
   Anchor,
   Hash,
+  Radio,
 } from 'lucide-react';
 
 export type IconName =
@@ -37,7 +38,8 @@ export type IconName =
   | 'grid'
   | 'cpu'
   | 'anchor'
-  | 'hash';
+  | 'hash'
+  | 'radio';
 
 const iconMap = {
   brain: Brain,
@@ -58,6 +60,7 @@ const iconMap = {
   cpu: Cpu,
   anchor: Anchor,
   hash: Hash,
+  radio: Radio,
 };
 
 export default function TestIcon({

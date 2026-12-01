@@ -24,6 +24,8 @@ import PirateSurvivalGame from '@/tests/pirate-survival/PirateSurvivalGame';
 import PirateSurvivalSEO from '@/tests/pirate-survival/SEOContent';
 import NumberBaseballGame from '@/tests/number-baseball/NumberBaseballGame';
 import NumberBaseballSEO from '@/tests/number-baseball/SEOContent';
+import LastFrequencyGame from '@/tests/last-frequency/LastFrequencyGame';
+import LastFrequencySEO from '@/tests/last-frequency/SEOContent';
 
 // ✅ 게임 컴포넌트 레지스트리 — 새 테스트 추가 시 여기에 등록
 const gameComponents: Record<string, React.ComponentType> = {
@@ -36,6 +38,7 @@ const gameComponents: Record<string, React.ComponentType> = {
   'color-sense': ColorSenseGame,
   'pirate-survival': PirateSurvivalGame,
   'number-baseball': NumberBaseballGame,
+  'last-frequency': LastFrequencyGame,
 };
 
 // ✅ SEO 가이드 콘텐츠 레지스트리
@@ -49,6 +52,7 @@ const seoComponents: Record<string, React.ComponentType> = {
   'color-sense': ColorSenseSEO,
   'pirate-survival': PirateSurvivalSEO,
   'number-baseball': NumberBaseballSEO,
+  'last-frequency': LastFrequencySEO,
 };
 
 export async function generateStaticParams() {
@@ -90,7 +94,7 @@ export default async function TestPage({
 
   const catLabel =
     categories.find((c) => c.key === test.category)?.label || '두뇌 테스트';
-  const isWideGame = slug === 'pirate-survival';
+  const isWideGame = slug === 'pirate-survival' || slug === 'last-frequency';
 
   return (
     <div>

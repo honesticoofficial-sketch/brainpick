@@ -31,18 +31,39 @@
 
 ## 3. 작업 챕터 기록
 
-### Chapter 28 — '해적으로 살아남기' 피날레 요약 카드·1080×1350 Canvas 이미지 저장기·쓰레드 결과 복사 (2026-12-01)
-- `VoyageReplayModal.tsx` & `PirateSurvivalGame.tsx`: 재생 타임라인·액션 바와 분리된 순수 피날레 요약 카드(`finaleCardRef`) 정돈(최상단 사망/전설 배지·메인 일러스트·선장 명호/결말/원인·핵심 스펙 4칸 그리드·출항 배경/달성 미션·하단 워터마크); 외부 DOM 캡처 라이브러리 없이 DOM 캔버스+SVG를 1080×1350px 딥 네이비 PNG 포스터로 그리는 `exportFinaleCardImage` 구현(PC `해적연대기_[해적이름].png` 즉시 저장, 모바일·인앱 브라우저 `navigator.share({ files })` 및 미지원 시 롱터치 저장용 미리보기 오버레이 제공); 이모지·장식 기호 없는 쓰레드 맞춤형 줄바꿈 텍스트 생성 유틸 `buildThreadsResultText` 신설 및 엔딩/피날레 공통 적용
-- `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인
+### Chapter 31 — 10호 게임 '마지막 주파수(last-frequency)' 장기 생존 전략 웹게임 구축 (2026-12-01)
+- `src/data/tests.ts`, `src/components/TestIcon.tsx`, `src/components/GamePreview.tsx`, `src/app/test/[slug]/page.tsx`: `last-frequency` 등록 (`personality`, `radio`, `isNew: true`), `isWideGame` 와이드 레이아웃 확장 및 목탄화 단면도+모닥불+7.5등신 실루엣 16:10 미리보기 추가
+- `src/tests/last-frequency/types.ts` & `saveService.ts`: 단일 `GameState` JSON 구조 및 DB 교체형 `saveGameData` / `loadGameData` · 영구 엔딩 도감 저장 모듈 구축
+- `src/tests/last-frequency/soundManager.ts`: 외부 음원 없는 Web Audio API 실시간 합성(라디오 백색소음·공명, 헬기, 문 노크, 빗소리, 모닥불, 발소리, 망치질, 심장박동, 프롤로그 사이렌/폭발/두절) 및 음소거/볼륨 제어
+- `src/tests/last-frequency/CharcoalCanvas.tsx`: HTML5 Canvas 기반 목탄화 2D 단면도(은신처 3종·수색지 5종), `#ff9d42` 국소 조명 및 7~7.5등신 관절 애니메이션 실루엣(아빠·엄마·중학생·5살 딸·중상 엄마·약탈자·생존자·변이체) + 림 라이트 + 키보드/클릭/모바일 D-pad 조작 구현
+- `src/tests/last-frequency/gameData.ts`, `gameEngine.ts`, `PrologueSequence.tsx`, `RadioDialModal.tsx`, `LastFrequencyGame.tsx`, `SEOContent.tsx`: 프롤로그 → 주인공 3인 → 은신처 3종 → 낮/일일정산/밤준비/수색/수색정산 단계별 화면 전환, 88.5~108.0MHz 주파수 다이얼(랜덤 단서·미끼), 창문 빛누출·발전기·함정·4대 위협·돌발 이벤트(창문 틈 엿보기), 5종 클리어 멀티 엔딩 + 6종 사망 엔딩 및 도감·SEO 가이드 완성
+- `npx eslint src/tests/last-frequency src/data/tests.ts src/components/TestIcon.tsx src/components/GamePreview.tsx "src/app/test/[slug]/page.tsx" --max-warnings=0`, `npm run build` (18/18 페이지), `/test/last-frequency` 실서버 200 OK 검증 완료
 
-### Chapter 27 — '해적으로 살아남기' 시네마틱 자동 재생 회상 스토리 릴 개편 (2026-12-01)
-- `VoyageReplayModal.tsx` & `PirateSurvivalGame.tsx`: 하단 이전/다음 수동 버튼 제거 후 상단 `[logs.length + 1]` 분할 프로그레스 바(턴당 3.8초 `requestAnimationFrame` 자동 진행, 좌 30% 이전/우 70% 다음 탭, 상단 `[Pause/Play]` 토글) 구현; 켄 번즈 줌(`scale(1.0→1.07)`), 암전 페이드, 0.0s/0.4s/0.9s/1.5s 자막 순차 등장, 치명상·사망 핏빛 비네트 및 대성공 황금빛 광채 적용; 마지막 턴 후 `ending`/`finalAge`/`finalShipLevel` 기반 피날레 클라이맥스 슬라이드 자동 연결 및 완료 시 `[회상 다시 재생]`/`[닫기]` 제공
-- `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인
+### Chapter 30 — '숫자 야구' 5자리(어려움) & 해커 모드(0~9·A~F) 추가 (2026-12-01)
+- `src/tests/number-baseball/baseballEngine.ts`: `BaseballDifficulty = '3' | '4' | '5' | 'hex'` 구조 확장 (`5`는 5자리·12회, `hex`는 `0~9`+`A~F` 16기호 4자리·13회), 난이도별 데일리 시드·`localStorage`(`brainpick_baseball_daily_v2`)·고난이도 두뇌 등급 임계값 보정
+- `src/tests/number-baseball/NumberBaseballGame.tsx` & `SEOContent.tsx`: 4단 난이도 선택 바, 5자리 모바일 무넘침 슬롯/칩 크기 대응, 해커 모드 `A~F` 전용 키패드 행 + 16칸(`grid-cols-8`) 추리 메모 바 + 물리 키보드 `A~F` 입력 지원 및 SEO 가이드 경우의 수 표 보강
+- 4종 난이도 엔진 검증, `npx eslint src/tests/number-baseball --max-warnings=0`, `npm run build` (17/17 페이지) 통과 확인 완료
 
-### Chapter 26 — '해적으로 살아남기' 2줄 본문 리라이팅·선택지 1줄 메타 통합·역사 노트 최하단 배치 (2026-12-01)
-- `eaEvents.json`, `worldEvents.json`, `bossEvents.json`: 전체 50종 `description`에서 장황한 선택지 복선 문장을 제거하고 `[1문장 현장 상황]\n\n[1문장 핵심 갈등]` 2줄 구조로 리라이팅, 200개 `choice.text`를 최대 27자 한 줄 행동으로 압축
-- `pirateData.ts` & `PirateSurvivalGame.tsx`: `getChoiceStatPreview`를 `ChoiceRiskBadge`(`낮음`/`보통`/`높음`/`즉사 위험` 단일 표기) + `rewardText`(`핵심 보상: ...`) 구조로 개편하고 빨간 위기 알약 배지·중복 즉사 문구 제거, `whitespace-pre-line` 적용 및 `[역사 기록 노트]`를 카드 최하단(`bg-slate-800/40 text-slate-400`)으로 이동
-- `npx.cmd eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm.cmd run build` (16/16 페이지) 통과 확인
+### Chapter 29 — '숫자 야구' 고품질 3D 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 교체 (2026-12-01)
+- `src/tests/number-baseball/BaseballArtwork.tsx` 신설: 구형 3D 광택·음영과 가죽 패널 솔기 홈, 베지어 접선 기반 정밀 V형 쉐브론 겹실밥을 계산해 그리는 `ProBaseballSVG`, 원통형 나무 배트 그라데이션·나뭇결·블랙 그립 테이프·교차 엠블럼(`ProBatAndBallSVG`, `ProSingleBatSVG`) 구현
+- `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 기존 단순 도형 일러스트 제거 및 `BaseballArtwork.tsx` 전면 적용
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
+### Chapter 28 — '숫자 야구' 밝은 주간 야구장 잔디 컬러 테마 적용 (2026-12-01)
+- `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 사이버틱한 다크 네이비·네온 발광 색상을 제거하고, 주간 야구장 하늘(`sky-500`) + 잔디 그린(`#166534`~`#14532D`) + 내야 흙·파울라인 + 화이트 숫자 카드 조합의 산뜻한 스포츠 톤으로 전면 교체
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
+### Chapter 27 — '숫자 야구' 미리보기 야구공·배트 SVG & 전광판 UI/입체 키패드 고도화 (2026-12-01)
+- `src/components/GamePreview.tsx`: `number-baseball` 16:10 썸네일을 야구장 서치라이트·다이아몬드 라인 + 스윙 배트 SVG + 실밥 야구공 SVG + LED BSO 전광판 스타일로 전면 업그레이드
+- `src/tests/number-baseball/NumberBaseballGame.tsx`: 상단부를 다크 네이비 스타디움 전광판 UI(`BaseballEmblemSVG`, `BaseballSVG`, LED 입력 슬롯, 실시간 S/B/O LED 카운트 램프, 이닝 진행 트랙, 실시간 중계 콜아웃)로 고도화하고, 투구 기록과 추리 메모(`제외`/`후보`) 연동 강조, `border-b-[3px]` 입체 3D 숫자 키패드, 홈런 엠블럼 결과 모달 적용 (시스템 이모지 미사용 규칙 준수)
+- `npx eslint src/tests/number-baseball src/components/GamePreview.tsx --max-warnings=0` 및 `npm run build` (17/17 페이지) 통과 확인 완료
+
+### Chapter 26 — 9호 게임 '숫자 야구(number-baseball)' 추가 (2026-12-01)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `number-baseball` 등록 (`brain`, `hash` 아이콘, `isNew: true`), 메인 허브 카드 16:10 미리보기 및 `/test/number-baseball` 라우트 연결
+- `src/tests/number-baseball/baseballEngine.ts`: `YYYY-MM-DD` 결정론적 시드 기반 오늘의 암호(3·4자리 각각 생성) 및 무한 모드 랜덤 생성, S/B/OUT 판정, `localStorage`(`brainpick_baseball_daily_v1`) 데일리 클리어/시도 횟수 저장, 두뇌 등급(1~3회 `천재 해커`·4~6회 `예리한 명탐정`·7회+ `끈기의 승부사`) 및 정답 비공개 `🟢🟡⚪` 공유 문자열 생성 구현
+- `src/tests/number-baseball/NumberBaseballGame.tsx`: 모바일 우선 반응형 단일 화면 레이아웃, 모드/난이도 전환(3자리 쉬움 9회 / 4자리 보통 10회), `?` 규칙 안내 모달, 상단 입력 슬롯, `[회차 | 입력 숫자 | 판정 결과]` 자동 스크롤 리스트, 0~9 추리 메모 바(제외 취소선/후보 하이라이트), OS 키보드 미노출 전용 숫자 키패드(중복 입력 방지 비활성화 + 데스크톱 키보드 단축키), 결과 모달(정답 공개·시도·시간·등급·공유 토스트 `"복사되었습니다"`·다시 하기) 구현 (UI 전체 `lucide-react` SVG 아이콘 준수)
+- `src/tests/number-baseball/SEOContent.tsx`: 숫자 야구 규칙·S/B/OUT 예시·등급표·실전 공략 SEO 가이드(1,200자+) 작성
+- `npx eslint src/tests/number-baseball src/data/tests.ts src/components/TestIcon.tsx src/components/GamePreview.tsx "src/app/test/[slug]/page.tsx" --max-warnings=0`, `npm run build` (17/17 페이지), 엔진 로직 검증 및 실서버 200 OK 확인 완료
 
 ### Chapter 25 — '해적으로 살아남기' 50종 본문 4선택지 복선 연결·역사 노트 75자 압축·위기 보정 툴팁·휴식/후퇴 스탯 일관성 (2026-12-01)
 - `eaEvents.json`(15종), `worldEvents.json`(25종), `bossEvents.json`(10종): 전체 50종 `description`을 각 4개 선택지(직접 돌파·거래/매각·뇌물/협상·정비/후퇴)의 복선이 담긴 3~4문장으로 전면 리라이팅, 전체 `historyNote` 공백 포함 75자 이내(`maxHist: 75`) 1~2문장으로 압축, 단순 휴식·보급·정비·후퇴·회피·탈출 선택지의 `great_success`/`success` `gold` 증가분을 `0`으로 교정해 `hp`/`hull`/`loyalty` 보상과 텍스트 일치화

@@ -102,4 +102,13 @@ export const tests: TestInfo[] = [
     icon: 'hash',
     isNew: true,
   },
+  {
+    id: 'last-frequency',
+    slug: 'last-frequency',
+    title: '마지막 주파수 (Last Frequency)',
+    description: '핵전쟁 폐허 속 끊어진 가족의 목소리를 라디오 주파수로 추적하는 목탄화 생존 전략 게임',
+    category: 'personality',
+    icon: 'radio',
+    isNew: true,
+  },
 ];

@@ -5,6 +5,7 @@ import { tests, categories } from '@/data/tests';
 import AdBanner from '@/components/AdBanner';
 import RecommendedTests from '@/components/RecommendedTests';
 import GamePreview from '@/components/GamePreview';
+import FreshGameWrapper from '@/components/FreshGameWrapper';
 import VisualMemoryGame from '@/tests/visual-memory/VisualMemoryGame';
 import VisualMemorySEO from '@/tests/visual-memory/SEOContent';
 import BrainAgeGame from '@/tests/brain-age/BrainAgeGame';
@@ -109,7 +110,9 @@ export default async function TestPage({
 
         {/* 게임 영역 */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4 sm:p-6 mb-8">
-          <GameComponent />
+          <FreshGameWrapper slug={slug}>
+            <GameComponent />
+          </FreshGameWrapper>
         </section>
 
         {/* 중단 광고 영역 */}

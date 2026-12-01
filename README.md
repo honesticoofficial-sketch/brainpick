@@ -36,6 +36,7 @@ src/
 │   ├── TestCard.tsx            # 개별 테스트 카드 (HOT/NEW 뱃지, 아이콘)
 │   ├── AdBanner.tsx            # 애드센스 배너 예약 공간 (top 90px / mid 250px)
 │   ├── RecommendedTests.tsx    # 하단 다른 테스트 추천 영역
+│   ├── FreshGameWrapper.tsx    # 뒤로가기/이탈 후 재진입 시 게임 상태 강제 초기화 래퍼
 │   └── ResultCard.tsx          # 공통 결과 카드 (인스타 이미지 저장 + 공유 문구 복사 + 토스트)
 ├── data/
 │   └── tests.ts                # ⭐ 테스트 메타데이터 중앙 관리 배열
@@ -70,6 +71,12 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 12 (2026-12-01) — 모든 게임 뒤로가기·이탈 후 재진입 시 처음부터 재시작 처리
+- `src/components/FreshGameWrapper.tsx` 신설 및 `src/app/test/[slug]/page.tsx` 적용:
+  - Next.js 16 `<Activity>` 라우터 캐시 및 브라우저 `bfcache`(`pagehide`/`pageshow`) 환경에서 뒤로가기·페이지 이탈 후 재진입 시 게임이 멈춘 상태 그대로 남아있지 않고 항상 `key`를 갱신해 처음부터 새로 시작되도록 처리
+- `src/tests/connections/ConnectionsGame.tsx`:
+  - 재진입 시 이전 진행 상태가 복원되지 않도록 중간 `localStorage` 자동 복원 제거
 
 ### Chapter 11 (2026-12-01) — 4호 게임 '한국어 커넥션즈(connections)' 추가
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:

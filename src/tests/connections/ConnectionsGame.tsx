@@ -33,14 +33,6 @@ import {
 
 const MAX_MISTAKES = 4;
 
-interface SavedGameState {
-  solvedDifficulties: ConnectionsDifficulty[];
-  mistakesUsed: number;
-  attempts: string[][];
-  remainingWords: string[];
-  status: 'playing' | 'won' | 'lost';
-}
-
 function getAllWords(puzzle: ConnectionsPuzzle): string[] {
   return puzzle.groups.flatMap((g) => [...g.words]);
 }
@@ -94,16 +86,13 @@ export default function ConnectionsGame() {
     (
       targetDateKey: string,
       targetPracticeIdx: number | null,
-      options: { forceFresh?: boolean; randomOrder?: boolean } = {}
+      options: { randomOrder?: boolean } = {}
     ) => {
-      const { forceFresh = false, randomOrder = false } = options;
+      const { randomOrder = false } = options;
       const daily = targetPracticeIdx === null;
       const targetPuzzle = daily
         ? getDailyPuzzleInfo(targetDateKey).puzzle
         : PUZZLES[targetPracticeIdx];
-      const targetStorageKey = daily
-        ? `brainpick_connections_daily_${targetDateKey}`
-        : null;
 
       dateKeyRef.current = targetDateKey;
       practiceIndexRef.current = targetPracticeIdx;
@@ -112,29 +101,6 @@ export default function ConnectionsGame() {
       setSelectedWords([]);
       setShakeWords([]);
       setCopied(false);
-
-      if (!forceFresh && targetStorageKey) {
-        try {
-          const raw = localStorage.getItem(targetStorageKey);
-          if (raw) {
-            const parsed = JSON.parse(raw) as SavedGameState;
-            const allWords = new Set(getAllWords(targetPuzzle));
-            const validRemaining =
-              Array.isArray(parsed.remainingWords) &&
-              parsed.remainingWords.every((w) => allWords.has(w));
-            if (validRemaining) {
-              setSolvedDifficulties(parsed.solvedDifficulties || []);
-              setMistakesUsed(parsed.mistakesUsed || 0);
-              setAttempts(parsed.attempts || []);
-              setRemainingWords(parsed.remainingWords);
-              setStatus(parsed.status || 'playing');
-              return;
-            }
-          }
-        } catch {
-          // ignore corrupted storage
-        }
-      }
 
       const seed = daily
         ? `daily-${targetDateKey}-${targetPuzzle.id}`
@@ -190,36 +156,6 @@ export default function ConnectionsGame() {
   const activePuzzle: ConnectionsPuzzle | null = isDaily
     ? activeDailyInfo?.puzzle ?? null
     : PUZZLES[practiceIndex];
-
-  const storageKey =
-    isDaily && dateKey ? `brainpick_connections_daily_${dateKey}` : null;
-
-  // 데일리 진행 상태 자동 저장
-  useEffect(() => {
-    if (!storageKey || !activePuzzle || (remainingWords.length === 0 && status === 'playing')) {
-      return;
-    }
-    try {
-      const payload: SavedGameState = {
-        solvedDifficulties,
-        mistakesUsed,
-        attempts,
-        remainingWords,
-        status,
-      };
-      localStorage.setItem(storageKey, JSON.stringify(payload));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [
-    storageKey,
-    activePuzzle,
-    solvedDifficulties,
-    mistakesUsed,
-    attempts,
-    remainingWords,
-    status,
-  ]);
 
   const toggleWord = (word: string) => {
     if (status !== 'playing') return;
@@ -319,15 +255,7 @@ export default function ConnectionsGame() {
 
   const handleResetGame = () => {
     if (!activePuzzle || !dateKey) return;
-    if (storageKey) {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {
-        // ignore
-      }
-    }
     applyPuzzleState(dateKey, practiceIndex, {
-      forceFresh: true,
       randomOrder: true,
     });
   };

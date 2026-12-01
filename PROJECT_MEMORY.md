@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 12 — 모든 게임 뒤로가기·재진입 시 처음부터 초기화 적용 (2026-12-01)
+- `src/components/FreshGameWrapper.tsx` 신설 및 `src/app/test/[slug]/page.tsx`에서 `<GameComponent />` 감싸기 적용:
+  - Next.js 16 `cacheComponents` (`<Activity mode="hidden">`) 및 브라우저 `bfcache`(`pagehide` / `pageshow` `persisted`)로 인한 상태 보존을 해제하여, 모든 게임(시각 기억력, 뇌 나이, 스도쿠, 커넥션즈)에서 나갔다 다시 들어오면 항상 초기 상태로 리셋되도록 수정
+- `src/tests/connections/ConnectionsGame.tsx`: 중간 진행 `localStorage` 저장/복원을 제거하여 재진입 시 처음부터 다시 시작되도록 통일
+- `npx eslint` 및 `npm run build` 통과 확인 완료
+
 ### Chapter 11 — 4호 게임 '한국어 커넥션즈(connections)' 추가 (2026-12-01)
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `connections` 등록 (`brain`, `isNew: true`), `layers`/`grid` SVG 아이콘 및 16:10 미니 프리뷰 추가
 - `src/tests/connections/puzzles.json`: 동음이의어·연상 함정·회문·숫자 말장난을 포함한 7일 치 한국어 문제 세트 JSON 내장

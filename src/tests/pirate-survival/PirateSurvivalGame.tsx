@@ -28,11 +28,13 @@ import {
   Trophy,
   Lock,
   Crown,
+  History,
 } from 'lucide-react';
 import PirateSceneSVG from './PirateSceneSVG';
 import ShipIllustration from './ShipIllustration';
 import WeaponIllustration from './WeaponIllustration';
 import AchievementEncyclopediaModal from './AchievementEncyclopediaModal';
+import VoyageReplayModal, { type VoyageLogEntry } from './VoyageReplayModal';
 import {
   SEA_REGIONS,
   PIRATE_BACKGROUNDS,
@@ -149,6 +151,7 @@ export default function PirateSurvivalGame() {
     text?: string;
   } | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [voyageLogs, setVoyageLogs] = useState<VoyageLogEntry[]>([]);
   const [ending, setEnding] = useState<PirateEndingResult | null>(null);
 
   // 타격감(Juice)
@@ -162,6 +165,7 @@ export default function PirateSurvivalGame() {
   const [encyclopedia, setEncyclopedia] =
     useState<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
   const [showEncyclopedia, setShowEncyclopedia] = useState(false);
+  const [showReplayModal, setShowReplayModal] = useState(false);
   const [mobileUpgradeOpen, setMobileUpgradeOpen] = useState(false);
   const [runMissions, setRunMissions] = useState<HiddenMissionSpec[]>([]);
   const [missionChanceBonus, setMissionChanceBonus] = useState(0);
@@ -177,6 +181,7 @@ export default function PirateSurvivalGame() {
   const usedIdsRef = useRef<Set<string>>(new Set());
   const lastBossTurnRef = useRef<number | null>(null);
   const heavyDamageCountRef = useRef(0);
+  const highRiskStreakRef = useRef(0);
   const bossVictoriesRef = useRef(0);
   const runMissionsRef = useRef<Set<HiddenMissionId>>(new Set());
   const encyclopediaRef = useRef<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
@@ -260,10 +265,14 @@ export default function PirateSurvivalGame() {
       loyalty: number;
       infamy: number;
       heavyDamageCount: number;
+      firstTurnGreatSuccess?: boolean;
+      highRiskStreak?: number;
       bossGreatSuccess?: boolean;
       died?: boolean;
       isGloryClear?: boolean;
     }) => {
+      if (snap.died || snap.isGloryClear) return;
+
       let curGold = snap.gold;
       let curHp = snap.hp;
       let curHull = snap.hull;
@@ -283,87 +292,95 @@ export default function PirateSurvivalGame() {
         return spec;
       };
 
-      if (snap.died && snap.turn === 1) {
-        checkUnlock('short_life');
+      const upgradeShipOne = () => {
+        if (curShip < 20) {
+          const oldMax = getShipSpec(curShip).maxHull;
+          curShip += 1;
+          const newMax = getShipSpec(curShip).maxHull;
+          curHull = clampStat(curHull + (newMax - oldMax), newMax);
+        }
+      };
+
+      if (snap.firstTurnGreatSuccess) {
+        if (checkUnlock('first_miracle')) {
+          curGold += 100;
+          curLoyalty = clampStat(curLoyalty + 15, 100);
+        }
       }
-      if (!snap.died && (curHp <= 5 || curHull <= 5)) {
+      if (curHp <= 5 || curHull <= 5) {
         if (checkUnlock('close_call')) {
           curGold += 150;
           curHp = clampStat(curHp + 25, 100);
         }
       }
-      if (!snap.died && snap.heavyDamageCount >= 3) {
+      if (snap.heavyDamageCount >= 3) {
         if (checkUnlock('immortal')) {
           curHp = clampStat(curHp + 35, 100);
           curHull = clampStat(curHull + 20, getShipSpec(curShip).maxHull);
         }
       }
-      if (!snap.died && curLoyalty >= 100) {
+      if (curLoyalty >= 100) {
         if (checkUnlock('saint_captain')) {
           curGold += 120;
           bonusChanceAdded += 5;
         }
       }
-      if (!snap.died && snap.turn >= 10 && curInfamy <= 0) {
+      if (snap.turn >= 10 && curInfamy <= 0) {
         if (checkUnlock('pacifist')) {
           curGold += 200;
           curLoyalty = clampStat(curLoyalty + 25, 100);
         }
       }
-      if (!snap.died && curGold >= 1000) {
+      if ((snap.highRiskStreak ?? 0) >= 2) {
+        if (checkUnlock('gambler_comeback')) {
+          upgradeShipOne();
+          if (curWeapon < 10) curWeapon += 1;
+        }
+      }
+      if (curGold >= 1000) {
         if (checkUnlock('tycoon')) {
-          if (curShip < 20) {
-            const oldMax = getShipSpec(curShip).maxHull;
-            curShip += 1;
-            const newMax = getShipSpec(curShip).maxHull;
-            curHull = clampStat(curHull + (newMax - oldMax), newMax);
-          }
+          upgradeShipOne();
           curLoyalty = clampStat(curLoyalty + 20, 100);
         }
       }
-      if (!snap.died && curInfamy >= 300) {
+      if (curInfamy >= 300) {
         if (checkUnlock('hell_return')) {
           if (curWeapon < 10) curWeapon += 1;
           curGold += 250;
         }
       }
-      if (!snap.died && curShip >= 15 && curWeapon >= 7) {
+      if (curShip >= 15 && curWeapon >= 7) {
         if (checkUnlock('invincible_fleet')) {
           curHp = 100;
           curHull = getShipSpec(curShip).maxHull;
           curGold += 300;
         }
       }
-      if (!snap.died && snap.bossGreatSuccess) {
+      if (snap.bossGreatSuccess) {
         if (checkUnlock('boss_slayer')) {
           curWeapon = Math.min(10, curWeapon + 2);
           curInfamy += 50;
         }
       }
-      if (snap.isGloryClear) {
-        checkUnlock('pirate_king_qual');
-      }
 
       if (unlockedNow.length === 0) return;
 
-      if (!snap.died && !snap.isGloryClear) {
-        if (curGold !== snap.gold) setGold(curGold);
-        if (curHp !== snap.hp) setHp(curHp);
-        if (curHull !== snap.hull) setHull(curHull);
-        if (curShip !== snap.shipLevel) {
-          setShipLevel(curShip);
-          setShipUpFlash(true);
-          timersRef.current.push(setTimeout(() => setShipUpFlash(false), 900));
-        }
-        if (curWeapon !== snap.weaponLevel) {
-          setWeaponLevel(curWeapon);
-          setWeaponUpFlash(true);
-          timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
-        }
-        if (curLoyalty !== snap.loyalty) setLoyalty(curLoyalty);
-        if (curInfamy !== snap.infamy) setInfamy(curInfamy);
-        if (bonusChanceAdded > 0) setMissionChanceBonus((prev) => prev + bonusChanceAdded);
+      if (curGold !== snap.gold) setGold(curGold);
+      if (curHp !== snap.hp) setHp(curHp);
+      if (curHull !== snap.hull) setHull(curHull);
+      if (curShip !== snap.shipLevel) {
+        setShipLevel(curShip);
+        setShipUpFlash(true);
+        timersRef.current.push(setTimeout(() => setShipUpFlash(false), 900));
       }
+      if (curWeapon !== snap.weaponLevel) {
+        setWeaponLevel(curWeapon);
+        setWeaponUpFlash(true);
+        timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
+      }
+      if (curLoyalty !== snap.loyalty) setLoyalty(curLoyalty);
+      if (curInfamy !== snap.infamy) setInfamy(curInfamy);
+      if (bonusChanceAdded > 0) setMissionChanceBonus((prev) => prev + bonusChanceAdded);
 
       setRunMissions((prev) => [...prev, ...unlockedNow]);
       updateEncyclopediaData((prev) => {
@@ -397,7 +414,7 @@ export default function PirateSurvivalGame() {
   // 출항 슬롯머신 뽑기
   const startVoyageRoll = () => {
     clearAllTimers();
-    const setup = generateInitialSetup(encyclopediaRef.current);
+    const setup = generateInitialSetup();
 
     setPhase('rolling');
     setSlotStep(0);
@@ -405,6 +422,8 @@ export default function PirateSurvivalGame() {
     setWeaponLevel(setup.weaponLevel);
     setArtifacts([]);
     setLogs([]);
+    setVoyageLogs([]);
+    setShowReplayModal(false);
     setOutcome(null);
     setDeathReason(null);
     setEnding(null);
@@ -422,6 +441,7 @@ export default function PirateSurvivalGame() {
     usedIdsRef.current = new Set();
     lastBossTurnRef.current = null;
     heavyDamageCountRef.current = 0;
+    highRiskStreakRef.current = 0;
     bossVictoriesRef.current = 0;
     runMissionsRef.current = new Set();
 
@@ -629,6 +649,11 @@ export default function PirateSurvivalGame() {
     setSelectedChoiceText(choice.text);
     setIsRollingDice(true);
 
+    const preSpentGold =
+      choice.requirement?.consume && choice.requirement.stat === 'gold'
+        ? choice.requirement.min
+        : 0;
+
     const rollTimer = setTimeout(() => {
       const rolled = rollChoiceOutcome(
         choice,
@@ -651,10 +676,20 @@ export default function PirateSurvivalGame() {
         }
       );
 
-      setOutcome(rolled);
-      setIsRollingDice(false);
+      const isHighRiskChoice = /높음|극한/.test(choice.riskLevel);
+      if (
+        isHighRiskChoice &&
+        (rolled.tier === 'great_success' || rolled.tier === 'success')
+      ) {
+        highRiskStreakRef.current += 1;
+      } else {
+        highRiskStreakRef.current = 0;
+      }
 
       if (rolled.tier === 'instant_death' && rolled.deathDetail) {
+        if (preSpentGold > 0) setGold(Math.max(0, gold - preSpentGold));
+        setOutcome(rolled);
+        setIsRollingDice(false);
         triggerJuice('damage');
         setDeathReason({
           type: 'instant_death',
@@ -669,24 +704,42 @@ export default function PirateSurvivalGame() {
             text: rolled.deathDetail?.text || '',
           },
         ]);
-        evaluateAndApplyMissions({
-          turn,
-          gold,
-          hp,
-          hull,
-          shipLevel,
-          weaponLevel,
-          loyalty,
-          infamy,
-          heavyDamageCount: heavyDamageCountRef.current,
-          died: true,
-        });
+        setVoyageLogs((prev) => [
+          ...prev,
+          {
+            turn,
+            age,
+            title: currentEvent.title,
+            era: currentEvent.era,
+            sceneType: currentEvent.sceneType,
+            isBoss: Boolean(currentEvent.isBoss),
+            eventId: currentEvent.id,
+            shipLevel,
+            choiceText: choice.text,
+            tier: rolled.tier,
+            tierLabel: rolled.tierLabel,
+            outcomeText: rolled.deathDetail?.text || '',
+            deathSummary: `즉사 판정: ${rolled.deathDetail?.deathReason || ''}`,
+          },
+        ]);
         return;
       }
 
       if (rolled.survivalDetail) {
         const eff = rolled.survivalDetail.effects;
-        const nextGold = gold + eff.gold;
+        const effectiveGoldDelta = eff.gold - preSpentGold;
+        const displayEffects = { ...eff, gold: effectiveGoldDelta };
+        const displayRolled: RolledChoiceResult = {
+          ...rolled,
+          survivalDetail: {
+            ...rolled.survivalDetail,
+            effects: displayEffects,
+          },
+        };
+        setOutcome(displayRolled);
+        setIsRollingDice(false);
+
+        const nextGold = Math.max(0, gold + effectiveGoldDelta);
         const nextHp = clampStat(hp + eff.hp, 100);
         let nextWeaponLevel = weaponLevel;
         const nextHull = clampStat(hull + eff.hull, maxHull);
@@ -738,23 +791,48 @@ export default function PirateSurvivalGame() {
         ]);
 
         let diedNow = false;
+        let deathSummaryText: string | undefined;
         if (nextHp <= 0) {
           diedNow = true;
+          deathSummaryText = '선장 체력(HP)이 0이 되어 쓰러졌습니다!';
           triggerJuice('damage');
           setDeathReason({ type: 'hp' });
         } else if (nextHull <= 0) {
           diedNow = true;
+          deathSummaryText = '함선 내구도가 0이 되어 침몰했습니다!';
           triggerJuice('damage');
           setDeathReason({ type: 'hull' });
         } else if (nextLoyalty <= 0) {
           diedNow = true;
+          deathSummaryText = '선원 충성도가 0이 되어 반란으로 처형되었습니다!';
           triggerJuice('damage');
           setDeathReason({ type: 'loyalty' });
         } else if (nextGold <= 0) {
           diedNow = true;
+          deathSummaryText = '은화가 바닥나 파산 체포되었습니다!';
           triggerJuice('damage');
           setDeathReason({ type: 'gold' });
         }
+
+        setVoyageLogs((prev) => [
+          ...prev,
+          {
+            turn,
+            age,
+            title: currentEvent.title,
+            era: currentEvent.era,
+            sceneType: currentEvent.sceneType,
+            isBoss: Boolean(currentEvent.isBoss),
+            eventId: currentEvent.id,
+            shipLevel,
+            choiceText: choice.text,
+            tier: rolled.tier,
+            tierLabel: rolled.tierLabel,
+            outcomeText: rolled.survivalDetail?.text || '',
+            effects: displayEffects,
+            deathSummary: deathSummaryText,
+          },
+        ]);
 
         evaluateAndApplyMissions({
           turn,
@@ -766,6 +844,8 @@ export default function PirateSurvivalGame() {
           loyalty: nextLoyalty,
           infamy: nextInfamy,
           heavyDamageCount: heavyDamageCountRef.current,
+          firstTurnGreatSuccess: turn === 1 && rolled.tier === 'great_success',
+          highRiskStreak: highRiskStreakRef.current,
           bossGreatSuccess:
             Boolean(currentEvent.isBoss) && rolled.tier === 'great_success',
           died: diedNow,
@@ -925,17 +1005,17 @@ export default function PirateSurvivalGame() {
     <>
       <div
         className={`grid grid-cols-2 gap-1.5 ${
-          compactRow ? 'mb-2' : 'mb-2.5'
+          compactRow ? 'mb-1.5' : 'mb-2'
         }`}
       >
         <div
-          className={`rounded-xl bg-[#1E293B] border px-2 py-1.5 flex items-center gap-2 transition-all duration-300 ${
+          className={`rounded-xl bg-[#1E293B] border px-2 py-1 flex items-center gap-2 transition-all duration-300 ${
             shipUpFlash
               ? 'border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_18px_rgba(251,191,36,0.45)] animate-pulse'
               : 'border-slate-700/80'
           }`}
         >
-          <div className="w-12 sm:w-14 shrink-0">
+          <div className="w-11 sm:w-12 shrink-0">
             <ShipIllustration
               level={shipLevel}
               sailStyle={background.sailStyle}
@@ -954,13 +1034,13 @@ export default function PirateSurvivalGame() {
         </div>
 
         <div
-          className={`rounded-xl bg-[#1E293B] border px-2 py-1.5 flex items-center gap-2 transition-all duration-300 ${
+          className={`rounded-xl bg-[#1E293B] border px-2 py-1 flex items-center gap-2 transition-all duration-300 ${
             weaponUpFlash
               ? 'border-rose-400 ring-2 ring-rose-400/70 shadow-[0_0_18px_rgba(244,63,94,0.45)] animate-pulse'
               : 'border-slate-700/80'
           }`}
         >
-          <div className="w-9 sm:w-10 shrink-0">
+          <div className="w-8 sm:w-9 shrink-0">
             <WeaponIllustration level={weaponLevel} className="w-full h-auto" />
           </div>
           <div className="min-w-0">
@@ -983,7 +1063,7 @@ export default function PirateSurvivalGame() {
           type="button"
           onClick={handleRepairHull}
           disabled={gold < 30 || hull >= maxHull || isRollingDice}
-          className="p-2 rounded-xl border border-sky-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+          className="px-2 py-1.5 rounded-xl border border-sky-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-extrabold text-sky-300 flex items-center gap-1">
             <Shield className="w-3 h-3 shrink-0" />
@@ -1000,7 +1080,7 @@ export default function PirateSurvivalGame() {
           disabled={
             gold < 25 || (loyalty >= 100 && hp >= 100) || isRollingDice
           }
-          className="p-2 rounded-xl border border-emerald-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+          className="px-2 py-1.5 rounded-xl border border-emerald-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-extrabold text-emerald-300 flex items-center gap-1">
             <Users className="w-3 h-3 shrink-0" />
@@ -1017,7 +1097,7 @@ export default function PirateSurvivalGame() {
           disabled={
             shipLevel >= 20 || gold < shipSpec.upgradeCost || isRollingDice
           }
-          className="p-2 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+          className="px-2 py-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-extrabold text-amber-300 flex items-center gap-1">
             <ArrowUpCircle className="w-3 h-3 shrink-0" />
@@ -1038,7 +1118,7 @@ export default function PirateSurvivalGame() {
           disabled={
             weaponLevel >= 10 || gold < weaponSpec.upgradeCost || isRollingDice
           }
-          className="p-2 rounded-xl border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+          className="px-2 py-1.5 rounded-xl border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-extrabold text-rose-300 flex items-center gap-1">
             <Swords className="w-3 h-3 shrink-0" />
@@ -1055,7 +1135,7 @@ export default function PirateSurvivalGame() {
       </div>
 
       {artifacts.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap mt-2 pt-1.5 border-t border-slate-700/70">
+        <div className="flex items-center gap-1.5 flex-wrap mt-1.5 pt-1 border-t border-slate-700/70">
           <span className="text-[10px] font-bold text-slate-400">보물:</span>
           {artifacts.map((a) => (
             <span
@@ -1099,73 +1179,73 @@ export default function PirateSurvivalGame() {
                 [히든 미션 달성!] &apos;{missionBanner.title}&apos;
               </div>
               <div className="text-[11px] font-bold text-slate-900 mt-0.5 leading-snug">
-                보상: {missionBanner.rewardText}
+                즉시 보상: {missionBanner.rewardText}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ===== 1. 시작 화면 ===== */}
+      {/* ===== 1. 일체형 다크 히어로 시작 화면 ===== */}
       {phase === 'idle' && (
-        <div className="max-w-4xl mx-auto w-full py-2 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-fade-in-up">
-          <div className="lg:col-span-7">
-            <PirateSceneSVG
-              sceneType="voyage"
-              regionId="ea"
-              shipLevel={9}
-              sailStyle="pirate"
-            />
-          </div>
+        <div className="max-w-5xl mx-auto w-full py-2 animate-fade-in-up">
+          <div className="bg-[#0B1120] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-7 relative min-h-[28dvh] lg:min-h-[380px] overflow-hidden">
+              <PirateSceneSVG
+                sceneType="voyage"
+                regionId="ea"
+                shipLevel={9}
+                sailStyle="pirate"
+                noFrame
+                className="w-full h-[28dvh] min-h-[195px] lg:h-full"
+              />
+              {/* 일러스트 우측 경계 그라데이션 페이드 (PC) & 하단 페이드 (모바일) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-24 bg-gradient-to-r from-transparent to-[#0B1120] z-30"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none lg:hidden absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#0B1120] z-30"
+              />
+            </div>
 
-          <div className="mt-4 lg:mt-0 lg:col-span-5 bg-[#111827] text-[#F1F5F9] rounded-2xl p-5 sm:p-6 border border-slate-700/80 shadow-lg text-center lg:text-left">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold mb-3">
-              <Anchor className="w-3.5 h-3.5" />
-              하드코어 세계사 해양 생존 · 육성 RPG
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-[#FFFFFF] mb-2.5 tracking-tight">
-              배와 무기를 키워 거친 바다에서 살아남아라
-            </h2>
-            <p className="text-[#F1F5F9]/90 text-[14.5px] lg:text-base leading-relaxed mb-4">
-              20단계 함선 개조와 10단계 무기 강화, 히든 미션 10종과 4대 엔딩에 도전하세요!
-            </p>
-
-            {(encyclopedia.missions.short_life ||
-              encyclopedia.missions.pirate_king_qual) && (
-              <div className="mb-4 px-3 py-2 rounded-xl bg-[#1E293B] border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center lg:justify-start gap-1.5 flex-wrap">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span>영구 계승:</span>
-                {encyclopedia.missions.short_life && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px]">
-                    단명왕 (은화+120 · 체력+15)
-                  </span>
-                )}
-                {encyclopedia.missions.pirate_king_qual && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px]">
-                    해적왕 자격 (함선Lv.3 · 무기Lv.2)
-                  </span>
-                )}
+            <div className="lg:col-span-5 flex flex-col justify-center p-6 sm:p-8 text-center lg:text-left bg-[#0B1120] text-[#F1F5F9]">
+              <div className="flex justify-center lg:justify-start mb-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 text-xs font-extrabold">
+                  <Anchor className="w-3.5 h-3.5" />
+                  세계사 해양 생존 · 육성 RPG
+                </span>
               </div>
-            )}
 
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={startVoyageRoll}
-                className="w-full px-8 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Compass className="w-5 h-5" />
-                출항하기
-              </button>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#FFFFFF] mb-3 tracking-tight">
+                해적으로 살아남기
+              </h2>
 
-              <button
-                type="button"
-                onClick={() => setShowEncyclopedia(true)}
-                className="w-full px-5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-700 border border-amber-500/45 text-amber-300 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Trophy className="w-4 h-4" />
-                해적 연대기 · 전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total} · {encycloProgress.percent}%)
-              </button>
+              <p className="text-[#F1F5F9]/85 text-sm sm:text-[15px] leading-relaxed mb-6">
+                20단계 함선 개조와 10단계 무기 강화로 칠대양을 정복하세요.
+                <br className="hidden sm:inline" /> 매 턴의 선택이 생사를 가르는 하드코어 해상 로그라이크!
+              </p>
+
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={startVoyageRoll}
+                  className="w-full px-8 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Compass className="w-5 h-5" />
+                  출항하기
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowEncyclopedia(true)}
+                  className="w-full px-5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-700 border border-amber-500/45 text-amber-300 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Trophy className="w-4 h-4" />
+                  해적 연대기 · 전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total} · {encycloProgress.percent}%)
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1360,13 +1440,13 @@ export default function PirateSurvivalGame() {
         </div>
       )}
 
-      {/* ===== 3. 본 게임 항해 진행 (PC 좌우 2단 100dvh / 모바일 노스크롤 컴팩트) ===== */}
+      {/* ===== 3. 본 게임 항해 진행 (비전체화면 PC 700~850px / 모바일 100dvh 무잘림) ===== */}
       {phase === 'playing' && currentEvent && (
-        <div className="lg:h-[calc(100dvh-72px)] lg:grid lg:grid-cols-12 lg:gap-5 flex flex-col gap-2">
-          {/* 왼쪽 영역 (7컬럼): 장면 일러스트(~62%) + 5대 스탯 1줄 + 육성 패널 */}
+        <div className="lg:h-[calc(100dvh-72px)] lg:max-h-[820px] lg:min-h-[560px] lg:overflow-hidden lg:grid lg:grid-cols-12 lg:gap-4 flex flex-col gap-2">
+          {/* 왼쪽 영역 (7컬럼): 가변 장면 일러스트 + 5대 스탯 1줄 + 컴팩트 육성 패널 */}
           <div className="lg:col-span-7 flex flex-col gap-2 lg:h-full lg:min-h-0">
             {/* 3-1. 장면 뷰어 */}
-            <div className="relative lg:flex-[62_1_0%] lg:min-h-0">
+            <div className="relative lg:flex-1 lg:min-h-[160px] w-full">
               <PirateSceneSVG
                 sceneType={currentEvent.sceneType}
                 regionId={region.id}
@@ -1374,7 +1454,7 @@ export default function PirateSurvivalGame() {
                 sailStyle={background.sailStyle}
                 isBoss={Boolean(currentEvent.isBoss)}
                 eventId={currentEvent.id}
-                className="w-full h-[23dvh] min-h-[164px] lg:h-full"
+                className="w-full h-[22dvh] min-h-[155px] lg:h-full"
               />
               <div className="absolute top-2 left-2 right-2 z-30 flex items-center justify-between gap-1.5 flex-wrap pointer-events-none">
                 <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-extrabold">
@@ -1453,8 +1533,8 @@ export default function PirateSurvivalGame() {
 
             {/* 3-3A. PC 전용 고정 가로형 [장비 및 함선 육성] 패널 */}
             {!deathReason && (
-              <div className="hidden lg:block shrink-0 bg-[#111827] rounded-2xl border border-slate-700/90 p-3 text-[#F1F5F9]">
-                <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <div className="hidden lg:block shrink-0 bg-[#111827] rounded-2xl border border-slate-700/90 p-2.5 text-[#F1F5F9]">
+                <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                   <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                     <Wrench className="w-3.5 h-3.5" />
                     장비 및 함선 육성
@@ -1468,7 +1548,7 @@ export default function PirateSurvivalGame() {
                         type="button"
                         onClick={() => finishWithReason('retired')}
                         disabled={isRollingDice}
-                        className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center gap-1 cursor-pointer animate-pulse"
+                        className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center gap-1 cursor-pointer animate-pulse"
                         title={eligibleCrown.title}
                       >
                         <Crown className="w-3.5 h-3.5 shrink-0" />
@@ -1484,7 +1564,7 @@ export default function PirateSurvivalGame() {
             {/* 3-3B. 모바일 전용 접이식 1줄 액션 바 */}
             {!deathReason && (
               <div className="lg:hidden bg-[#111827] rounded-xl border border-slate-700/90 text-[#F1F5F9] overflow-hidden">
-                <div className="flex items-center justify-between gap-1.5 px-3 py-2">
+                <div className="flex items-center justify-between gap-1.5 px-3 py-1.5">
                   <button
                     type="button"
                     onClick={() => setMobileUpgradeOpen((o) => !o)}
@@ -1493,7 +1573,7 @@ export default function PirateSurvivalGame() {
                     <span className="text-[11.5px] font-extrabold text-amber-300 flex items-center gap-1.5 truncate">
                       <Wrench className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">
-                        선단 정비 · 강화 [Lv.{shipLevel} / 무기Lv.{weaponLevel}]
+                        선단 정비 및 강화 열기 [함선Lv.{shipLevel} · 무기Lv.{weaponLevel}]
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300 shrink-0">
@@ -1529,9 +1609,9 @@ export default function PirateSurvivalGame() {
           </div>
 
           {/* 오른쪽 영역 (5컬럼): 스토리 본문 + 역사 노트 + 선택지 */}
-          <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto lg:pr-1 space-y-2.5">
+          <div className="lg:col-span-5 flex flex-col lg:h-full lg:justify-between lg:overflow-y-auto lg:pr-1 space-y-2">
             <div
-              className={`bg-[#111827] text-[#F1F5F9] rounded-2xl p-3.5 sm:p-4 lg:p-5 space-y-3 transition-all duration-300 ${
+              className={`bg-[#111827] text-[#F1F5F9] rounded-2xl p-3.5 sm:p-4 space-y-2.5 transition-all duration-300 ${
                 goldGlow
                   ? 'border-2 border-amber-400 ring-4 ring-amber-400/45 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
                   : currentEvent.isBoss
@@ -1540,7 +1620,7 @@ export default function PirateSurvivalGame() {
               }`}
             >
               {currentEvent.isBoss && (
-                <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 border border-amber-300/70 text-white text-xs font-black tracking-wide shadow-md">
+                <div className="flex items-center justify-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 border border-amber-300/70 text-white text-xs font-black tracking-wide shadow-md">
                   <Flame className="w-4 h-4 text-amber-200 shrink-0" />
                   [대함대 보스 조우 · 최고 위험 경보]
                 </div>
@@ -1557,16 +1637,16 @@ export default function PirateSurvivalGame() {
                     </span>
                   )}
                 </div>
-                <h3 className="text-base sm:text-lg lg:text-xl font-black text-[#FFFFFF] leading-snug mb-2">
+                <h3 className="text-base sm:text-lg font-black text-[#FFFFFF] leading-snug mb-1.5">
                   {currentEvent.title}
                 </h3>
-                <p className="text-[14.5px] lg:text-base text-[#F1F5F9] leading-relaxed">
+                <p className="text-[14px] lg:text-[14.5px] text-[#F1F5F9] leading-relaxed">
                   {currentEvent.description}
                 </p>
               </div>
 
               {/* 깊이 있는 역사 기록 노트 박스 */}
-              <div className="bg-[#1E293B] border border-amber-400/35 rounded-xl p-3 text-xs lg:text-[13px] text-amber-100 leading-relaxed flex items-start gap-2">
+              <div className="bg-[#1E293B] border border-amber-400/35 rounded-xl p-2.5 text-xs text-amber-100 leading-relaxed flex items-start gap-2">
                 <BookOpen className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-amber-300 mr-1.5">
@@ -1578,7 +1658,7 @@ export default function PirateSurvivalGame() {
 
               {/* 0.6초 나침반/주사위 회전 긴장 연출 */}
               {isRollingDice && (
-                <div className="py-5 text-center">
+                <div className="py-4 text-center">
                   <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-md">
                     <Compass className="w-4 h-4 animate-spin" />
                     운명의 주사위 판정 중...
@@ -1591,7 +1671,7 @@ export default function PirateSurvivalGame() {
 
               {/* 선택지 버튼 (3~4 전략 + 조건부 잠금 + 스탯 미리보기) */}
               {!isRollingDice && !outcome && (
-                <div className="space-y-2 pt-0.5">
+                <div className="space-y-1.5 pt-0.5">
                   {currentEvent.choices.map((c, idx) => {
                     const preview = getChoiceStatPreview(c);
                     const reqCheck = checkChoiceRequirement(c, {
@@ -1606,17 +1686,17 @@ export default function PirateSurvivalGame() {
                         type="button"
                         disabled={!reqCheck.met}
                         onClick={() => handleChoose(idx)}
-                        className={`w-full text-left px-3.5 py-2.5 lg:py-3 rounded-xl border transition-all flex flex-col gap-1.5 ${
+                        className={`w-full text-left px-3 py-2 lg:py-2.5 rounded-xl border transition-all flex flex-col gap-1 ${
                           reqCheck.met
                             ? 'border-slate-600 bg-[#1E293B] hover:bg-slate-700/90 hover:border-amber-400/70 active:scale-[0.99] cursor-pointer'
                             : 'border-slate-800 bg-[#0F172A] opacity-60 cursor-not-allowed'
                         }`}
                       >
-                        <span className="text-[13.5px] lg:text-[14.5px] font-bold text-[#F1F5F9] leading-relaxed">
+                        <span className="text-[13px] lg:text-[13.5px] font-bold text-[#F1F5F9] leading-snug">
                           {c.text}
                         </span>
 
-                        <div className="flex items-center flex-wrap gap-1.5 pt-0.5">
+                        <div className="flex items-center flex-wrap gap-1.5">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getRiskBadgeClass(
                               c.riskLevel
@@ -1630,9 +1710,6 @@ export default function PirateSurvivalGame() {
                               {reqCheck.lockLabel}
                             </span>
                           )}
-                        </div>
-
-                        <div className="flex items-center flex-wrap gap-1.5">
                           <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
                             {preview.successText}
                           </span>
@@ -1871,6 +1948,17 @@ export default function PirateSurvivalGame() {
             )}
 
             <div className="flex flex-col gap-2">
+              {voyageLogs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowReplayModal(true)}
+                  className="w-full py-3 px-4 rounded-2xl bg-[#1E293B] hover:bg-slate-700 border border-amber-400/60 text-amber-300 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <History className="w-4 h-4" />
+                  지난 항해 회상하기 (총 {voyageLogs.length}턴)
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleCopyResult}
@@ -1916,6 +2004,17 @@ export default function PirateSurvivalGame() {
         isOpen={showEncyclopedia}
         onClose={() => setShowEncyclopedia(false)}
         data={encyclopedia}
+      />
+
+      {/* 지난 항해 회상하기 모달 */}
+      <VoyageReplayModal
+        isOpen={showReplayModal}
+        onClose={() => setShowReplayModal(false)}
+        logs={voyageLogs}
+        regionId={region.id}
+        sailStyle={background.sailStyle}
+        pirateFullName={pirateName.fullName}
+        endingTitle={ending?.title || '항해 기록'}
       />
 
       {/* 토스트 알림 */}

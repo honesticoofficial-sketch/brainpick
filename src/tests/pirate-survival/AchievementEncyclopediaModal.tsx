@@ -130,7 +130,7 @@ export default function AchievementEncyclopediaModal({
                   해적 연대기 · 전체 업적 & 엔딩 도감
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  달성한 미션·엔딩·사망 기록이 영구 보존됩니다.
+                  달성한 미션·엔딩·사망 기록은 도감에 수집되며, 매 항해는 공정하게 초기화됩니다.
                 </p>
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function AchievementEncyclopediaModal({
                           : 'bg-slate-900 text-slate-400'
                       }`}
                     >
-                      보상: {m.rewardText}
+                      즉시 보상: {m.rewardText}
                     </div>
                   </div>
                 );

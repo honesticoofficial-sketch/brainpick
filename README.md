@@ -76,6 +76,7 @@ src/
         ├── ShipIllustration.tsx
         ├── WeaponIllustration.tsx
         ├── AchievementEncyclopediaModal.tsx
+        ├── VoyageReplayModal.tsx
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
@@ -94,6 +95,17 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 24 (2026-12-01) — '해적으로 살아남기' 다크 히어로 시작 화면·비전체화면 무잘림 레이아웃·단판 로그라이크 미션·주점 씬 고도화·회상 앨범 모달
+- `src/tests/pirate-survival/PirateSurvivalGame.tsx`, `PirateSceneSVG.tsx`:
+  - **일체형 다크 히어로 시작 화면 (`idle`)**: 좌측 장면 + 우측 타이틀/버튼을 단일 `#0B1120 border-slate-800` 12컬럼 카드(`items-stretch`)로 통합하고 일러스트 우측 경계 그라데이션 페이드·`noFrame`·모바일 `h-[28dvh]` 적용
+  - **비전체화면 PC(`700~850px`) & 모바일 `100dvh` 노스크롤 개편**: `lg:h-[calc(100dvh-72px)] lg:max-h-[820px] lg:min-h-[560px]` 기준 좌측 가변 장면(`flex-1 min-h-[160px]`) + 슬림 스탯 + 컴팩트 정비 패널 및 모바일 접이식 정비 바(`선단 정비 및 강화 열기`) 적용
+  - **주점 선실 일러스트(`tavern`) 전면 리뉴얼**: 오크나무 판벽·천장 들보 나뭇결, 철제 테두리 오크통 2개, 흔들리는 황동 촛불 랜턴, 아치형 격자 창문 밖 밤바다/초승달/정박 함선, 보물지도·강철 단검·초·거품 럼주 머그잔·술병 렌더링
+- `src/tests/pirate-survival/pirateData.ts`, `AchievementEncyclopediaModal.tsx`, `eaEvents.json`, `worldEvents.json`, `bossEvents.json`:
+  - **단판 로그라이크 즉시 보상 미션 10종**: 영구 계승(`short_life`, `pirate_king_qual`) 제거 후 매 출항 공정 초기화 및 즉시 보상 미션 10종(`first_miracle` · `gambler_comeback` 등)과 3.5초 상단 황금 배지 알림 적용
+  - **안전 선택지 즉사 제거 & 지불 로직 일관성**: `위험도: 낮음/보통` 117건 `instant_death: null` 지정(즉사 판정은 `높음/극한/보스전` 83건 전용), 금전 지불형 선택지 `gold <= 0` 교정 및 `requirement.consume` 차감 반영
+- `src/tests/pirate-survival/VoyageReplayModal.tsx` 신설:
+  - 매 턴 장면·선택지·결과·스탯 증감을 스냅샷 기록(`voyageLogs`)하고 승리/사망 엔딩 화면 `[지난 항해 회상하기 (총 N턴)]` 버튼으로 이전/다음 턴 회상 모달 제공
 
 ### Chapter 23 (2026-12-01) — '해적으로 살아남기' PC 좌우 분할 100dvh·모바일 노스크롤·장면 일러스트·역사 노트·뇌물 로직 수정
 - `src/app/test/[slug]/page.tsx`, `PirateSurvivalGame.tsx`:

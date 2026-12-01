@@ -50,10 +50,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "관군의 유인 함정에 빠져 화약고가 유폭되면서 배와 함께 산산조각 났다.",
-            "deathReason": "절강성 앞바다 화약고 유폭으로 폭사"
-          }
+          "instant_death": null
         }
       },
       {
@@ -146,10 +143,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "왕직의 첩자가 보낸 독이 든 술잔을 마시고 항구 객잔에서 쓰러졌다.",
-            "deathReason": "밀무역 이중첩자 발각 후 연회 독살"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -199,10 +193,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "안개 속 해류에 휘말려 암초에 선체가 찢기며 바다에 수장되었다.",
-            "deathReason": "오도 열도 해무 속 암초 충돌 침몰"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -258,10 +249,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "퇴로가 차단된 채 조선 토벌대의 포위 섬멸전에 휩쓸려 목이 베였다.",
-            "deathReason": "을묘왜변 당시 조선 토벌대에게 섬멸"
-          }
+          "instant_death": null
         }
       },
       {
@@ -359,10 +347,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "협상장으로 속아 들어갔다가 매복한 관군에게 체포되어 즉결 참수되었다.",
-            "deathReason": "협상 함정에 빠져 관군에게 체포 후 참수형"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "infamy",
@@ -412,10 +397,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "난전 중 도망치던 아군 화공선과 부딪혀 불길에 휩싸여 폭사했다.",
-            "deathReason": "달량진 앞바다 후퇴 중 화공선 충돌 폭발"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -519,10 +501,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "척계광의 매복 척후병에게 발각되어 원앙진 장창에 꿰뚫려 최후를 맞았다.",
-            "deathReason": "태주 연안에서 척계광 토벌대의 원앙진에 피살"
-          }
+          "instant_death": null
         }
       },
       {
@@ -567,10 +546,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "어부의 밀고로 척계광의 원앙진 한복판에 걸려 창날에 쓰러졌다.",
-            "deathReason": "밀고로 척계광의 원앙진 포위에 걸려 전사"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -620,10 +596,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "장기간 은신 중 식수와 식량이 바닥나 열병과 갈증으로 쓰러졌다.",
-            "deathReason": "은신 중 열병과 식수 고갈로 사망"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -679,10 +652,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "호위선에서 쏜 대장군전이 선장실을 관통하면서 즉사했다.",
-            "deathReason": "조운선 호위함의 대장군전에 직격당해 사망"
-          }
+          "instant_death": null
         }
       },
       {
@@ -727,10 +697,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "조운선 선창에 숨어 있던 조선 수군 결사대의 조총 일제 사격에 벌집이 되었다.",
-            "deathReason": "위장 조운선의 매복 조총 사격에 사망"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "infamy",
@@ -780,10 +747,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "거룻배가 파도에 뒤집히면서 무거운 갑옷 무게로 추자도 앞바다에 익사했다.",
-            "deathReason": "야간 거룻배 침투 중 전복되어 추자도 해상 익사"
-          }
+          "instant_death": null
         }
       },
       {
@@ -828,10 +792,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "우회 항로에서 뜻밖의 순찰 함선과 마주쳐 도주하다 화약에 맞아 격침되었다.",
-            "deathReason": "조운선 호위함의 추격 포격에 격침"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -887,10 +848,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "귀선의 충각 돌격에 배가 두 동강 나며 차가운 한산도 앞바다에 수장되었다.",
-            "deathReason": "조선 수군 거북선(귀선)의 충각 돌격에 격침되어 수장"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1041,10 +999,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "거북선 뱃머리 천자총통의 유탄이 배를 관통해 산산조각 나 수장되었다.",
-            "deathReason": "거북선 총통에 맞고 남해안에 수장"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -1100,10 +1055,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "배를 통째로 빼앗으려 작정한 용병들의 야밤 반란에 잠결에 목이 찔렸다.",
-            "deathReason": "고용한 전쟁 용병들의 선상 쿠데타로 피살"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1148,10 +1100,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "거절당한 용병들이 부둣가 골목에서 매복해 쏜 조총탄에 심장을 맞았다.",
-            "deathReason": "대마도 항구 골목에서 용병들의 앙심 품은 저격에 사망"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -1201,10 +1150,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "주점 난투극 중 한 용병이 쏜 조총 탄환을 정면으로 맞고 사망했다.",
-            "deathReason": "항구 주점 난투극 중 조총 오발 총격 사망"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1249,10 +1195,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "항구 골목길에서 앙심을 품은 용병 무리의 기습 칼부림에 피살되었다.",
-            "deathReason": "항구 뒷골목에서 용병 무리에게 기습 피살"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -1356,10 +1299,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "협상 테이블에서 포르투갈 선장이 숨겨둔 플린트락 권총을 꺼내 미간을 쏘았다.",
-            "deathReason": "포르투갈 흑선 협상 도중 권총 기습 사격으로 사망"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "infamy",
@@ -1409,10 +1349,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "흑선 현측 일제 포격에 우리 배 화약고가 터지며 바다 위 불기둥이 되었다.",
-            "deathReason": "포르투갈 흑선 현측 포격에 화약고 폭발"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "shipLevel",
@@ -1462,10 +1399,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "갑자기 덮친 높은 파도에 화물을 건지던 배가 기울며 그대로 침몰했다.",
-            "deathReason": "흑선 잔해 수거 중 거친 파도에 전복 익사"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -1521,10 +1455,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "귀순 환영 연회장에서 독이 든 술잔을 마시고 피를 토하며 쓰러졌다.",
-            "deathReason": "명나라 조정의 귀순 연회에서 독살"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1617,10 +1548,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "뇌물 자리에서 암살당해 시신이 바다에 던져졌다.",
-            "deathReason": "정지룡 진영 밀약 자리에서 암살 피살"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -1670,10 +1598,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "도망치던 중 정지룡의 정예 쾌속선에 따라잡혀 침몰했다.",
-            "deathReason": "정지룡 토벌대에 추격당해 해상 격침"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -1777,10 +1702,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "인양하던 난파선 내부의 잔여 화약고가 폭발하면서 선체째 날아갔다.",
-            "deathReason": "요료만 난파선 인양 작업 중 잔여 화약 폭발로 사망"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1825,10 +1747,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "네덜란드 거함의 일제 포격을 정면에서 맞아 바다 위로 폭사했다.",
-            "deathReason": "요료만 해전에서 네덜란드 전함 포격으로 폭사"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -1878,10 +1797,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "전장을 벗어나던 중 불붙은 명나라 화공선이 뱃머리에 충돌해 불탔다.",
-            "deathReason": "요료만 이탈 중 표류 화공선과 충돌 소사"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -1937,10 +1853,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "갑작스러운 너울 파도에 배가 암초로 내동댕이쳐져 산산조각 나며 익사했다.",
-            "deathReason": "제주도 대정현 암초 지대에서 태풍 너울에 좌초해 익사"
-          }
+          "instant_death": null
         }
       },
       {
@@ -1985,10 +1898,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "극심한 괴혈병과 이질이 선상 전체에 번지면서 고열 끝에 숨을 거두었다.",
-            "deathReason": "난파선 생존자들에게서 옮은 전염병으로 선상 병사"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "infamy",
@@ -2038,10 +1948,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "제주 관아 포위망에 걸려 도주 중 낭떠러지 앞바다에서 난파당했다.",
-            "deathReason": "제주 관군 추격을 피하다 해안 암초에 난파 사망"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -2091,10 +1998,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "거센 제주 남풍에 밀려 난파선과 함께 바위에 부딪혀 침몰했다.",
-            "deathReason": "제주 해안 강풍으로 암초에 좌초 침몰"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -2150,10 +2054,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "과거 명나라 배신 전력에 연루되었다는 누명을 쓰고 정성공의 군법으로 참수당했다.",
-            "deathReason": "국성야 정성공의 해상 군법에 의해 참수형"
-          }
+          "instant_death": null
         }
       },
       {
@@ -2251,10 +2152,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "정성공의 엄격한 군율에 걸려 협상장에서 곧장 참수형을 당했다.",
-            "deathReason": "정성공 순찰 함대에 구금되어 참수형"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "infamy",
@@ -2304,10 +2202,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "돌아 나오는 길에 짙은 안개 속 정성공 초계선과 정면 충돌해 격침되었다.",
-            "deathReason": "대만 해협 순찰선과 충돌 격침"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -2411,10 +2306,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "망망대해에서 식수가 완전히 바닥나며 갈증과 괴혈병으로 선원들과 함께 아사했다.",
-            "deathReason": "천계령 봉쇄 속 외해 표류 중 식수 고갈로 아사"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "shipLevel",
@@ -2432,7 +2324,7 @@
         },
         "outcomes": {
           "great_success": {
-            "text": "소금 밀매 루트를 통째로 넘겨받아 식량 회복은 물론 짭짤한 차익까지 남겼다!",
+            "text": "은화를 들인 덕분에 피 한 방울 흘리지 않고 최선의 안전 통행과 선원들의 두터운 신뢰를 얻었다.",
             "effects": {
               "gold": -15,
               "hp": 26,
@@ -2464,10 +2356,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "접선 장소가 청군 매복처여서 포위 끝에 처형당했다.",
-            "deathReason": "밀매 접선지 청군 매복에 걸려 체포 후 처형"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -2576,10 +2465,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "잠상 소탕을 위해 매복해 있던 동래부 포졸들과 부산진 수군에게 포위되어 참수당했다.",
-            "deathReason": "부산포 절영도 밀무역 단속 작전에 걸려 처형"
-          }
+          "instant_death": null
         }
       },
       {
@@ -2624,10 +2510,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "관아의 끄나풀이 섞여 있어 현장에서 체포된 뒤 부산포 장터에서 효수되었다.",
-            "deathReason": "왜관 밀무역 현장에서 체포되어 효수형"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -2700,10 +2583,10 @@
           "great_success": {
             "text": "주점에서 들은 항로 정보 덕분에 숨겨진 암초를 피해가며 선원 사기가 치솟았다.",
             "effects": {
-              "gold": 30,
-              "hp": 16,
-              "hull": 10,
-              "loyalty": 18,
+              "gold": -15,
+              "hp": 24,
+              "hull": 18,
+              "loyalty": 24,
               "infamy": 0,
               "ageDelta": 1
             }
@@ -2730,10 +2613,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "밀무역 첩자로 오인받아 주점에서 칼부림 난투 끝에 목숨을 잃었다.",
-            "deathReason": "부산포 주점 난투극 중 첩자로 몰려 피살"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -2837,10 +2717,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "썰물 때 갯벌에 배가 갇혀 움직이지 못하다 전라우수영 수군의 집중 포화에 폭사했다.",
-            "deathReason": "다도해 갯벌에 좌초된 채 조선 수군 포격으로 사망"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "shipLevel",
@@ -2860,10 +2737,10 @@
           "great_success": {
             "text": "백전노장 뱃사공이 알려준 물길로 순식간에 통과하며 난파선 유물까지 건졌다!",
             "effects": {
-              "gold": 130,
-              "hp": 10,
-              "hull": 10,
-              "loyalty": 15,
+              "gold": -15,
+              "hp": 18,
+              "hull": 18,
+              "loyalty": 21,
               "infamy": 12,
               "ageDelta": 1
             }
@@ -2890,10 +2767,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "급류에 휩쓸린 배가 바위와 충돌해 두 동강 나며 울돌목에 수장되었다.",
-            "deathReason": "울돌목 소용돌이에 휘말려 암초 충돌 침몰"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -2943,10 +2817,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "소용돌이 중심부로 빨려 들어가 닻줄마저 끊어지며 심해로 가라앉았다.",
-            "deathReason": "울돌목 조류에 휩쓸려 침몰 익사"
-          }
+          "instant_death": null
         }
       }
     ]
@@ -3050,10 +2921,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "과거 현상금 수배서 때문에 항구 총독에게 체포되어 즉결 참수형에 처해졌다.",
-            "deathReason": "신분 세탁 도중 과거 현상금 수배로 발각되어 참수"
-          }
+          "instant_death": null
         },
         "requirement": {
           "stat": "gold",
@@ -3103,10 +2971,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "망명선으로 발각되어 청나라 대함대의 일제 사격 속에 화염에 휩싸여 폭사했다.",
-            "deathReason": "펑후 해전에서 시랑 함대의 집중 포격으로 폭사"
-          }
+          "instant_death": null
         }
       },
       {
@@ -3151,10 +3016,7 @@
               "ageDelta": 1
             }
           },
-          "instant_death": {
-            "text": "전쟁 난민들을 노린 폭풍과 전염병에 휘말려 선상에서 쓰러졌다.",
-            "deathReason": "펑후 해전 직후 선상 전염병과 열병으로 사망"
-          }
+          "instant_death": null
         }
       }
     ]

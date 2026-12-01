@@ -369,6 +369,7 @@ export default function PirateSceneSVG({
   eventId,
   locationBadge,
   hideShipBadge = false,
+  noFrame = false,
   className = 'w-full aspect-video',
 }: {
   sceneType: SceneType;
@@ -379,6 +380,7 @@ export default function PirateSceneSVG({
   eventId?: string;
   locationBadge?: string;
   hideShipBadge?: boolean;
+  noFrame?: boolean;
   className?: string;
 }) {
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -803,77 +805,251 @@ export default function PirateSceneSVG({
           bgCtx.closePath();
           bgCtx.fill();
         } else if (st === 'tavern') {
-          // 고풍스러운 항구 주점/선실 내부: 목재 벽면 + 창밖 달빛 항구 + 촛불 랜턴 + 해도·나침반·럼주병
-          bgCtx.fillStyle = '#2b180e';
-          bgCtx.fillRect(0, 0, W, 240);
-          bgCtx.strokeStyle = '#1b0e07';
-          bgCtx.lineWidth = 3;
-          for (let wx = 40; wx < W; wx += 80) {
+          // 고풍스러운 해적 주점·선실 삽화: 목재 결 벽면 + 쇠테 오크통 + 격자 창문(초승달·밤바다) + 흔들리는 황동 랜턴 + 보물지도·단검·촛불·럼주 머그잔
+          const wallGrad = bgCtx.createLinearGradient(0, 0, 0, 232);
+          wallGrad.addColorStop(0, '#1e1008');
+          wallGrad.addColorStop(1, '#321b0e');
+          bgCtx.fillStyle = wallGrad;
+          bgCtx.fillRect(0, 0, W, 232);
+
+          // 목재 널빤지 및 나무 결
+          bgCtx.strokeStyle = '#180c05';
+          bgCtx.lineWidth = 2.2;
+          for (let wx = 44; wx < W; wx += 54) {
             bgCtx.beginPath();
             bgCtx.moveTo(wx, 0);
-            bgCtx.lineTo(wx, 240);
+            bgCtx.lineTo(wx, 232);
+            bgCtx.stroke();
+          }
+          // 천장 대들보
+          bgCtx.fillStyle = '#241209';
+          bgCtx.fillRect(0, 0, W, 24);
+          bgCtx.strokeStyle = '#120803';
+          bgCtx.strokeRect(0, 0, W, 24);
+
+          // 좌측 쇠테가 둘린 오크통 술통 2개 + 나무 결
+          const drawOakBarrel = (bx: number, by: number, bw: number, bh: number) => {
+            bgCtx.save();
+            bgCtx.fillStyle = '#6b3818';
+            bgCtx.strokeStyle = '#271206';
+            bgCtx.lineWidth = 2;
+            bgCtx.beginPath();
+            bgCtx.ellipse(bx + bw / 2, by + bh / 2, bw / 2, bh / 2, 0, 0, Math.PI * 2);
+            bgCtx.fill();
+            bgCtx.stroke();
+
+            // 나무 결 세로줄
+            bgCtx.strokeStyle = '#47220c';
+            bgCtx.lineWidth = 1.4;
+            [-0.26, 0, 0.26].forEach((offset) => {
+              bgCtx.beginPath();
+              bgCtx.moveTo(bx + bw / 2 + offset * bw, by + 6);
+              bgCtx.quadraticCurveTo(
+                bx + bw / 2 + offset * bw * 1.3,
+                by + bh / 2,
+                bx + bw / 2 + offset * bw,
+                by + bh - 6
+              );
+              bgCtx.stroke();
+            });
+
+            // 회색 쇠테(Iron Hoops) 2줄
+            bgCtx.strokeStyle = '#64748b';
+            bgCtx.lineWidth = 4;
+            [0.24, 0.76].forEach((ry) => {
+              bgCtx.beginPath();
+              bgCtx.moveTo(bx + bw * 0.14, by + bh * ry);
+              bgCtx.lineTo(bx + bw * 0.86, by + bh * ry);
+              bgCtx.stroke();
+            });
+            // 황동 수도꼭지
+            bgCtx.fillStyle = '#d97706';
+            bgCtx.fillRect(bx + bw / 2 - 4, by + bh * 0.56, 8, 8);
+            bgCtx.restore();
+          };
+          drawOakBarrel(36, 134, 72, 98);
+          drawOakBarrel(112, 144, 66, 88);
+
+          // 우측 아치형 격자 창문 + 밤바다 & 초승달 & 정박 배 실루엣
+          bgCtx.save();
+          bgCtx.beginPath();
+          bgCtx.rect(406, 36, 178, 138);
+          bgCtx.clip();
+          const nightSky = bgCtx.createLinearGradient(0, 36, 0, 140);
+          nightSky.addColorStop(0, '#091124');
+          nightSky.addColorStop(1, '#1e3a5f');
+          bgCtx.fillStyle = nightSky;
+          bgCtx.fillRect(406, 36, 178, 104);
+          // 밤바다
+          bgCtx.fillStyle = '#0c233c';
+          bgCtx.fillRect(406, 134, 178, 40);
+          // 반짝이는 별
+          bgCtx.fillStyle = '#e2e8f0';
+          [
+            [426, 54],
+            [454, 48],
+            [502, 62],
+            [562, 50],
+          ].forEach(([sx, sy]) => {
+            bgCtx.beginPath();
+            bgCtx.arc(sx, sy, 1.4, 0, Math.PI * 2);
+            bgCtx.fill();
+          });
+          // 초승달
+          bgCtx.fillStyle = '#fef08a';
+          bgCtx.beginPath();
+          bgCtx.arc(542, 74, 15, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = '#11223d';
+          bgCtx.beginPath();
+          bgCtx.arc(548, 70, 13, 0, Math.PI * 2);
+          bgCtx.fill();
+          // 정박한 범선 실루엣
+          bgCtx.fillStyle = '#090d16';
+          bgCtx.fillRect(442, 122, 44, 12);
+          bgCtx.fillRect(462, 92, 3, 30);
+          bgCtx.beginPath();
+          bgCtx.moveTo(464, 94);
+          bgCtx.lineTo(486, 114);
+          bgCtx.lineTo(464, 116);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.restore();
+
+          // 격자 창틀 프레임
+          bgCtx.strokeStyle = '#5c2d16';
+          bgCtx.lineWidth = 6;
+          bgCtx.strokeRect(406, 36, 178, 138);
+          bgCtx.lineWidth = 3.5;
+          bgCtx.beginPath();
+          bgCtx.moveTo(465, 36);
+          bgCtx.lineTo(465, 174);
+          bgCtx.moveTo(525, 36);
+          bgCtx.lineTo(525, 174);
+          bgCtx.moveTo(406, 82);
+          bgCtx.lineTo(584, 82);
+          bgCtx.moveTo(406, 128);
+          bgCtx.lineTo(584, 128);
+          bgCtx.stroke();
+
+          // 천장에 매달린 흔들리는 황동 랜턴 & 따뜻한 빛 번짐
+          const lanternSwing = Math.sin(t * 2.4) * 6;
+          const lx = 290 + lanternSwing;
+          const ly = 72;
+          bgCtx.strokeStyle = '#78716c';
+          bgCtx.lineWidth = 2.5;
+          bgCtx.beginPath();
+          bgCtx.moveTo(290, 22);
+          bgCtx.lineTo(lx, ly - 10);
+          bgCtx.stroke();
+
+          const lanternGlow = bgCtx.createRadialGradient(lx, ly + 10, 6, lx, ly + 10, 128);
+          lanternGlow.addColorStop(0, `rgba(251, 191, 36, ${0.42 + Math.sin(t * 7) * 0.05})`);
+          lanternGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          bgCtx.fillStyle = lanternGlow;
+          bgCtx.beginPath();
+          bgCtx.arc(lx, ly + 10, 128, 0, Math.PI * 2);
+          bgCtx.fill();
+
+          bgCtx.fillStyle = '#b45309';
+          bgCtx.fillRect(lx - 13, ly - 8, 26, 7);
+          bgCtx.fillStyle = '#fef08a';
+          bgCtx.fillRect(lx - 10, ly - 1, 20, 26);
+          bgCtx.strokeStyle = '#92400e';
+          bgCtx.lineWidth = 2;
+          bgCtx.strokeRect(lx - 10, ly - 1, 20, 26);
+          bgCtx.fillStyle = '#b45309';
+          bgCtx.fillRect(lx - 12, ly + 25, 24, 6);
+
+          // 전경 육중한 오크 테이블 & 나무 결
+          const tblGrad = bgCtx.createLinearGradient(0, 226, 0, H);
+          tblGrad.addColorStop(0, '#5c2d14');
+          tblGrad.addColorStop(1, '#361808');
+          bgCtx.fillStyle = tblGrad;
+          bgCtx.fillRect(0, 226, W, 134);
+          bgCtx.strokeStyle = '#291105';
+          bgCtx.lineWidth = 2;
+          for (let ty = 248; ty < H; ty += 28) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, ty);
+            bgCtx.lineTo(W, ty);
             bgCtx.stroke();
           }
 
-          // 창밖 항구 달빛 창문
-          bgCtx.fillStyle = '#0f172a';
-          bgCtx.strokeStyle = '#78350f';
-          bgCtx.lineWidth = 6;
-          bgCtx.fillRect(390, 36, 170, 128);
-          bgCtx.strokeRect(390, 36, 170, 128);
-          bgCtx.fillStyle = '#fef08a';
-          bgCtx.beginPath();
-          bgCtx.arc(515, 72, 16, 0, Math.PI * 2);
-          bgCtx.fill();
-          bgCtx.fillStyle = '#1e293b';
-          bgCtx.fillRect(425, 118, 52, 12);
-          bgCtx.fillRect(448, 86, 3, 34);
-          // 창틀 십자
-          bgCtx.strokeStyle = '#5c2d16';
-          bgCtx.lineWidth = 4;
-          bgCtx.beginPath();
-          bgCtx.moveTo(475, 36);
-          bgCtx.lineTo(475, 164);
-          bgCtx.moveTo(390, 100);
-          bgCtx.lineTo(560, 100);
-          bgCtx.stroke();
-
-          // 흔들리는 따뜻한 황금 등불 빛
-          const flicker = 0.22 + Math.sin(t * 9) * 0.05;
-          bgCtx.fillStyle = `rgba(251, 191, 36, ${flicker})`;
-          bgCtx.beginPath();
-          bgCtx.arc(170, 130, 130, 0, Math.PI * 2);
-          bgCtx.fill();
-          bgCtx.fillStyle = '#fef08a';
-          bgCtx.fillRect(156, 162, 26, 42);
-          bgCtx.strokeStyle = '#78350f';
-          bgCtx.lineWidth = 2.5;
-          bgCtx.strokeRect(156, 162, 26, 42);
-
-          // 전경 나무 테이블 & 항해 지도 · 나침반 · 럼주병
-          bgCtx.fillStyle = '#4a2511';
-          bgCtx.fillRect(0, 232, W, 128);
+          // 테이블 위 양피지 보물지도
+          bgCtx.save();
           bgCtx.fillStyle = '#e7d7b1';
-          bgCtx.fillRect(210, 246, 170, 82);
           bgCtx.strokeStyle = '#92400e';
           bgCtx.lineWidth = 2;
-          bgCtx.strokeRect(210, 246, 170, 82);
-          // 나침반
-          bgCtx.fillStyle = '#f59e0b';
+          bgCtx.fillRect(190, 244, 178, 88);
+          bgCtx.strokeRect(190, 244, 178, 88);
+          // 지도 점선 항로 & X 표시
+          bgCtx.strokeStyle = '#b91c1c';
+          bgCtx.lineWidth = 2;
+          bgCtx.setLineDash([5, 4]);
           bgCtx.beginPath();
-          bgCtx.arc(245, 286, 16, 0, Math.PI * 2);
-          bgCtx.fill();
-          bgCtx.fillStyle = '#fefce8';
+          bgCtx.moveTo(212, 310);
+          bgCtx.quadraticCurveTo(268, 262, 336, 286);
+          bgCtx.stroke();
+          bgCtx.setLineDash([]);
           bgCtx.beginPath();
-          bgCtx.arc(245, 286, 11, 0, Math.PI * 2);
+          bgCtx.moveTo(332, 279);
+          bgCtx.lineTo(344, 291);
+          bgCtx.moveTo(344, 279);
+          bgCtx.lineTo(332, 291);
+          bgCtx.stroke();
+          bgCtx.restore();
+
+          // 지도 옆 번쩍이는 강철 단검
+          bgCtx.save();
+          bgCtx.translate(154, 272);
+          bgCtx.rotate(0.45);
+          bgCtx.fillStyle = '#cbd5e1';
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, -26);
+          bgCtx.lineTo(6, 6);
+          bgCtx.lineTo(-6, 6);
+          bgCtx.closePath();
           bgCtx.fill();
-          // 럼주병 2병 & 잔
+          bgCtx.fillStyle = '#d97706';
+          bgCtx.fillRect(-10, 6, 20, 4);
+          bgCtx.fillStyle = '#451a03';
+          bgCtx.fillRect(-3.5, 10, 7, 16);
+          bgCtx.restore();
+
+          // 테이블 위 깜빡이는 촛불
+          bgCtx.fillStyle = '#fef3c7';
+          bgCtx.fillRect(396, 214, 14, 42);
+          bgCtx.fillStyle = '#fbbf24';
+          bgCtx.beginPath();
+          bgCtx.ellipse(403, 204 + Math.sin(t * 10) * 1.4, 5, 10, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+
+          // 손잡이 달린 나무 럼주 머그잔 + 거품 + 초록 유리 술병
+          bgCtx.strokeStyle = '#78350f';
+          bgCtx.lineWidth = 5;
+          bgCtx.beginPath();
+          bgCtx.arc(478, 252, 13, -Math.PI / 2, Math.PI / 2);
+          bgCtx.stroke();
+          bgCtx.fillStyle = '#92400e';
+          bgCtx.fillRect(442, 232, 34, 42);
+          bgCtx.strokeStyle = '#94a3b8';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.moveTo(442, 242);
+          bgCtx.lineTo(476, 242);
+          bgCtx.moveTo(442, 264);
+          bgCtx.lineTo(476, 264);
+          bgCtx.stroke();
+          // 럼 거품
+          bgCtx.fillStyle = '#fef9c3';
+          bgCtx.beginPath();
+          bgCtx.ellipse(459, 231, 18, 6, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+          // 럼주병
           bgCtx.fillStyle = '#15803d';
-          bgCtx.fillRect(425, 188, 26, 68);
-          bgCtx.fillRect(433, 168, 10, 22);
-          bgCtx.fillStyle = '#14532d';
-          bgCtx.fillRect(462, 200, 24, 56);
-          bgCtx.fillRect(469, 182, 10, 20);
+          bgCtx.fillRect(512, 198, 26, 68);
+          bgCtx.fillRect(520, 178, 10, 22);
         } else if (st === 'mutiny') {
           bgCtx.fillStyle = 'rgba(249, 115, 22, 0.25)';
           bgCtx.beginPath();
@@ -1403,7 +1579,13 @@ export default function PirateSceneSVG({
     : 14;
 
   return (
-    <div className={`${className} rounded-2xl overflow-hidden border-2 border-slate-700/90 shadow-md bg-slate-950 relative select-none`}>
+    <div
+      className={`${className} ${
+        noFrame
+          ? 'overflow-hidden bg-[#0B1120]'
+          : 'rounded-2xl overflow-hidden border-2 border-slate-700/90 shadow-md bg-slate-950'
+      } relative select-none`}
+    >
       {/* 배경 하늘 + 원경 파도 */}
       <canvas
         ref={bgCanvasRef}

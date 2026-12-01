@@ -62,6 +62,7 @@ export interface ChoiceRequirement {
   stat: 'gold' | 'infamy' | 'shipLevel' | 'weaponLevel';
   min: number;
   label: string;
+  consume?: boolean;
 }
 
 export interface PirateChoice {
@@ -77,7 +78,7 @@ export interface PirateChoice {
     great_success: SurvivalOutcomeDetail;
     success: SurvivalOutcomeDetail;
     heavy_damage: SurvivalOutcomeDetail;
-    instant_death: InstantDeathOutcomeDetail;
+    instant_death: InstantDeathOutcomeDetail | null;
   };
 }
 
@@ -647,32 +648,25 @@ export function clampStat(v: number, max = 100): number {
   return Math.max(0, Math.min(max, Math.round(v)));
 }
 
-export function generateInitialSetup(encyclopedia?: PirateEncyclopediaData) {
+export function generateInitialSetup() {
   const age = 15 + Math.floor(Math.random() * 31); // 15 ~ 45세
   const region = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
   const background =
     PIRATE_BACKGROUNDS[Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)];
   const pirateName = generatePirateName(region.id, background);
 
-  const hasShortLifeBonus = Boolean(encyclopedia?.missions.short_life);
-  const hasKingQualBonus = Boolean(encyclopedia?.missions.pirate_king_qual);
-
-  const startShipLevel = hasKingQualBonus ? 3 : 1;
-  const startWeaponLevel = hasKingQualBonus ? 2 : 1;
+  const startShipLevel = 1;
+  const startWeaponLevel = 1;
   const maxHull = getShipSpec(startShipLevel).maxHull;
 
   const ageRatio = (age - 15) / 30;
-  const gold =
-    Math.max(
-      95,
-      Math.round(120 + ageRatio * 120 + region.goldBonus + background.goldMod)
-    ) + (hasShortLifeBonus ? 120 : 0);
-  const hp = clampStat(
-    92 - ageRatio * 20 + region.hpBonus + background.hpMod + (hasShortLifeBonus ? 15 : 0),
-    100
+  const gold = Math.max(
+    95,
+    Math.round(120 + ageRatio * 120 + region.goldBonus + background.goldMod)
   );
+  const hp = clampStat(92 - ageRatio * 20 + region.hpBonus + background.hpMod, 100);
   const hull = clampStat(
-    (hasKingQualBonus ? 92 : 72) - ageRatio * 10 + region.hullBonus + background.hullMod,
+    72 - ageRatio * 10 + region.hullBonus + background.hullMod,
     maxHull
   );
   const loyalty = clampStat(68 + region.loyaltyBonus + background.loyaltyMod, 100);
@@ -908,7 +902,7 @@ export function rollChoiceOutcome(
       survivalDetail: choice.outcomes.success,
     };
   }
-  if (rollNumber >= instantDeathThreshold) {
+  if (choice.outcomes.instant_death && isHighRisk && rollNumber >= instantDeathThreshold) {
     return {
       tier: 'instant_death',
       tierLabel: '사망 (즉사)',
@@ -956,9 +950,11 @@ export function getChoiceStatPreview(choice: PirateChoice): ChoiceStatPreview {
     .filter(({ key }) => damageEff[key] < 0)
     .map(({ label }) => `${label}↓`);
 
-  const hasInstantDeath = Boolean(choice.outcomes.instant_death?.deathReason);
+  const isDeadlyRisk = /높음|극한|보스/.test(choice.riskLevel);
+  const hasInstantDeath =
+    isDeadlyRisk && Boolean(choice.outcomes.instant_death?.deathReason);
   const successText =
-    successArrows.length > 0 ? `성공: ${successArrows.join(' ')}` : '성공: 무사생존';
+    successArrows.length > 0 ? `성공: ${successArrows.join(' ')}` : '성공: 안전통과';
   const riskCore = riskArrows.length > 0 ? `위기: ${riskArrows.join(' ')}` : '위기: 피해경미';
   const riskText = hasInstantDeath ? `${riskCore} · 즉사위험` : riskCore;
 
@@ -1045,37 +1041,35 @@ export function getDeathSceneType(
 }
 
 export type HiddenMissionId =
-  | 'short_life'
+  | 'first_miracle'
   | 'close_call'
   | 'immortal'
   | 'saint_captain'
   | 'pacifist'
+  | 'gambler_comeback'
   | 'tycoon'
   | 'hell_return'
   | 'invincible_fleet'
-  | 'boss_slayer'
-  | 'pirate_king_qual';
+  | 'boss_slayer';
 
 export interface HiddenMissionSpec {
   id: HiddenMissionId;
   title: string;
   conditionText: string;
   rewardText: string;
-  isPermanent?: boolean;
 }
 
 export const HIDDEN_MISSIONS: HiddenMissionSpec[] = [
   {
-    id: 'short_life',
-    title: '단명왕',
-    conditionText: '출항 후 단 1턴 만에 즉사',
-    rewardText: '[영구 계승] 새 항해 초기 은화 +120냥 · 체력 +15',
-    isPermanent: true,
+    id: 'first_miracle',
+    title: '첫 항해의 기적',
+    conditionText: "출항 후 1턴째 선택에서 '대성공' 달성",
+    rewardText: '즉시 은화 +100냥 · 선원 충성도 +15 상승',
   },
   {
     id: 'close_call',
     title: '구사일생',
-    conditionText: '선장 체력 또는 함선 내구도 5 이하로 턴 생존',
+    conditionText: '선장 체력(HP) 또는 함선 내구도 5 이하 상태로 턴 생존',
     rewardText: '즉시 은화 +150냥 · 체력 +25 회복',
   },
   {
@@ -1088,44 +1082,43 @@ export const HIDDEN_MISSIONS: HiddenMissionSpec[] = [
     id: 'saint_captain',
     title: '선상 성인군자',
     conditionText: '선원 충성도 100 달성',
-    rewardText: '즉시 은화 +120냥 · 이번 판 모든 선택지 성공률 +5%',
+    rewardText: '즉시 은화 +120냥 · 남은 턴 선택지 성공률 +5% 적용',
   },
   {
     id: 'pacifist',
     title: '평화주의 해적',
     conditionText: '10턴 이상 생존하며 악명 0 이하 유지',
-    rewardText: '즉시 은화 +200냥 · 선원 충성도 +25',
+    rewardText: '즉시 은화 +200냥 · 선원 충성도 +25 상승',
+  },
+  {
+    id: 'gambler_comeback',
+    title: '역전의 승부사',
+    conditionText: "'위험도: 높음' 또는 '극한 도박' 선택지 연속 2회 성공",
+    rewardText: '즉시 함선 개조 +1단계 무료 승급 · 무기 +1단계 무료 강화',
   },
   {
     id: 'tycoon',
     title: '바다의 벼락부자',
     conditionText: '보유 은화 1,000냥 돌파',
-    rewardText: '즉시 함선 개조 +1단계 무료 승급 · 충성도 +20',
+    rewardText: '즉시 함선 개조 +1단계 무료 승급 · 선원 충성도 +20 상승',
   },
   {
     id: 'hell_return',
     title: '지옥에서 돌아온 자',
     conditionText: '악명 300 돌파',
-    rewardText: '즉시 무기 +1단계 무료 강화 · 은화 +250냥',
+    rewardText: '즉시 무기 +1단계 무료 강화 · 은화 +250냥 지급',
   },
   {
     id: 'invincible_fleet',
     title: '무적의 선단',
     conditionText: '함선 Lv.15 이상 & 무기 Lv.7 이상 동시 달성',
-    rewardText: '즉시 체력·내구도 100% 완충 · 은화 +300냥',
+    rewardText: '즉시 체력·함선 내구도 100% 완충 · 은화 +300냥 지급',
   },
   {
     id: 'boss_slayer',
     title: '대함대 학살자',
     conditionText: "보스전 이벤트에서 '대성공' 달성",
-    rewardText: '즉시 무기 +2단계 무료 강화 · 악명 +50',
-  },
-  {
-    id: 'pirate_king_qual',
-    title: '해적왕의 자격',
-    conditionText: '사망이 아닌 클리어 엔딩 1회 이상 달성',
-    rewardText: '[영구 계승] 모든 새 항해 초기 함선 Lv.3 · 무기 Lv.2 출발',
-    isPermanent: true,
+    rewardText: '즉시 무기 +2단계 무료 강화 · 악명 +50 상승',
   },
 ];
 

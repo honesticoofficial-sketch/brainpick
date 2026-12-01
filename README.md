@@ -50,6 +50,11 @@ src/
         ├── sudokuEngine.ts
         ├── SudokuGame.tsx
         └── SEOContent.tsx
+    └── connections/            # 4번 테스트: 한국어 커넥션즈 (단어 연상 추리)
+        ├── puzzles.json
+        ├── connectionsEngine.ts
+        ├── ConnectionsGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -65,6 +70,15 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 11 (2026-12-01) — 4호 게임 '한국어 커넥션즈(connections)' 추가
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
+  - `connections` 테스트 메타데이터, SVG 아이콘(`layers`, `grid`), 16:10 카드 미리보기 및 상세 라우트 등록
+- `src/tests/connections/`:
+  - `puzzles.json`: 동음이의어·회문·연상 함정이 포함된 고품질 한국어 커넥션즈 7일 치 문제 세트 JSON 탑재
+  - `connectionsEngine.ts`: `YYYY-MM-DD` 기반 데일리 문제 자동 매칭, 시드 셔플, 4일치/3일치(`하나만 다릅니다!`) 판정 및 `🟨🟩🟦🟪` 공유 문구 생성
+  - `ConnectionsGame.tsx`: 4×4 반응형 단어 격자, 최대 4개 선택 토글, 정답 그룹 상단 공개(노랑→초록→파랑→보라), 4개 하트 기회 및 중복 조합 방지, 섞기/선택 해제, 자정 자동 전환 및 `localStorage` 진행 저장, 7일 회차 연습 전환, 정답 해설 및 결과 복사하기 원클릭 지원
+  - `SEOContent.tsx`: 한국어 커넥션즈 규칙, 4단계 난이도, 실전 공략법 SEO 가이드(1,200자+) 작성
 
 ### Chapter 10 (2026-11-27) — 스도쿠 난이도별 목숨·힌트 차등 및 '헬' 난이도 추가
 - `src/tests/sudoku/sudokuEngine.ts`, `SudokuGame.tsx`, `SEOContent.tsx`:

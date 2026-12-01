@@ -48,4 +48,13 @@ export const tests: TestInfo[] = [
     icon: 'grid',
     isNew: true,
   },
+  {
+    id: 'connections',
+    slug: 'connections',
+    title: '한국어 커넥션즈 (단어 연상 추리)',
+    description: '16개 단어 중 공통 주제를 가진 4개씩 4그룹을 찾는 데일리 단어 추리 게임',
+    category: 'brain',
+    icon: 'layers',
+    isNew: true,
+  },
 ];

@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   Target,
   Eye,
+  Layers,
+  LayoutGrid,
 } from 'lucide-react';
 
 export type IconName =
@@ -27,7 +29,9 @@ export type IconName =
   | 'battery-warning'
   | 'shield'
   | 'target'
-  | 'eye';
+  | 'eye'
+  | 'layers'
+  | 'grid';
 
 const iconMap = {
   brain: Brain,
@@ -43,6 +47,8 @@ const iconMap = {
   shield: ShieldCheck,
   target: Target,
   eye: Eye,
+  layers: Layers,
+  grid: LayoutGrid,
 };
 
 export default function TestIcon({

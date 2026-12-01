@@ -69,6 +69,35 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'connections') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-600 via-indigo-600 to-amber-500 p-2.5 flex flex-col items-center justify-center gap-1 relative overflow-hidden select-none">
+        <div className="w-full max-w-[138px] bg-amber-300 text-amber-950 rounded-md py-1 px-2 text-center shadow-xs">
+          <div className="text-[8px] sm:text-[9px] font-black leading-tight">
+            가을 제철 열매
+          </div>
+          <div className="text-[7px] font-bold opacity-80">배 · 감 · 밤 · 대추</div>
+        </div>
+        <div className="w-full max-w-[138px] grid grid-cols-4 gap-1">
+          {['사과', '유감', '달', '별', '바닥', '수건', '죄송', '유성'].map(
+            (w, idx) => (
+              <div
+                key={w}
+                className={`rounded-[4px] py-1 text-center text-[8px] font-extrabold shadow-2xs ${
+                  idx === 0 || idx === 6
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white/95 text-slate-800'
+                }`}
+              >
+                {w}
+              </div>
+            )
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

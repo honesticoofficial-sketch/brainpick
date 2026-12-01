@@ -31,6 +31,14 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 11 — 4호 게임 '한국어 커넥션즈(connections)' 추가 (2026-12-01)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `connections` 등록 (`brain`, `isNew: true`), `layers`/`grid` SVG 아이콘 및 16:10 미니 프리뷰 추가
+- `src/tests/connections/puzzles.json`: 동음이의어·연상 함정·회문·숫자 말장난을 포함한 7일 치 한국어 문제 세트 JSON 내장
+- `src/tests/connections/connectionsEngine.ts`: `YYYY-MM-DD` 기준 데일리 문제 인덱스 계산, 시드 셔플, 3/4 일치(`one-away`) 판별, `🟨🟩🟦🟪` 결과 공유 텍스트 생성
+- `src/tests/connections/ConnectionsGame.tsx`: 4×4 모바일 반응형 단어 격자(글자 수별 폰트 조절), 정답 시 상단 그룹 합체(노랑→초록→파랑→보라), 4회 기회(Heart SVG), 섞기/선택 해제, 자정 자동 문제 전환 및 `localStorage` 상태 유지, 7일 회차 연습 전환, 결과 해설 및 원클릭 결과 복사 구현
+- `src/tests/connections/SEOContent.tsx`: 1,200자+ 한국어 커넥션즈 가이드 작성
+- `npx eslint` (수정/신규 파일 0 errors) 및 `npm run build` 통과 확인 완료
+
 ### Chapter 10 — 스도쿠 난이도 밸런스 조정 & '헬' 난이도 추가 (2026-11-27)
 - `sudokuEngine.ts`, `SudokuGame.tsx`, `SEOContent.tsx`: 쉬움(목숨5·힌트3) ~ 전문가(목숨2·힌트1) + **헬(62빈칸·목숨1·노힌트)** 추가
 

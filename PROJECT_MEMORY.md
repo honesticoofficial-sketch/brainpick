@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 23 — '해적으로 살아남기' PC 좌우 분할·장면 일러스트 3단 레이어·50종 역사 노트·뇌물 로직 교정 (2026-12-01)
+- `src/app/test/[slug]/page.tsx` & `PirateSurvivalGame.tsx`: `pirate-survival` 전용 `max-w-7xl` 와이드 래퍼, PC `100dvh` 좌우 2단 그리드(7:5) 및 모바일 `h-[23dvh]` + 접이식 1줄 정비 드로어 구성, `#111827`/`#1E293B` + `#F1F5F9` 가독성 팔레트 및 `'Pretendard', 'Noto Sans KR'` 적용
+- `PirateSceneSVG.tsx`: 3단 레이어(빛내림·갈매기·절벽·소용돌이·포격 물기둥·보물섬 야자수·달빛 창문 주점·옥새 왕실 칙서·전투 시 우측 상대 전함 SVG 오버레이) 구현
+- `eaEvents.json`, `worldEvents.json`, `bossEvents.json`: 50종 전체 `historyNote` 연도·실존 인물·역사적 결과 중심 2~3문장 전면 보강 및 뇌물·지불형 선택지 성공 시 은화 증가 버그 22건 전수 수정
+
 ### Chapter 22 — '해적으로 살아남기' 보스 밸런스·히든 미션 10종·21종 업적 도감·4대 엔딩·선택지 잠금 (2026-12-01)
 - `pirateData.ts` & `PirateSceneSVG.tsx`: `canBossAppear`(`turn >= 12 && (shipLevel >= 12 || weaponLevel >= 6)`, 25% 확률, 4턴 쿨타임) 도입, 보스 조우 시 핏빛 폭풍·번개 + 우측 보스 기함 `<ShipIllustration />` 오버레이 추가; `HIDDEN_MISSIONS`(10종), `CLEAR_ENDINGS`(4종), `DEATH_RECORDS`(7종), `ChoiceRequirement` 및 `checkChoiceRequirement`, `localStorage` 영구 저장 유틸 구현
 - `AchievementEncyclopediaModal.tsx` & `PirateSurvivalGame.tsx`: 21종 전체 수집률 프로그레스 바 + 3탭(미션 10 · 클리어 4 · 사망 7 미니 SVG) 도감 모달 신설, 3.5초 상단 히든 미션 황금 알림 배지, `단명왕`·`해적왕의 자격` 다음 회차 영구 보너스 적용, 상단 `[은퇴 및 왕좌 선언]` 황금 버튼 및 조건 미달 선택지 잠금 배지(`Lock`) 반영

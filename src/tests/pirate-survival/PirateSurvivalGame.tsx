@@ -12,6 +12,8 @@ import {
   Dices,
   BookOpen,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   RotateCcw,
   Copy,
   Check,
@@ -160,6 +162,7 @@ export default function PirateSurvivalGame() {
   const [encyclopedia, setEncyclopedia] =
     useState<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
   const [showEncyclopedia, setShowEncyclopedia] = useState(false);
+  const [mobileUpgradeOpen, setMobileUpgradeOpen] = useState(false);
   const [runMissions, setRunMissions] = useState<HiddenMissionSpec[]>([]);
   const [missionChanceBonus, setMissionChanceBonus] = useState(0);
   const [bossVictories, setBossVictories] = useState(0);
@@ -411,6 +414,7 @@ export default function PirateSurvivalGame() {
     setGoldGlow(false);
     setShipUpFlash(false);
     setWeaponUpFlash(false);
+    setMobileUpgradeOpen(false);
     setRunMissions([]);
     setMissionChanceBonus(0);
     setBossVictories(0);
@@ -917,9 +921,160 @@ export default function PirateSurvivalGame() {
     setTimeout(() => setCopied(false), 2400);
   };
 
+  const renderUpgradePanelContent = (compactRow: boolean) => (
+    <>
+      <div
+        className={`grid grid-cols-2 gap-1.5 ${
+          compactRow ? 'mb-2' : 'mb-2.5'
+        }`}
+      >
+        <div
+          className={`rounded-xl bg-[#1E293B] border px-2 py-1.5 flex items-center gap-2 transition-all duration-300 ${
+            shipUpFlash
+              ? 'border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_18px_rgba(251,191,36,0.45)] animate-pulse'
+              : 'border-slate-700/80'
+          }`}
+        >
+          <div className="w-12 sm:w-14 shrink-0">
+            <ShipIllustration
+              level={shipLevel}
+              sailStyle={background.sailStyle}
+              regionId={region.id}
+              className="w-full h-auto"
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold text-amber-300">
+              함선 ({shipSpec.tierGroup})
+            </div>
+            <div className="text-[11px] font-black text-[#F1F5F9] leading-tight truncate">
+              {shipSpec.name}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`rounded-xl bg-[#1E293B] border px-2 py-1.5 flex items-center gap-2 transition-all duration-300 ${
+            weaponUpFlash
+              ? 'border-rose-400 ring-2 ring-rose-400/70 shadow-[0_0_18px_rgba(244,63,94,0.45)] animate-pulse'
+              : 'border-slate-700/80'
+          }`}
+        >
+          <div className="w-9 sm:w-10 shrink-0">
+            <WeaponIllustration level={weaponLevel} className="w-full h-auto" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold text-rose-300">
+              무기 (+{weaponSpec.combatBonus}%)
+            </div>
+            <div className="text-[11px] font-black text-[#F1F5F9] leading-tight truncate">
+              {weaponSpec.name}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className={`grid ${
+          compactRow ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'
+        } gap-1.5`}
+      >
+        <button
+          type="button"
+          onClick={handleRepairHull}
+          disabled={gold < 30 || hull >= maxHull || isRollingDice}
+          className="p-2 rounded-xl border border-sky-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+        >
+          <div className="text-[11px] font-extrabold text-sky-300 flex items-center gap-1">
+            <Shield className="w-3 h-3 shrink-0" />
+            <span className="truncate">선체 수리</span>
+          </div>
+          <div className="text-[10px] font-bold text-slate-300 mt-0.5 truncate">
+            -30냥 → +30
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleRewardCrew}
+          disabled={
+            gold < 25 || (loyalty >= 100 && hp >= 100) || isRollingDice
+          }
+          className="p-2 rounded-xl border border-emerald-500/40 bg-[#1E293B] hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+        >
+          <div className="text-[11px] font-extrabold text-emerald-300 flex items-center gap-1">
+            <Users className="w-3 h-3 shrink-0" />
+            <span className="truncate">포상·휴식</span>
+          </div>
+          <div className="text-[10px] font-bold text-slate-300 mt-0.5 truncate">
+            -25냥 → +20/+15
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleUpgradeShip}
+          disabled={
+            shipLevel >= 20 || gold < shipSpec.upgradeCost || isRollingDice
+          }
+          className="p-2 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+        >
+          <div className="text-[11px] font-extrabold text-amber-300 flex items-center gap-1">
+            <ArrowUpCircle className="w-3 h-3 shrink-0" />
+            <span className="truncate">
+              {shipLevel >= 20 ? '함선 MAX' : `함선 Lv.${shipLevel + 1}`}
+            </span>
+          </div>
+          <div className="text-[10px] font-bold text-amber-200/90 mt-0.5 truncate">
+            {shipLevel >= 20
+              ? '전설 달성'
+              : `-${shipSpec.upgradeCost}냥 · ${shipSpec.tierGroup}`}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleUpgradeWeapon}
+          disabled={
+            weaponLevel >= 10 || gold < weaponSpec.upgradeCost || isRollingDice
+          }
+          className="p-2 rounded-xl border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
+        >
+          <div className="text-[11px] font-extrabold text-rose-300 flex items-center gap-1">
+            <Swords className="w-3 h-3 shrink-0" />
+            <span className="truncate">
+              {weaponLevel >= 10 ? '무기 MAX' : `무기 Lv.${weaponLevel + 1}`}
+            </span>
+          </div>
+          <div className="text-[10px] font-bold text-rose-200/90 mt-0.5 truncate">
+            {weaponLevel >= 10
+              ? '신기 완성'
+              : `-${weaponSpec.upgradeCost}냥 · 방호`}
+          </div>
+        </button>
+      </div>
+
+      {artifacts.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap mt-2 pt-1.5 border-t border-slate-700/70">
+          <span className="text-[10px] font-bold text-slate-400">보물:</span>
+          {artifacts.map((a) => (
+            <span
+              key={a.id}
+              className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold"
+              title={a.desc}
+            >
+              {a.name} (+{a.bonus}%)
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div
-      className={`max-w-xl mx-auto min-h-[calc(100dvh-230px)] flex flex-col justify-between pb-4 ${
+      style={{ fontFamily: "'Pretendard', 'Noto Sans KR', sans-serif" }}
+      className={`w-full max-w-7xl mx-auto tracking-tight flex flex-col justify-between pb-2 lg:pb-0 ${
         screenShake ? 'animate-shake' : ''
       }`}
     >
@@ -953,49 +1108,51 @@ export default function PirateSurvivalGame() {
 
       {/* ===== 1. 시작 화면 ===== */}
       {phase === 'idle' && (
-        <div className="py-2 text-center animate-fade-in-up">
-          <PirateSceneSVG
-            sceneType="voyage"
-            regionId="ea"
-            shipLevel={9}
-            sailStyle="pirate"
-          />
+        <div className="max-w-4xl mx-auto w-full py-2 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-fade-in-up">
+          <div className="lg:col-span-7">
+            <PirateSceneSVG
+              sceneType="voyage"
+              regionId="ea"
+              shipLevel={9}
+              sailStyle="pirate"
+            />
+          </div>
 
-          <div className="mt-5 bg-slate-900 text-[#F8FAFC] rounded-2xl p-5 sm:p-6 border border-slate-700/80 shadow-lg">
+          <div className="mt-4 lg:mt-0 lg:col-span-5 bg-[#111827] text-[#F1F5F9] rounded-2xl p-5 sm:p-6 border border-slate-700/80 shadow-lg text-center lg:text-left">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold mb-3">
               <Anchor className="w-3.5 h-3.5" />
               하드코어 세계사 해양 생존 · 육성 RPG
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-[#F8FAFC] mb-2.5 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-[#FFFFFF] mb-2.5 tracking-tight">
               배와 무기를 키워 거친 바다에서 살아남아라
             </h2>
-            <p className="text-slate-300 text-[15px] leading-relaxed mb-4">
+            <p className="text-[#F1F5F9]/90 text-[14.5px] lg:text-base leading-relaxed mb-4">
               20단계 함선 개조와 10단계 무기 강화, 히든 미션 10종과 4대 엔딩에 도전하세요!
             </p>
 
             {(encyclopedia.missions.short_life ||
               encyclopedia.missions.pirate_king_qual) && (
-              <div className="mb-4 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 flex-wrap">
+              <div className="mb-4 px-3 py-2 rounded-xl bg-[#1E293B] border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center lg:justify-start gap-1.5 flex-wrap">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span>영구 계승 활성화:</span>
+                <span>영구 계승:</span>
                 {encyclopedia.missions.short_life && (
                   <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px]">
-                    단명왕 (초기 은화+120 · 체력+15)
+                    단명왕 (은화+120 · 체력+15)
                   </span>
                 )}
                 {encyclopedia.missions.pirate_king_qual && (
                   <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px]">
-                    해적왕의 자격 (초기 함선Lv.3 · 무기Lv.2)
+                    해적왕 자격 (함선Lv.3 · 무기Lv.2)
                   </span>
                 )}
               </div>
             )}
 
-            <div className="flex flex-col items-center gap-2.5">
+            <div className="flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={startVoyageRoll}
-                className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full px-8 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Compass className="w-5 h-5" />
                 출항하기
@@ -1004,7 +1161,7 @@ export default function PirateSurvivalGame() {
               <button
                 type="button"
                 onClick={() => setShowEncyclopedia(true)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full px-5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-700 border border-amber-500/45 text-amber-300 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trophy className="w-4 h-4" />
                 해적 연대기 · 전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total} · {encycloProgress.percent}%)
@@ -1014,27 +1171,58 @@ export default function PirateSurvivalGame() {
         </div>
       )}
 
-      {/* ===== 2. 출항 슬롯머신 & 출항 준비 완료 화면 (설명 100% 노출 + 해역/출신별 배 미리보기) ===== */}
+      {/* ===== 2. 출항 슬롯머신 & 출항 준비 완료 화면 ===== */}
       {(phase === 'rolling' || phase === 'ready') && (
-        <div className="py-2 space-y-3.5 animate-fade-in-up">
-          <PirateSceneSVG
-            sceneType="voyage"
-            regionId={region.id}
-            shipLevel={shipLevel}
-            sailStyle={background.sailStyle}
-          />
+        <div className="py-1 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start animate-fade-in-up">
+          <div className="lg:col-span-6 space-y-2.5">
+            <PirateSceneSVG
+              sceneType="voyage"
+              regionId={region.id}
+              shipLevel={shipLevel}
+              sailStyle={background.sailStyle}
+            />
 
-          <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 text-amber-300 text-xs font-extrabold">
-              <Dices className="w-3.5 h-3.5" />
-              {phase === 'rolling'
-                ? '운명의 뱃길을 추첨하는 중...'
-                : '당신의 초기 함선과 출항 배경이 결정되었습니다!'}
-            </span>
+            <div className="text-center">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#111827] border border-slate-700 text-amber-300 text-xs font-extrabold">
+                <Dices className="w-3.5 h-3.5" />
+                {phase === 'rolling'
+                  ? '운명의 뱃길을 추첨하는 중...'
+                  : '당신의 초기 함선과 출항 배경이 결정되었습니다!'}
+              </span>
+            </div>
+
+            {phase === 'ready' && (
+              <div className="hidden lg:block space-y-2.5">
+                <div className="grid grid-cols-5 gap-1.5">
+                  <div className="bg-[#111827] border border-rose-500/40 rounded-xl p-2 text-center">
+                    <div className="text-[10px] font-bold text-rose-300">체력</div>
+                    <div className="text-sm font-black text-[#F1F5F9]">{hp}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-sky-500/40 rounded-xl p-2 text-center">
+                    <div className="text-[10px] font-bold text-sky-300">내구도</div>
+                    <div className="text-sm font-black text-[#F1F5F9]">
+                      {hull}/{maxHull}
+                    </div>
+                  </div>
+                  <div className="bg-[#111827] border border-emerald-500/40 rounded-xl p-2 text-center">
+                    <div className="text-[10px] font-bold text-emerald-300">충성도</div>
+                    <div className="text-sm font-black text-[#F1F5F9]">{loyalty}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-amber-400/50 rounded-xl p-2 text-center">
+                    <div className="text-[10px] font-bold text-amber-300">은화</div>
+                    <div className="text-sm font-black text-amber-300">{gold}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-slate-600 rounded-xl p-2 text-center">
+                    <div className="text-[10px] font-bold text-slate-300">악명</div>
+                    <div className="text-sm font-black text-[#F1F5F9]">{infamy}</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 잘림 없는 반응형 카드 (해적 명호 + 나이/해역/배경) */}
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="mt-2.5 lg:mt-0 lg:col-span-6 space-y-2.5">
             <div className="rounded-2xl border border-amber-500/50 bg-[#0B1120] p-4 text-center shadow-md transition-all">
               <div className="text-[11px] font-extrabold text-[#FBBF24] mb-1">
                 선장의 운명적 명호 (출신 별호 + 해역 본명)
@@ -1050,10 +1238,10 @@ export default function PirateSurvivalGame() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div
-                className={`rounded-2xl border p-4 transition-all ${
+                className={`rounded-2xl border p-3.5 transition-all ${
                   slotStep >= 1
-                    ? 'bg-slate-900 border-indigo-400/60 text-[#F8FAFC]'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
+                    ? 'bg-[#111827] border-indigo-400/60 text-[#F1F5F9]'
+                    : 'bg-[#1E293B] border-slate-700 text-slate-300'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-300 mb-1">
@@ -1061,7 +1249,7 @@ export default function PirateSurvivalGame() {
                   출항 나이
                 </div>
                 <div className="text-xl font-black text-amber-300 mb-1">{age}세</div>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-[13.5px] text-[#F1F5F9]/90 leading-relaxed">
                   {age <= 24
                     ? '혈기왕성한 젊은 나이! 초기 선장 체력이 넉넉합니다.'
                     : '산전수전 다 겪은 노련한 뱃사람! 초기 은화와 악명이 높습니다.'}
@@ -1069,33 +1257,33 @@ export default function PirateSurvivalGame() {
               </div>
 
               <div
-                className={`rounded-2xl border p-4 transition-all ${
+                className={`rounded-2xl border p-3.5 transition-all ${
                   slotStep >= 2
-                    ? 'bg-slate-900 border-amber-400/60 text-[#F8FAFC]'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
+                    ? 'bg-[#111827] border-amber-400/60 text-[#F1F5F9]'
+                    : 'bg-[#1E293B] border-slate-700 text-slate-300'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300 mb-1">
                   <Compass className="w-3.5 h-3.5" />
                   출항 해역
                 </div>
-                <div className="text-base font-black text-[#F8FAFC] mb-0.5">
+                <div className="text-base font-black text-[#FFFFFF] mb-0.5">
                   {region.name}
                 </div>
                 <div className="text-xs font-bold text-amber-300/90 mb-1">
                   {region.eraLabel}
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-[13.5px] text-[#F1F5F9]/90 leading-relaxed">
                   {slotStep >= 2 ? region.desc : '해역 추첨 중...'}
                 </p>
               </div>
             </div>
 
             <div
-              className={`rounded-2xl border p-4 transition-all ${
+              className={`rounded-2xl border p-3.5 transition-all ${
                 slotStep >= 3
-                  ? 'bg-slate-900 border-emerald-400/60 text-[#F8FAFC]'
-                  : 'bg-slate-800 border-slate-700 text-slate-300'
+                  ? 'bg-[#111827] border-emerald-400/60 text-[#F1F5F9]'
+                  : 'bg-[#1E293B] border-slate-700 text-slate-300'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
@@ -1104,7 +1292,7 @@ export default function PirateSurvivalGame() {
                   출신 배경
                 </span>
                 {slotStep >= 3 && (
-                  <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-300">
+                  <span className="px-2 py-0.5 rounded-full bg-[#1E293B] border border-slate-600 text-[11px] font-bold text-slate-200">
                     {background.sailStyle === 'patched'
                       ? '기운 돛 조각배'
                       : background.sailStyle === 'navy'
@@ -1113,570 +1301,485 @@ export default function PirateSurvivalGame() {
                   </span>
                 )}
               </div>
-              <div className="text-base sm:text-lg font-black text-[#F8FAFC] mb-1">
+              <div className="text-base sm:text-lg font-black text-[#FFFFFF] mb-1">
                 {background.name}
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-[13.5px] text-[#F1F5F9]/90 leading-relaxed">
                 {slotStep >= 3 ? background.desc : '출신 배경 추첨 중...'}
               </p>
             </div>
+
+            {phase === 'ready' && (
+              <div className="space-y-2.5 animate-fade-in-up">
+                <div className="grid grid-cols-5 gap-1 lg:hidden">
+                  <div className="bg-[#111827] border border-rose-500/40 rounded-xl p-1.5 text-center">
+                    <div className="text-[10px] font-bold text-rose-300">체력</div>
+                    <div className="text-xs font-black text-[#F1F5F9]">{hp}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-sky-500/40 rounded-xl p-1.5 text-center">
+                    <div className="text-[10px] font-bold text-sky-300">내구</div>
+                    <div className="text-xs font-black text-[#F1F5F9]">
+                      {hull}/{maxHull}
+                    </div>
+                  </div>
+                  <div className="bg-[#111827] border border-emerald-500/40 rounded-xl p-1.5 text-center">
+                    <div className="text-[10px] font-bold text-emerald-300">충성</div>
+                    <div className="text-xs font-black text-[#F1F5F9]">{loyalty}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-amber-400/50 rounded-xl p-1.5 text-center">
+                    <div className="text-[10px] font-bold text-amber-300">은화</div>
+                    <div className="text-xs font-black text-amber-300">{gold}</div>
+                  </div>
+                  <div className="bg-[#111827] border border-slate-600 rounded-xl p-1.5 text-center">
+                    <div className="text-[10px] font-bold text-slate-300">악명</div>
+                    <div className="text-xs font-black text-[#F1F5F9]">{infamy}</div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={beginFirstTurn}
+                    className="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    돛을 올려라! 항해 시작
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startVoyageRoll}
+                    className="py-3.5 px-4 rounded-2xl bg-[#1E293B] hover:bg-slate-700 border border-slate-600 text-[#F1F5F9] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    다시 뽑기
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-
-          {phase === 'ready' && (
-            <div className="space-y-3 animate-fade-in-up">
-              <div className="grid grid-cols-5 gap-1.5">
-                <div className="bg-rose-50 border border-rose-200 rounded-xl p-2 text-center">
-                  <div className="text-[10px] font-bold text-rose-700">체력</div>
-                  <div className="text-xs sm:text-sm font-black text-rose-950">{hp}</div>
-                </div>
-                <div className="bg-sky-50 border border-sky-200 rounded-xl p-2 text-center">
-                  <div className="text-[10px] font-bold text-sky-700">내구도</div>
-                  <div className="text-xs sm:text-sm font-black text-sky-950">
-                    {hull}/{maxHull}
-                  </div>
-                </div>
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-center">
-                  <div className="text-[10px] font-bold text-emerald-700">충성도</div>
-                  <div className="text-xs sm:text-sm font-black text-emerald-950">
-                    {loyalty}
-                  </div>
-                </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-2 text-center">
-                  <div className="text-[10px] font-bold text-amber-700">은화</div>
-                  <div className="text-xs sm:text-sm font-black text-amber-950">{gold}</div>
-                </div>
-                <div className="bg-slate-100 border border-slate-200 rounded-xl p-2 text-center">
-                  <div className="text-[10px] font-bold text-slate-600">악명</div>
-                  <div className="text-xs sm:text-sm font-black text-slate-900">
-                    {infamy}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={beginFirstTurn}
-                  className="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-md shadow-indigo-200 active:scale-[0.98] transition-all cursor-pointer"
-                >
-                  돛을 올려라! 항해 시작
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={startVoyageRoll}
-                  className="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  다시 뽑기
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
-      {/* ===== 3. 본 게임 항해 진행 ===== */}
+      {/* ===== 3. 본 게임 항해 진행 (PC 좌우 2단 100dvh / 모바일 노스크롤 컴팩트) ===== */}
       {phase === 'playing' && currentEvent && (
-        <div className="space-y-2.5">
-          {/* 3-1. 상단 16:9 HTML5 Canvas 장면 뷰어 */}
-          <div className="relative">
-            <PirateSceneSVG
-              sceneType={currentEvent.sceneType}
-              regionId={region.id}
-              shipLevel={shipLevel}
-              sailStyle={background.sailStyle}
-              isBoss={Boolean(currentEvent.isBoss)}
-            />
-            <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 flex-wrap pointer-events-none">
-              <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-extrabold">
-                {pirateName.fullName} · {turn}턴 · {age}세
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-amber-300 text-[10px] font-bold">
-                {region.name} · {currentEvent.era}
-              </span>
-            </div>
-          </div>
-
-          {/* 3-2. 5대 상태바 */}
-          <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
-            <div className="bg-slate-900 border border-rose-500/40 rounded-xl px-1.5 py-1.5 text-center">
-              <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-300">
-                <HeartPulse className="w-3 h-3 shrink-0" />
-                체력
-              </div>
-              <div
-                className={`text-xs sm:text-sm font-black tabular-nums ${
-                  hp <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F8FAFC]'
-                }`}
-              >
-                {hp}
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-sky-500/40 rounded-xl px-1.5 py-1.5 text-center">
-              <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-sky-300">
-                <Shield className="w-3 h-3 shrink-0" />
-                내구
-              </div>
-              <div
-                className={`text-xs sm:text-sm font-black tabular-nums ${
-                  hull <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F8FAFC]'
-                }`}
-              >
-                {hull}/{maxHull}
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-emerald-500/40 rounded-xl px-1.5 py-1.5 text-center">
-              <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-emerald-300">
-                <Users className="w-3 h-3 shrink-0" />
-                충성
-              </div>
-              <div
-                className={`text-xs sm:text-sm font-black tabular-nums ${
-                  loyalty <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F8FAFC]'
-                }`}
-              >
-                {loyalty}
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-amber-400/50 rounded-xl px-1.5 py-1.5 text-center">
-              <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-300">
-                <Coins className="w-3 h-3 shrink-0" />
-                은화
-              </div>
-              <div className="text-xs sm:text-sm font-black text-amber-300 tabular-nums">
-                {gold}
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-600 rounded-xl px-1.5 py-1.5 text-center">
-              <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300">
-                <Skull className="w-3 h-3 shrink-0" />
-                악명
-              </div>
-              <div className="text-xs sm:text-sm font-black text-[#F8FAFC] tabular-nums">
-                {infamy}
-              </div>
-            </div>
-          </div>
-
-          {/* 3-3. 상단 배치 [장비 및 함선 육성] 패널 (스크롤 없이 바로 사용!) */}
-          {!deathReason && (
-            <div className="bg-slate-900 rounded-2xl border border-slate-700/90 p-3 text-[#F8FAFC]">
-              <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                  <Wrench className="w-3.5 h-3.5" />
-                  장비 및 함선 육성
+        <div className="lg:h-[calc(100dvh-72px)] lg:grid lg:grid-cols-12 lg:gap-5 flex flex-col gap-2">
+          {/* 왼쪽 영역 (7컬럼): 장면 일러스트(~62%) + 5대 스탯 1줄 + 육성 패널 */}
+          <div className="lg:col-span-7 flex flex-col gap-2 lg:h-full lg:min-h-0">
+            {/* 3-1. 장면 뷰어 */}
+            <div className="relative lg:flex-[62_1_0%] lg:min-h-0">
+              <PirateSceneSVG
+                sceneType={currentEvent.sceneType}
+                regionId={region.id}
+                shipLevel={shipLevel}
+                sailStyle={background.sailStyle}
+                isBoss={Boolean(currentEvent.isBoss)}
+                eventId={currentEvent.id}
+                className="w-full h-[23dvh] min-h-[164px] lg:h-full"
+              />
+              <div className="absolute top-2 left-2 right-2 z-30 flex items-center justify-between gap-1.5 flex-wrap pointer-events-none">
+                <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-extrabold">
+                  {pirateName.fullName} · {turn}턴 · {age}세
                 </span>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold text-slate-300">
-                    총 보정 +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus + missionChanceBonus}%
+                <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-amber-300 text-[10px] sm:text-[11px] font-bold">
+                  {region.name} · {currentEvent.era}
+                </span>
+              </div>
+            </div>
+
+            {/* 3-2. 5대 상태 1줄 바 */}
+            <div className="grid grid-cols-5 gap-1.5 shrink-0">
+              <div className="bg-[#111827] border border-rose-500/40 rounded-xl px-1.5 py-1.5 text-center">
+                <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-300">
+                  <HeartPulse className="w-3 h-3 shrink-0" />
+                  체력
+                </div>
+                <div
+                  className={`text-xs sm:text-sm font-black tabular-nums ${
+                    hp <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F1F5F9]'
+                  }`}
+                >
+                  {hp}
+                </div>
+              </div>
+
+              <div className="bg-[#111827] border border-sky-500/40 rounded-xl px-1.5 py-1.5 text-center">
+                <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-sky-300">
+                  <Shield className="w-3 h-3 shrink-0" />
+                  내구
+                </div>
+                <div
+                  className={`text-xs sm:text-sm font-black tabular-nums ${
+                    hull <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F1F5F9]'
+                  }`}
+                >
+                  {hull}/{maxHull}
+                </div>
+              </div>
+
+              <div className="bg-[#111827] border border-emerald-500/40 rounded-xl px-1.5 py-1.5 text-center">
+                <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-emerald-300">
+                  <Users className="w-3 h-3 shrink-0" />
+                  충성
+                </div>
+                <div
+                  className={`text-xs sm:text-sm font-black tabular-nums ${
+                    loyalty <= 30 ? 'text-rose-400 animate-pulse' : 'text-[#F1F5F9]'
+                  }`}
+                >
+                  {loyalty}
+                </div>
+              </div>
+
+              <div className="bg-[#111827] border border-amber-400/50 rounded-xl px-1.5 py-1.5 text-center">
+                <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-300">
+                  <Coins className="w-3 h-3 shrink-0" />
+                  은화
+                </div>
+                <div className="text-xs sm:text-sm font-black text-amber-300 tabular-nums">
+                  {gold}
+                </div>
+              </div>
+
+              <div className="bg-[#111827] border border-slate-600 rounded-xl px-1.5 py-1.5 text-center">
+                <div className="flex items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300">
+                  <Skull className="w-3 h-3 shrink-0" />
+                  악명
+                </div>
+                <div className="text-xs sm:text-sm font-black text-[#F1F5F9] tabular-nums">
+                  {infamy}
+                </div>
+              </div>
+            </div>
+
+            {/* 3-3A. PC 전용 고정 가로형 [장비 및 함선 육성] 패널 */}
+            {!deathReason && (
+              <div className="hidden lg:block shrink-0 bg-[#111827] rounded-2xl border border-slate-700/90 p-3 text-[#F1F5F9]">
+                <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                  <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                    <Wrench className="w-3.5 h-3.5" />
+                    장비 및 함선 육성
                   </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-slate-300">
+                      총 보정 +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus + missionChanceBonus}%
+                    </span>
+                    {eligibleCrown && (
+                      <button
+                        type="button"
+                        onClick={() => finishWithReason('retired')}
+                        disabled={isRollingDice}
+                        className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center gap-1 cursor-pointer animate-pulse"
+                        title={eligibleCrown.title}
+                      >
+                        <Crown className="w-3.5 h-3.5 shrink-0" />
+                        은퇴 및 왕좌 선언
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {renderUpgradePanelContent(true)}
+              </div>
+            )}
+
+            {/* 3-3B. 모바일 전용 접이식 1줄 액션 바 */}
+            {!deathReason && (
+              <div className="lg:hidden bg-[#111827] rounded-xl border border-slate-700/90 text-[#F1F5F9] overflow-hidden">
+                <div className="flex items-center justify-between gap-1.5 px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileUpgradeOpen((o) => !o)}
+                    className="flex-1 flex items-center justify-between gap-2 text-left cursor-pointer"
+                  >
+                    <span className="text-[11.5px] font-extrabold text-amber-300 flex items-center gap-1.5 truncate">
+                      <Wrench className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        선단 정비 · 강화 [Lv.{shipLevel} / 무기Lv.{weaponLevel}]
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300 shrink-0">
+                      +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus + missionChanceBonus}%
+                      {mobileUpgradeOpen ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
+                    </span>
+                  </button>
+
                   {eligibleCrown && (
                     <button
                       type="button"
                       onClick={() => finishWithReason('retired')}
                       disabled={isRollingDice}
-                      className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center gap-1 cursor-pointer animate-pulse"
-                      title={eligibleCrown.title}
+                      className="px-2 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black shrink-0 inline-flex items-center gap-1 cursor-pointer animate-pulse"
                     >
-                      <Crown className="w-3.5 h-3.5 shrink-0" />
-                      은퇴 및 왕좌 선언
+                      <Crown className="w-3 h-3" />
+                      왕좌 선언
                     </button>
                   )}
                 </div>
-              </div>
 
-              {/* 현재 함선 & 무기 실시간 비주얼 프리뷰 카드 */}
-              <div className="grid grid-cols-2 gap-2 mb-2.5">
-                <div
-                  className={`rounded-xl bg-slate-950/90 border p-2 flex items-center gap-2 transition-all duration-300 ${
-                    shipUpFlash
-                      ? 'border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.5)] animate-pulse'
-                      : 'border-slate-700/80'
-                  }`}
-                >
-                  <div className="w-16 sm:w-20 shrink-0">
-                    <ShipIllustration
-                      level={shipLevel}
-                      sailStyle={background.sailStyle}
-                      regionId={region.id}
-                      className="w-full h-auto"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-amber-300">
-                      현재 함선 ({shipSpec.tierGroup})
-                    </div>
-                    <div className="text-[11px] sm:text-xs font-black text-[#F8FAFC] leading-snug">
-                      {shipSpec.name}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className={`rounded-xl bg-slate-950/90 border p-2 flex items-center gap-2 transition-all duration-300 ${
-                    weaponUpFlash
-                      ? 'border-rose-400 ring-2 ring-rose-400/70 shadow-[0_0_20px_rgba(244,63,94,0.5)] animate-pulse'
-                      : 'border-slate-700/80'
-                  }`}
-                >
-                  <div className="w-12 sm:w-14 shrink-0">
-                    <WeaponIllustration level={weaponLevel} className="w-full h-auto" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-rose-300">
-                      장착 무구 (+{weaponSpec.combatBonus}%)
-                    </div>
-                    <div className="text-[11px] sm:text-xs font-black text-[#F8FAFC] leading-snug">
-                      {weaponSpec.name}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleRepairHull}
-                  disabled={gold < 30 || hull >= maxHull || isRollingDice}
-                  className="p-2 rounded-xl border border-sky-500/40 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
-                >
-                  <div className="text-[11px] font-extrabold text-sky-300 flex items-center gap-1">
-                    <Shield className="w-3 h-3 shrink-0" />
-                    선체 수리
-                  </div>
-                  <div className="text-[10px] font-bold text-slate-300 mt-0.5">
-                    -30은화 → 내구 +30
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleRewardCrew}
-                  disabled={
-                    gold < 25 || (loyalty >= 100 && hp >= 100) || isRollingDice
-                  }
-                  className="p-2 rounded-xl border border-emerald-500/40 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
-                >
-                  <div className="text-[11px] font-extrabold text-emerald-300 flex items-center gap-1">
-                    <Users className="w-3 h-3 shrink-0" />
-                    포상·휴식
-                  </div>
-                  <div className="text-[10px] font-bold text-slate-300 mt-0.5">
-                    -25은화 → 충성20·체력15
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleUpgradeShip}
-                  disabled={
-                    shipLevel >= 20 || gold < shipSpec.upgradeCost || isRollingDice
-                  }
-                  className="p-2 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
-                >
-                  <div className="text-[11px] font-extrabold text-amber-300 flex items-center gap-1">
-                    <ArrowUpCircle className="w-3 h-3 shrink-0" />
-                    {shipLevel >= 20 ? '함선 MAX' : `함선 Lv.${shipLevel + 1}`}
-                  </div>
-                  <div className="text-[10px] font-bold text-amber-200/90 mt-0.5">
-                    {shipLevel >= 20
-                      ? '전설 Lv.20 달성'
-                      : `-${shipSpec.upgradeCost}은화 · ${shipSpec.tierGroup}`}
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleUpgradeWeapon}
-                  disabled={
-                    weaponLevel >= 10 || gold < weaponSpec.upgradeCost || isRollingDice
-                  }
-                  className="p-2 rounded-xl border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-left transition-colors cursor-pointer"
-                >
-                  <div className="text-[11px] font-extrabold text-rose-300 flex items-center gap-1">
-                    <Swords className="w-3 h-3 shrink-0" />
-                    {weaponLevel >= 10 ? '무기 MAX' : `무기 Lv.${weaponLevel + 1}`}
-                  </div>
-                  <div className="text-[10px] font-bold text-rose-200/90 mt-0.5">
-                    {weaponLevel >= 10
-                      ? '전설 무구 완성'
-                      : `-${weaponSpec.upgradeCost}은화 · 즉사회피`}
-                  </div>
-                </button>
-              </div>
-
-              {artifacts.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap mt-2 pt-2 border-t border-slate-800">
-                  <span className="text-[10px] font-bold text-slate-400">
-                    보물 장비:
-                  </span>
-                  {artifacts.map((a) => (
-                    <span
-                      key={a.id}
-                      className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold"
-                      title={a.desc}
-                    >
-                      {a.name} (+{a.bonus}%)
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 3-4. 고대비 이벤트 본문 & 선택지 카드 */}
-          <div
-            className={`bg-slate-900 text-[#F8FAFC] rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all duration-300 ${
-              goldGlow
-                ? 'border-2 border-amber-400 ring-4 ring-amber-400/50 shadow-[0_0_28px_rgba(251,191,36,0.4)]'
-                : currentEvent.isBoss
-                ? 'border-2 border-rose-500 ring-4 ring-amber-400/35 shadow-[0_0_32px_rgba(244,63,94,0.35)]'
-                : 'border border-slate-700/90 shadow-md'
-            }`}
-          >
-            {currentEvent.isBoss && (
-              <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 border border-amber-300/70 text-white text-xs font-black tracking-wide shadow-md">
-                <Flame className="w-4 h-4 text-amber-200 shrink-0" />
-                [대함대 보스 조우 · 최고 위험 경보]
-              </div>
-            )}
-
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                <span className="text-xs font-extrabold text-amber-300">
-                  {currentEvent.region}
-                </span>
-                {turn >= 3 && (
-                  <span className="text-[11px] font-extrabold text-rose-300 bg-rose-500/20 border border-rose-500/35 px-2.5 py-0.5 rounded-full">
-                    후반부 위협 -{Math.min(28, (turn - 2) * 3)}%
-                  </span>
-                )}
-              </div>
-              <h3 className="text-lg sm:text-xl font-black text-[#F8FAFC] leading-snug mb-2">
-                {currentEvent.title}
-              </h3>
-              <p className="text-[15px] sm:text-base text-slate-100 leading-relaxed">
-                {currentEvent.description}
-              </p>
-            </div>
-
-            {/* 깔끔하게 구분된 역사 기록 노트 박스 */}
-            <div className="bg-slate-800/95 border border-amber-400/35 rounded-xl p-3 text-xs sm:text-[13px] text-amber-100 leading-relaxed flex items-start gap-2">
-              <BookOpen className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-extrabold text-amber-300 mr-1.5">
-                  [역사 기록 노트]
-                </span>
-                <span>{currentEvent.historyNote}</span>
-              </div>
-            </div>
-
-            {/* 0.6초 나침반/주사위 회전 긴장 연출 */}
-            {isRollingDice && (
-              <div className="py-5 text-center">
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-md">
-                  <Compass className="w-4 h-4 animate-spin" />
-                  운명의 주사위 판정 중...
-                </div>
-                <div className="text-xs text-slate-300 mt-2">
-                  {selectedChoiceText}
-                </div>
-              </div>
-            )}
-
-            {/* 선택지 버튼 (3~4 전략 + 조건부 잠금 + 성공/위기 스탯 미리보기) */}
-            {!isRollingDice && !outcome && (
-              <div className="space-y-2 pt-0.5">
-                {currentEvent.choices.map((c, idx) => {
-                  const preview = getChoiceStatPreview(c);
-                  const reqCheck = checkChoiceRequirement(c, {
-                    gold,
-                    infamy,
-                    shipLevel,
-                    weaponLevel,
-                  });
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={!reqCheck.met}
-                      onClick={() => handleChoose(idx)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
-                        reqCheck.met
-                          ? 'border-slate-600 bg-slate-800 hover:bg-slate-700/90 hover:border-amber-400/70 active:scale-[0.99] cursor-pointer'
-                          : 'border-slate-700/80 bg-slate-900/70 opacity-60 cursor-not-allowed'
-                      }`}
-                    >
-                      <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#F8FAFC] leading-snug">
-                        {c.text}
-                      </span>
-
-                      <div className="flex items-center flex-wrap gap-1.5">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getRiskBadgeClass(
-                            c.riskLevel
-                          )}`}
-                        >
-                          위험도: {c.riskLevel}
-                        </span>
-                        {!reqCheck.met && reqCheck.lockLabel && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0">
-                            <Lock className="w-3 h-3" />
-                            {reqCheck.lockLabel}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center flex-wrap gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
-                          {preview.successText}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">
-                          {preview.riskText}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* 판정 결과 표시 */}
-            {outcome && (
-              <div
-                className={`rounded-xl border p-4 space-y-3 animate-scale-in ${
-                  outcome.tier === 'instant_death'
-                    ? 'bg-rose-950/80 border-rose-500'
-                    : outcome.tier === 'great_success'
-                    ? 'bg-amber-950/40 border-amber-400/70'
-                    : 'bg-slate-800 border-slate-600'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-black ${
-                      TIER_STYLES[outcome.tier]
-                    }`}
-                  >
-                    {outcome.tierLabel}
-                  </span>
-                  <span className="text-xs font-bold text-slate-300 tabular-nums">
-                    생존 확률 {outcome.finalChance}% · 주사위 {outcome.rollNumber}
-                  </span>
-                </div>
-
-                <p className="text-[15px] sm:text-base font-semibold text-[#F8FAFC] leading-relaxed">
-                  {outcome.survivalDetail?.text || outcome.deathDetail?.text}
-                </p>
-
-                {outcome.survivalDetail && (
-                  <div className="flex items-center flex-wrap gap-1.5">
-                    <DeltaChip label="은화" val={outcome.survivalDetail.effects.gold} />
-                    <DeltaChip label="체력" val={outcome.survivalDetail.effects.hp} />
-                    <DeltaChip label="내구도" val={outcome.survivalDetail.effects.hull} />
-                    <DeltaChip label="충성도" val={outcome.survivalDetail.effects.loyalty} />
-                    <DeltaChip label="악명" val={outcome.survivalDetail.effects.infamy} />
-                    <span className="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[11px] font-bold">
-                      +{outcome.survivalDetail.effects.ageDelta}년 경과
-                    </span>
+                {mobileUpgradeOpen && (
+                  <div className="px-2.5 pb-2.5 pt-1 border-t border-slate-800">
+                    {renderUpgradePanelContent(false)}
                   </div>
                 )}
-
-                {deathReason && (
-                  <div className="p-3 rounded-xl bg-rose-900/70 border border-rose-400 text-rose-100 text-xs sm:text-sm font-extrabold flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
-                    <span>
-                      {deathReason.type === 'instant_death'
-                        ? `즉사 판정: ${deathReason.text}`
-                        : deathReason.type === 'hp'
-                        ? '선장 체력(HP)이 0이 되어 쓰러졌습니다!'
-                        : deathReason.type === 'hull'
-                        ? '함선 내구도가 0이 되어 침몰했습니다!'
-                        : deathReason.type === 'loyalty'
-                        ? '선원 충성도가 0이 되어 반란으로 처형되었습니다!'
-                        : '은화가 바닥나 파산 체포되었습니다!'}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleNextTurn}
-                    className={`flex-1 py-3 px-4 rounded-xl text-white text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition-all cursor-pointer ${
-                      deathReason
-                        ? 'bg-rose-600 hover:bg-rose-700'
-                        : 'bg-indigo-600 hover:bg-indigo-500'
-                    }`}
-                  >
-                    {deathReason
-                      ? '사망 결산 및 묘비명 보기'
-                      : age >= 65
-                      ? '명예로운 은퇴 결산 보기'
-                      : '다음 해역으로 항해 계속'}
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-
-                  {!deathReason && eligibleCrown && age < 65 && (
-                    <button
-                      type="button"
-                      onClick={() => finishWithReason('retired')}
-                      className="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Award className="w-4 h-4" />
-                      은퇴 및 왕좌 선언
-                    </button>
-                  )}
-                </div>
               </div>
             )}
           </div>
 
-          {/* 항해 연대기 요약 */}
-          {logs.length > 0 && (
-            <div className="bg-slate-900/90 rounded-xl border border-slate-700/80 p-3 text-slate-200">
-              <div className="text-[11px] font-extrabold text-amber-300 mb-1.5">
-                항해 일지 ({logs.length}건)
+          {/* 오른쪽 영역 (5컬럼): 스토리 본문 + 역사 노트 + 선택지 */}
+          <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto lg:pr-1 space-y-2.5">
+            <div
+              className={`bg-[#111827] text-[#F1F5F9] rounded-2xl p-3.5 sm:p-4 lg:p-5 space-y-3 transition-all duration-300 ${
+                goldGlow
+                  ? 'border-2 border-amber-400 ring-4 ring-amber-400/45 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
+                  : currentEvent.isBoss
+                  ? 'border-2 border-rose-500 ring-4 ring-amber-400/35 shadow-[0_0_28px_rgba(244,63,94,0.3)]'
+                  : 'border border-slate-700/90 shadow-md'
+              }`}
+            >
+              {currentEvent.isBoss && (
+                <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 border border-amber-300/70 text-white text-xs font-black tracking-wide shadow-md">
+                  <Flame className="w-4 h-4 text-amber-200 shrink-0" />
+                  [대함대 보스 조우 · 최고 위험 경보]
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+                  <span className="text-xs font-extrabold text-amber-300">
+                    {currentEvent.region}
+                  </span>
+                  {turn >= 3 && (
+                    <span className="text-[11px] font-extrabold text-rose-300 bg-rose-500/20 border border-rose-500/35 px-2.5 py-0.5 rounded-full">
+                      후반부 위협 -{Math.min(28, (turn - 2) * 3)}%
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-base sm:text-lg lg:text-xl font-black text-[#FFFFFF] leading-snug mb-2">
+                  {currentEvent.title}
+                </h3>
+                <p className="text-[14.5px] lg:text-base text-[#F1F5F9] leading-relaxed">
+                  {currentEvent.description}
+                </p>
               </div>
-              <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
-                {[...logs].reverse().map((l, idx) => (
-                  <div
-                    key={idx}
-                    className="text-xs border-l-2 border-indigo-400 pl-2"
-                  >
-                    <span className="font-bold text-slate-100">
-                      {l.age}세 · [{l.tierLabel}] {l.title}
+
+              {/* 깊이 있는 역사 기록 노트 박스 */}
+              <div className="bg-[#1E293B] border border-amber-400/35 rounded-xl p-3 text-xs lg:text-[13px] text-amber-100 leading-relaxed flex items-start gap-2">
+                <BookOpen className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-extrabold text-amber-300 mr-1.5">
+                    [역사 기록 노트]
+                  </span>
+                  <span>{currentEvent.historyNote}</span>
+                </div>
+              </div>
+
+              {/* 0.6초 나침반/주사위 회전 긴장 연출 */}
+              {isRollingDice && (
+                <div className="py-5 text-center">
+                  <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-md">
+                    <Compass className="w-4 h-4 animate-spin" />
+                    운명의 주사위 판정 중...
+                  </div>
+                  <div className="text-xs text-slate-300 mt-2 leading-relaxed">
+                    {selectedChoiceText}
+                  </div>
+                </div>
+              )}
+
+              {/* 선택지 버튼 (3~4 전략 + 조건부 잠금 + 스탯 미리보기) */}
+              {!isRollingDice && !outcome && (
+                <div className="space-y-2 pt-0.5">
+                  {currentEvent.choices.map((c, idx) => {
+                    const preview = getChoiceStatPreview(c);
+                    const reqCheck = checkChoiceRequirement(c, {
+                      gold,
+                      infamy,
+                      shipLevel,
+                      weaponLevel,
+                    });
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={!reqCheck.met}
+                        onClick={() => handleChoose(idx)}
+                        className={`w-full text-left px-3.5 py-2.5 lg:py-3 rounded-xl border transition-all flex flex-col gap-1.5 ${
+                          reqCheck.met
+                            ? 'border-slate-600 bg-[#1E293B] hover:bg-slate-700/90 hover:border-amber-400/70 active:scale-[0.99] cursor-pointer'
+                            : 'border-slate-800 bg-[#0F172A] opacity-60 cursor-not-allowed'
+                        }`}
+                      >
+                        <span className="text-[13.5px] lg:text-[14.5px] font-bold text-[#F1F5F9] leading-relaxed">
+                          {c.text}
+                        </span>
+
+                        <div className="flex items-center flex-wrap gap-1.5 pt-0.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getRiskBadgeClass(
+                              c.riskLevel
+                            )}`}
+                          >
+                            위험도: {c.riskLevel}
+                          </span>
+                          {!reqCheck.met && reqCheck.lockLabel && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0">
+                              <Lock className="w-3 h-3" />
+                              {reqCheck.lockLabel}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center flex-wrap gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
+                            {preview.successText}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">
+                            {preview.riskText}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 판정 결과 표시 */}
+              {outcome && (
+                <div
+                  className={`rounded-xl border p-4 space-y-3 animate-scale-in ${
+                    outcome.tier === 'instant_death'
+                      ? 'bg-rose-950/80 border-rose-500'
+                      : outcome.tier === 'great_success'
+                      ? 'bg-amber-950/40 border-amber-400/70'
+                      : 'bg-[#1E293B] border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-black ${
+                        TIER_STYLES[outcome.tier]
+                      }`}
+                    >
+                      {outcome.tierLabel}
+                    </span>
+                    <span className="text-xs font-bold text-slate-300 tabular-nums">
+                      생존 확률 {outcome.finalChance}% · 주사위 {outcome.rollNumber}
                     </span>
                   </div>
-                ))}
-              </div>
+
+                  <p className="text-[14.5px] lg:text-base font-semibold text-[#F1F5F9] leading-relaxed">
+                    {outcome.survivalDetail?.text || outcome.deathDetail?.text}
+                  </p>
+
+                  {outcome.survivalDetail && (
+                    <div className="flex items-center flex-wrap gap-1.5">
+                      <DeltaChip label="은화" val={outcome.survivalDetail.effects.gold} />
+                      <DeltaChip label="체력" val={outcome.survivalDetail.effects.hp} />
+                      <DeltaChip label="내구도" val={outcome.survivalDetail.effects.hull} />
+                      <DeltaChip label="충성도" val={outcome.survivalDetail.effects.loyalty} />
+                      <DeltaChip label="악명" val={outcome.survivalDetail.effects.infamy} />
+                      <span className="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[11px] font-bold">
+                        +{outcome.survivalDetail.effects.ageDelta}년 경과
+                      </span>
+                    </div>
+                  )}
+
+                  {deathReason && (
+                    <div className="p-3 rounded-xl bg-rose-900/70 border border-rose-400 text-rose-100 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
+                      <span>
+                        {deathReason.type === 'instant_death'
+                          ? `즉사 판정: ${deathReason.text}`
+                          : deathReason.type === 'hp'
+                          ? '선장 체력(HP)이 0이 되어 쓰러졌습니다!'
+                          : deathReason.type === 'hull'
+                          ? '함선 내구도가 0이 되어 침몰했습니다!'
+                          : deathReason.type === 'loyalty'
+                          ? '선원 충성도가 0이 되어 반란으로 처형되었습니다!'
+                          : '은화가 바닥나 파산 체포되었습니다!'}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleNextTurn}
+                      className={`flex-1 py-3 px-4 rounded-xl text-white text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition-all cursor-pointer ${
+                        deathReason
+                          ? 'bg-rose-600 hover:bg-rose-700'
+                          : 'bg-indigo-600 hover:bg-indigo-500'
+                      }`}
+                    >
+                      {deathReason
+                        ? '사망 결산 및 묘비명 보기'
+                        : age >= 65
+                        ? '명예로운 은퇴 결산 보기'
+                        : '다음 해역으로 항해 계속'}
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+
+                    {!deathReason && eligibleCrown && age < 65 && (
+                      <button
+                        type="button"
+                        onClick={() => finishWithReason('retired')}
+                        className="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Award className="w-4 h-4" />
+                        은퇴 및 왕좌 선언
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+
+            {/* 항해 연대기 요약 */}
+            {logs.length > 0 && (
+              <div className="bg-[#111827] rounded-xl border border-slate-700/80 p-3 text-slate-200">
+                <div className="text-[11px] font-extrabold text-amber-300 mb-1.5">
+                  항해 일지 ({logs.length}건)
+                </div>
+                <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
+                  {[...logs].reverse().map((l, idx) => (
+                    <div
+                      key={idx}
+                      className="text-xs border-l-2 border-indigo-400 pl-2"
+                    >
+                      <span className="font-bold text-[#F1F5F9]">
+                        {l.age}세 · [{l.tierLabel}] {l.title}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {/* ===== 4. 엔딩 결산 & 사망 원인별 맞춤 일러스트 묘비명 카드 ===== */}
       {phase === 'ending' && ending && (
-        <div className="space-y-4 py-2 animate-scale-in">
-          <PirateSceneSVG
-            sceneType={ending.sceneType}
-            regionId={region.id}
-            shipLevel={shipLevel}
-            sailStyle={background.sailStyle}
-            locationBadge={ending.locationBadge}
-            hideShipBadge={Boolean(ending.isLandDeath)}
-          />
+        <div className="py-2 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start animate-scale-in">
+          <div className="lg:col-span-7">
+            <PirateSceneSVG
+              sceneType={ending.sceneType}
+              regionId={region.id}
+              shipLevel={shipLevel}
+              sailStyle={background.sailStyle}
+              locationBadge={ending.locationBadge}
+              hideShipBadge={Boolean(ending.isLandDeath)}
+            />
+          </div>
 
           <div
-            className={`rounded-3xl shadow-xl p-5 sm:p-6 text-center space-y-4 ${
+            className={`mt-4 lg:mt-0 lg:col-span-5 rounded-3xl shadow-xl p-5 sm:p-6 text-center space-y-4 ${
               ending.isGlory
-                ? 'bg-slate-900 text-[#F8FAFC] border-2 border-amber-400 ring-4 ring-amber-400/25'
-                : 'bg-slate-950 text-[#F8FAFC] border-2 border-rose-600 ring-4 ring-rose-600/30'
+                ? 'bg-[#111827] text-[#F1F5F9] border-2 border-amber-400 ring-4 ring-amber-400/25'
+                : 'bg-[#111827] text-[#F1F5F9] border-2 border-rose-600 ring-4 ring-rose-600/30'
             }`}
           >
             <div>
@@ -1698,7 +1801,7 @@ export default function PirateSurvivalGame() {
                 {ending.subtitle}
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-black text-[#F8FAFC] mb-2">
+              <h2 className="text-xl sm:text-2xl font-black text-[#FFFFFF] mb-2">
                 {ending.title}
               </h2>
 
@@ -1708,34 +1811,34 @@ export default function PirateSurvivalGame() {
                 </div>
               )}
 
-              <p className="text-[15px] text-slate-200 leading-relaxed">
+              <p className="text-[14.5px] lg:text-base text-[#F1F5F9] leading-relaxed">
                 {ending.summary}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl p-2.5 border bg-slate-800/90 border-slate-700">
+              <div className="rounded-xl p-2.5 border bg-[#1E293B] border-slate-700">
                 <div className="text-[11px] font-bold text-slate-400">최종 함선 등급</div>
                 <div className="text-xs sm:text-sm font-black text-amber-300 mt-0.5">
                   {shipSpec.name}
                 </div>
               </div>
 
-              <div className="rounded-xl p-2.5 border bg-slate-800/90 border-slate-700">
+              <div className="rounded-xl p-2.5 border bg-[#1E293B] border-slate-700">
                 <div className="text-[11px] font-bold text-slate-400">최종 무기 등급</div>
                 <div className="text-xs sm:text-sm font-black text-rose-300 mt-0.5">
                   {weaponSpec.name}
                 </div>
               </div>
 
-              <div className="rounded-xl p-2.5 border bg-slate-800/90 border-slate-700">
+              <div className="rounded-xl p-2.5 border bg-[#1E293B] border-slate-700">
                 <div className="text-[11px] font-bold text-slate-400">생존 턴 수</div>
-                <div className="text-xs sm:text-sm font-black text-[#F8FAFC] mt-0.5">
+                <div className="text-xs sm:text-sm font-black text-[#F1F5F9] mt-0.5">
                   {survivalDurationLabel}
                 </div>
               </div>
 
-              <div className="rounded-xl p-2.5 border bg-slate-800/90 border-slate-700">
+              <div className="rounded-xl p-2.5 border bg-[#1E293B] border-slate-700">
                 <div className="text-[11px] font-bold text-slate-400">최종 은화 · 악명</div>
                 <div className="text-xs sm:text-sm font-black text-amber-300 mt-0.5">
                   {gold}냥 · 악명 {infamy}
@@ -1743,8 +1846,8 @@ export default function PirateSurvivalGame() {
               </div>
             </div>
 
-            <div className="text-xs text-slate-300 bg-slate-800/70 rounded-xl p-3 border border-slate-700 leading-relaxed">
-              출항 기록: <strong className="text-[#F8FAFC]">{startAge}세</strong> ·{' '}
+            <div className="text-xs text-slate-300 bg-[#1E293B] rounded-xl p-3 border border-slate-700 leading-relaxed">
+              출항 기록: <strong className="text-[#FFFFFF]">{startAge}세</strong> ·{' '}
               {region.name} · {background.name}
             </div>
 
@@ -1767,11 +1870,11 @@ export default function PirateSurvivalGame() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleCopyResult}
-                className={`flex-1 py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all cursor-pointer ${
+                className={`w-full py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all cursor-pointer ${
                   ending.isGlory
                     ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                     : 'bg-rose-600 hover:bg-rose-700 text-white'
@@ -1784,22 +1887,25 @@ export default function PirateSurvivalGame() {
                 )}
                 {copied ? '복사 완료!' : '결과 복사하기'}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowEncyclopedia(true)}
-                className="py-3 px-4 rounded-2xl bg-[#0B1120] hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-bold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <Trophy className="w-4 h-4" />
-                전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total})
-              </button>
-              <button
-                type="button"
-                onClick={startVoyageRoll}
-                className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-[#F8FAFC] font-bold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                새 항해 출항
-              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowEncyclopedia(true)}
+                  className="py-3 px-3 rounded-2xl bg-[#1E293B] hover:bg-slate-700 border border-amber-500/45 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <Trophy className="w-4 h-4" />
+                  업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total})
+                </button>
+                <button
+                  type="button"
+                  onClick={startVoyageRoll}
+                  className="py-3 px-3 rounded-2xl bg-[#1E293B] hover:bg-slate-700 border border-slate-600 text-[#F1F5F9] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  새 항해 출항
+                </button>
+              </div>
             </div>
           </div>
         </div>

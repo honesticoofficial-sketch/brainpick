@@ -86,12 +86,17 @@ export default async function TestPage({
 
   const catLabel =
     categories.find((c) => c.key === test.category)?.label || '두뇌 테스트';
+  const isWideGame = slug === 'pirate-survival';
 
   return (
     <div>
       {/* 지락실 스타일 상단 다크 그라데이션 히어로 배너 */}
       <section className="bg-gradient-to-r from-[#1e1b4b] via-[#312e81] to-[#1e293b] text-white py-6 sm:py-8 border-b border-white/10">
-        <div className="max-w-[980px] mx-auto px-4 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+        <div
+          className={`${
+            isWideGame ? 'max-w-7xl' : 'max-w-[980px]'
+          } mx-auto px-4 flex flex-col sm:flex-row items-center sm:items-start gap-5`}
+        >
           {/* 좌측 미리보기 썸네일 */}
           <div className="w-44 sm:w-52 shrink-0 rounded-xl overflow-hidden shadow-xl ring-2 ring-white/20">
             <GamePreview slug={test.slug} />
@@ -120,12 +125,20 @@ export default async function TestPage({
       </section>
 
       {/* 본문 영역 */}
-      <div className="max-w-[980px] mx-auto px-4 py-6">
+      <div
+        className={`${
+          isWideGame ? 'max-w-7xl px-2.5 sm:px-4 py-3 sm:py-4' : 'max-w-[980px] px-4 py-6'
+        } mx-auto`}
+      >
         {/* 상단 광고 영역 (90px) */}
         <AdBanner position="top" />
 
         {/* 게임 영역 */}
-        <section className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4 sm:p-6 mb-8">
+        <section
+          className={`bg-white rounded-2xl shadow-sm border border-slate-200/70 ${
+            isWideGame ? 'p-2.5 sm:p-4 mb-6' : 'p-4 sm:p-6 mb-8'
+          }`}
+        >
           <FreshGameWrapper slug={slug}>
             <GameComponent />
           </FreshGameWrapper>

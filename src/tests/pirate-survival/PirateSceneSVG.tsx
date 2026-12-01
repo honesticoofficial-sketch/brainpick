@@ -531,18 +531,20 @@ export default function PirateSceneSVG({
   regionId,
   shipLevel = 1,
   sailStyle = 'pirate',
+  isBoss = false,
 }: {
   sceneType: SceneType;
   regionId: SeaRegionId;
   shipLevel?: number;
   sailStyle?: 'patched' | 'navy' | 'pirate';
+  isBoss?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef({ sceneType, regionId, shipLevel, sailStyle });
+  const stateRef = useRef({ sceneType, regionId, shipLevel, sailStyle, isBoss });
 
   useEffect(() => {
-    stateRef.current = { sceneType, regionId, shipLevel, sailStyle };
-  }, [sceneType, regionId, shipLevel, sailStyle]);
+    stateRef.current = { sceneType, regionId, shipLevel, sailStyle, isBoss };
+  }, [sceneType, regionId, shipLevel, sailStyle, isBoss]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -551,7 +553,25 @@ export default function PirateSceneSVG({
     const H = 360;
     const particles: Particle[] = [];
 
-    const spawnParticles = (st: SceneType) => {
+    const spawnParticles = (st: SceneType, bossMode: boolean) => {
+      if (bossMode) {
+        // 보스 대함대 조우 시 짙은 포연과 불꽃 다량 생성
+        if (Math.random() < 0.85) {
+          const isSpark = Math.random() < 0.35;
+          particles.push({
+            x: 240 + Math.random() * 340,
+            y: 165 + Math.random() * 65,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: -1.1 - Math.random() * 2.0,
+            size: isSpark ? 3 + Math.random() * 2.5 : 13 + Math.random() * 18,
+            alpha: isSpark ? 0.88 : 0.45,
+            rot: 0,
+            vrot: 0,
+            color: isSpark ? '#fb923c' : '#94a3b8',
+            kind: isSpark ? 'spark' : 'smoke',
+          });
+        }
+      }
       if (st === 'storm' || st === 'shipwreck') {
         for (let i = 0; i < 5; i++) {
           particles.push({
@@ -635,7 +655,13 @@ export default function PirateSceneSVG({
     let rafId = 0;
     const render = (now: number) => {
       const t = now * 0.001;
-      const { sceneType: st, regionId: reg, shipLevel: lvl, sailStyle: ss } = stateRef.current;
+      const {
+        sceneType: st,
+        regionId: reg,
+        shipLevel: lvl,
+        sailStyle: ss,
+        isBoss: bossMode,
+      } = stateRef.current;
       const pal = REGION_PALETTES[reg] ?? REGION_PALETTES.ea;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -680,9 +706,9 @@ export default function PirateSceneSVG({
             skyGrad.addColorStop(0.6, '#1e293b');
             skyGrad.addColorStop(1, '#334155');
           } else {
-            skyGrad.addColorStop(0, pal.skyTop);
-            skyGrad.addColorStop(0.55, pal.skyMid);
-            skyGrad.addColorStop(1, pal.skyBottom);
+            skyGrad.addColorStop(0, bossMode ? '#22060c' : pal.skyTop);
+            skyGrad.addColorStop(0.55, bossMode ? '#6b1420' : pal.skyMid);
+            skyGrad.addColorStop(1, bossMode ? '#b91c1c' : pal.skyBottom);
           }
           ctx.fillStyle = skyGrad;
           ctx.fillRect(0, 0, W, H);
@@ -765,6 +791,18 @@ export default function PirateSceneSVG({
         // 2. 장면별 메인 아트
         const bob = Math.sin(t * 2.1) * 5;
         const pitch = Math.sin(t * 1.7) * (isStormy ? 0.13 : 0.045);
+
+        // 보스전 원경 대함대 실루엣 (다수의 적 전함)
+        if (bossMode && !isIndoor) {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          drawEnemyGalleon(ctx, 355, 226 + bob * 0.5, -pitch * 0.5);
+          drawEnemyGalleon(ctx, 560, 224 - bob * 0.6, pitch * 0.4);
+          if (reg === 'ea' || reg === 'south_china') {
+            drawTurtleEnemy(ctx, 430, 222 + bob * 0.4, -pitch * 0.4, t);
+          }
+          ctx.restore();
+        }
 
         if (st === 'voyage') {
           drawPlayerShip(ctx, 320, 226 + bob, pitch, lvl, reg, ss, t, false);
@@ -1087,7 +1125,7 @@ export default function PirateSceneSVG({
         }
 
         // 4. 실시간 파티클 업데이트 & 렌더
-        spawnParticles(st);
+        spawnParticles(st, bossMode);
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;

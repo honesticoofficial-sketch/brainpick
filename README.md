@@ -71,6 +71,7 @@ src/
     └── pirate-survival/        # 8번 테스트: 해적으로 살아남기 (세계사 해양 생존 RPG)
         ├── eaEvents.json
         ├── worldEvents.json
+        ├── bossEvents.json
         ├── pirateData.ts
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
@@ -90,6 +91,16 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 19 (2026-12-01) — '해적으로 살아남기' 후반부 초강력 보스급 역사 해전 10종 추가
+- `src/tests/pirate-survival/bossEvents.json` 신설:
+  - 1588 스페인 무적함대, 1598 노량 해전, 1695 무굴 간즈이사와이, 1780 영국 1급 전열함, 1809 청·포르투갈 란타우 봉쇄전, 1571 레판토 해전, 1702 비고만 대보물선단, 1662 질란디아 대만 패권전, 1718 메이너드 대위 토벌대, 1743 마닐라 갤리온 코바동가까지 총 10종 보스 이벤트 추가 (총 50개 역사 이벤트 달성)
+- `src/tests/pirate-survival/pirateData.ts`:
+  - **등장 조건**: 8턴 이상이거나 함선 `Lv.12` 이상일 때 보스 이벤트(`isBoss: true`) 풀 합류
+  - **전투력 연동 확률식**: `combatPower = (shipLevel * 2.2) + (weaponLevel * 2.5)` 기반 성공률 대폭 가산 및 저스펙 조우 시 즉사 위험 극대화
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`, `PirateSurvivalGame.tsx`:
+  - 보스 조우 시 붉은 금빛 테두리 + `[대함대 보스 조우 · 최고 위험 경보]` 배지 표시
+  - 캔버스 내 붉은 전쟁 하늘 조명, 다수의 적 전함 대함대 실루엣, 짙은 포연·불꽃 파티클 연출 추가
 
 ### Chapter 18 (2026-12-01) — '해적으로 살아남기' 20단계 함선 · 10단계 무기 · 고대비 UI · 6종 사망 일러스트 전면 업그레이드
 - `src/tests/pirate-survival/pirateData.ts`:

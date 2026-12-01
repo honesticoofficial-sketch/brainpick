@@ -22,6 +22,7 @@ import {
   Wrench,
   ArrowUpCircle,
   Swords,
+  Flame,
 } from 'lucide-react';
 import PirateSceneSVG from './PirateSceneSVG';
 import {
@@ -60,6 +61,9 @@ const TIER_STYLES: Record<OutcomeTier, string> = {
 };
 
 function getRiskBadgeClass(risk: string): string {
+  if (risk.includes('보스')) {
+    return 'bg-gradient-to-r from-rose-600 to-amber-600 text-white border border-amber-300/60';
+  }
   if (risk.includes('극한')) return 'bg-rose-600 text-white';
   if (risk.includes('높음')) return 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
   if (risk.includes('보통')) return 'bg-sky-500/20 text-sky-300 border border-sky-500/30';
@@ -251,6 +255,8 @@ export default function PirateSurvivalGame() {
       usedIds: usedIdsRef.current,
       loyalty,
       infamy,
+      turn: 1,
+      shipLevel: 1,
     });
     usedIdsRef.current.add(first.id);
 
@@ -329,18 +335,25 @@ export default function PirateSurvivalGame() {
     setIsRollingDice(true);
 
     const rollTimer = setTimeout(() => {
-      const rolled = rollChoiceOutcome(choice, {
-        gold,
-        hp,
-        hull,
-        loyalty,
-        infamy,
-        shipLevel,
-        weaponLevel,
-        ownedArtifactIds: artifacts.map((a) => a.id),
-        artifactBonus,
-        turn,
-      });
+      const rolled = rollChoiceOutcome(
+        choice,
+        {
+          gold,
+          hp,
+          hull,
+          loyalty,
+          infamy,
+          shipLevel,
+          weaponLevel,
+          ownedArtifactIds: artifacts.map((a) => a.id),
+          artifactBonus,
+          turn,
+        },
+        {
+          isBoss: currentEvent.isBoss,
+          minShipLevel: currentEvent.minShipLevel,
+        }
+      );
 
       setOutcome(rolled);
       setIsRollingDice(false);
@@ -447,14 +460,17 @@ export default function PirateSurvivalGame() {
       return;
     }
 
+    const nextTurn = turn + 1;
     const nextEvt = pickNextPirateEvent({
       regionId: region.id,
       usedIds: usedIdsRef.current,
       loyalty,
       infamy,
+      turn: nextTurn,
+      shipLevel,
     });
     usedIdsRef.current.add(nextEvt.id);
-    setTurn((t) => t + 1);
+    setTurn(nextTurn);
     setCurrentEvent(nextEvt);
     setOutcome(null);
     setSelectedChoiceText(null);
@@ -713,6 +729,7 @@ export default function PirateSurvivalGame() {
               regionId={region.id}
               shipLevel={shipLevel}
               sailStyle={background.sailStyle}
+              isBoss={Boolean(currentEvent.isBoss)}
             />
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-white text-[10px] font-extrabold">
@@ -895,12 +912,21 @@ export default function PirateSurvivalGame() {
 
           {/* 3-4. 고대비 이벤트 본문 & 선택지 카드 */}
           <div
-            className={`bg-slate-900 text-[#F8FAFC] rounded-2xl border p-4 sm:p-5 space-y-3.5 transition-all duration-300 ${
+            className={`bg-slate-900 text-[#F8FAFC] rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all duration-300 ${
               goldGlow
-                ? 'border-amber-400 ring-4 ring-amber-400/50 shadow-[0_0_28px_rgba(251,191,36,0.4)]'
-                : 'border-slate-700/90 shadow-md'
+                ? 'border-2 border-amber-400 ring-4 ring-amber-400/50 shadow-[0_0_28px_rgba(251,191,36,0.4)]'
+                : currentEvent.isBoss
+                ? 'border-2 border-rose-500 ring-4 ring-amber-400/35 shadow-[0_0_32px_rgba(244,63,94,0.35)]'
+                : 'border border-slate-700/90 shadow-md'
             }`}
           >
+            {currentEvent.isBoss && (
+              <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 border border-amber-300/70 text-white text-xs font-black tracking-wide shadow-md">
+                <Flame className="w-4 h-4 text-amber-200 shrink-0" />
+                [대함대 보스 조우 · 최고 위험 경보]
+              </div>
+            )}
+
             <div>
               <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                 <span className="text-xs font-extrabold text-amber-300">

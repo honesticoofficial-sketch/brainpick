@@ -1,5 +1,6 @@
 import eaEventsRaw from './eaEvents.json';
 import worldEventsRaw from './worldEvents.json';
+import bossEventsRaw from './bossEvents.json';
 
 export type SeaRegionId =
   | 'ea'
@@ -61,7 +62,7 @@ export interface PirateChoice {
   riskLevel: string;
   baseChance: number;
   statBonus: {
-    stat: 'gold' | 'hp' | 'hull' | 'loyalty' | 'infamy';
+    stat: 'gold' | 'hp' | 'hull' | 'loyalty' | 'infamy' | 'combatPower';
     weight: number;
   };
   outcomes: {
@@ -74,6 +75,8 @@ export interface PirateChoice {
 
 export interface PirateEvent {
   id: string;
+  isBoss?: boolean;
+  minShipLevel?: number;
   era: string;
   region: string;
   title: string;
@@ -387,6 +390,7 @@ export const PIRATE_BACKGROUNDS: PirateBackgroundSpec[] = [
 
 export const EA_EVENTS = eaEventsRaw as PirateEvent[];
 export const WORLD_EVENTS = worldEventsRaw as PirateEvent[];
+export const BOSS_EVENTS = bossEventsRaw as PirateEvent[];
 
 const REGION_EVENT_PREFIX: Record<SeaRegionId, string> = {
   ea: 'ea_',
@@ -395,6 +399,15 @@ const REGION_EVENT_PREFIX: Record<SeaRegionId, string> = {
   mediterranean: 'med_',
   indian: 'ind_',
   north_atlantic: 'atl_',
+};
+
+const REGION_MATCH_KEYWORDS: Record<SeaRegionId, string[]> = {
+  ea: ['조선', '동중국해', '대만', '노량'],
+  caribbean: ['카리브해'],
+  south_china: ['남중국해'],
+  mediterranean: ['지중해'],
+  indian: ['인도양'],
+  north_atlantic: ['북대서양'],
 };
 
 export function clampStat(v: number, max = 100): number {
@@ -428,9 +441,24 @@ export function pickNextPirateEvent(params: {
   usedIds: Set<string>;
   loyalty: number;
   infamy: number;
+  turn: number;
+  shipLevel: number;
 }): PirateEvent {
-  const { regionId, usedIds, loyalty, infamy } = params;
+  const { regionId, usedIds, loyalty, infamy, turn, shipLevel } = params;
   const prefix = REGION_EVENT_PREFIX[regionId];
+
+  // 후반부(8턴 이상 또는 함선 Lv.12 이상) 보스급 역사 해전 이벤트 합류
+  if (turn >= 8 || shipLevel >= 12) {
+    const bossUnused = BOSS_EVENTS.filter((e) => !usedIds.has(e.id));
+    if (bossUnused.length > 0 && Math.random() < (turn >= 10 ? 0.58 : 0.44)) {
+      const regionKeywords = REGION_MATCH_KEYWORDS[regionId];
+      const matchingRegionBoss = bossUnused.filter((b) =>
+        regionKeywords.some((kw) => b.region.includes(kw))
+      );
+      const bossPool = matchingRegionBoss.length > 0 ? matchingRegionBoss : bossUnused;
+      return bossPool[Math.floor(Math.random() * bossPool.length)];
+    }
+  }
 
   if (loyalty <= 35 && !usedIds.has('global_mutiny_crisis') && Math.random() < 0.65) {
     const mutiny = WORLD_EVENTS.find((e) => e.id === 'global_mutiny_crisis');
@@ -456,7 +484,9 @@ export function pickNextPirateEvent(params: {
     return globalUnused[Math.floor(Math.random() * globalUnused.length)];
   }
 
-  const anyUnused = allEvents.filter((e) => !usedIds.has(e.id));
+  const anyUnused = [...allEvents, ...(turn >= 8 || shipLevel >= 12 ? BOSS_EVENTS : [])].filter(
+    (e) => !usedIds.has(e.id)
+  );
   const pool = anyUnused.length > 0 ? anyUnused : allEvents;
   return pool[Math.floor(Math.random() * pool.length)];
 }
@@ -473,9 +503,25 @@ export function calculateChoiceChance(
     weaponLevel: number;
     artifactBonus: number;
     turn: number;
-  }
+  },
+  isBossEvent = false
 ): number {
-  const statVal = stats[choice.statBonus.stat] ?? 0;
+  const combatPower = stats.shipLevel * 2.2 + stats.weaponLevel * 2.5;
+
+  if (isBossEvent) {
+    const statBonusVal =
+      choice.statBonus.stat === 'combatPower'
+        ? combatPower * choice.statBonus.weight
+        : (stats[choice.statBonus.stat] ?? 0) * choice.statBonus.weight +
+          combatPower * 0.4;
+    const rawBoss = choice.baseChance + statBonusVal + stats.artifactBonus;
+    return Math.max(8, Math.min(94, Math.round(rawBoss)));
+  }
+
+  const statVal =
+    choice.statBonus.stat === 'combatPower'
+      ? combatPower
+      : stats[choice.statBonus.stat] ?? 0;
   const shipBonus = getShipSpec(stats.shipLevel).chanceBonus;
   const weaponBonus = getWeaponSpec(stats.weaponLevel).combatBonus;
   const lateGamePenalty = Math.min(28, Math.max(0, (stats.turn - 2) * 3));
@@ -515,17 +561,23 @@ export function rollChoiceOutcome(
     ownedArtifactIds: string[];
     artifactBonus: number;
     turn: number;
-  }
+  },
+  bossEvent?: { isBoss?: boolean; minShipLevel?: number }
 ): RolledChoiceResult {
-  const finalChance = calculateChoiceChance(choice, stats);
+  const isBoss = Boolean(bossEvent?.isBoss);
+  const finalChance = calculateChoiceChance(choice, stats, isBoss);
   const rollNumber = Math.floor(Math.random() * 100) + 1;
 
-  const greatThreshold = Math.max(6, Math.round(finalChance * 0.3));
+  const greatThreshold = Math.max(5, Math.round(finalChance * 0.3));
   const isHighRisk =
-    choice.riskLevel.includes('극한') || choice.riskLevel.includes('높음');
-  const baseDeathRatio = isHighRisk ? 0.34 : 0.22;
+    choice.riskLevel.includes('극한') ||
+    choice.riskLevel.includes('높음') ||
+    choice.riskLevel.includes('보스');
+  const underGearedBoss =
+    isBoss && stats.shipLevel < (bossEvent?.minShipLevel ?? 12);
+  const baseDeathRatio = underGearedBoss ? 0.56 : isHighRisk ? 0.36 : 0.22;
   const deathGuard = getWeaponSpec(stats.weaponLevel).deathGuard;
-  const effectiveDeathRatio = Math.max(0.08, baseDeathRatio - deathGuard * 0.5);
+  const effectiveDeathRatio = Math.max(0.1, baseDeathRatio - deathGuard * 0.5);
 
   const instantDeathThreshold = Math.min(
     98,

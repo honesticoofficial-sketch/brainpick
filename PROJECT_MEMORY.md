@@ -31,6 +31,10 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 22 — '해적으로 살아남기' 보스 밸런스·히든 미션 10종·21종 업적 도감·4대 엔딩·선택지 잠금 (2026-12-01)
+- `pirateData.ts` & `PirateSceneSVG.tsx`: `canBossAppear`(`turn >= 12 && (shipLevel >= 12 || weaponLevel >= 6)`, 25% 확률, 4턴 쿨타임) 도입, 보스 조우 시 핏빛 폭풍·번개 + 우측 보스 기함 `<ShipIllustration />` 오버레이 추가; `HIDDEN_MISSIONS`(10종), `CLEAR_ENDINGS`(4종), `DEATH_RECORDS`(7종), `ChoiceRequirement` 및 `checkChoiceRequirement`, `localStorage` 영구 저장 유틸 구현
+- `AchievementEncyclopediaModal.tsx` & `PirateSurvivalGame.tsx`: 21종 전체 수집률 프로그레스 바 + 3탭(미션 10 · 클리어 4 · 사망 7 미니 SVG) 도감 모달 신설, 3.5초 상단 히든 미션 황금 알림 배지, `단명왕`·`해적왕의 자격` 다음 회차 영구 보너스 적용, 상단 `[은퇴 및 왕좌 선언]` 황금 버튼 및 조건 미달 선택지 잠금 배지(`Lock`) 반영
+
 ### Chapter 21 — '해적으로 살아남기' 수면 밀착·출신별호 연동·50종 4선택지·스탯 미리보기 UI (2026-12-01)
 - `PirateSceneSVG.tsx` & `ShipIllustration.tsx`: 2중 Canvas(`bgCanvasRef`/`fgCanvasRef`) + `WATER_SURFACE_Y` 기반 홀수선 동기화(`translate(-50%, -81%)`), 반투명 `foregroundWave`로 선체 하단 ~15% 겹침 연출 및 수면 포말 타원 라인 추가(`inScene` 시 정적 그림자 제거)
 - `pirateData.ts` & `PirateSurvivalGame.tsx`: 12종 `PIRATE_BACKGROUNDS` 각각 전용 `epithets` 5개씩 매핑 및 `generatePirateName(regionId, background)` 스토리 연동, 이름 카드 `bg-[#0B1120] border-amber-500/50` 단색 고대비 개선, `getChoiceStatPreview(choice)` 자동 추출 유틸 구현 및 컴팩트 선택지 버튼 하단 `[위험도 배지]` + 성공(에메랄드)/위기(코랄) 미리보기 태그 배치

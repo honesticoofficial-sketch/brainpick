@@ -75,6 +75,7 @@ src/
         ├── pirateData.ts
         ├── ShipIllustration.tsx
         ├── WeaponIllustration.tsx
+        ├── AchievementEncyclopediaModal.tsx
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
@@ -93,6 +94,15 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 22 (2026-12-01) — '해적으로 살아남기' 보스 밸런스·히든 미션 10종·21종 업적 도감·4대 엔딩·조건부 잠금 통합 업데이트
+- `src/tests/pirate-survival/pirateData.ts`, `PirateSceneSVG.tsx`:
+  - **보스전 초반 출현 억제 & 연출 보강**: `turn >= 12 && (shipLevel >= 12 || weaponLevel >= 6)` 조건 + 턴당 25% 상한 + 최소 4턴 쿨타임 적용 (`canBossAppear`), 조우 시 핏빛 폭풍우 하늘·번개 섬광 + 우측 고디테일 보스 기함 SVG 오버레이(`bossOverlayRef`) 추가
+  - **히든 미션 10종(`HIDDEN_MISSIONS`) & 영구 계승 보상**: `단명왕`·`구사일생`·`불사신`·`선상 성인군자`·`평화주의 해적`·`바다의 벼락부자`·`지옥에서 돌아온 자`·`무적의 선단`·`대함대 학살자`·`해적왕의 자격` 구현 및 실시간 3.5초 상단 황금 배지 알림 연출
+  - **4대 클리어 엔딩(`CLEAR_ENDINGS`) & 자발적 [은퇴 및 왕좌 선언]**: 65세 자동 귀향 외 *대양의 절대자 해적왕 / 전설의 해상 거상 / 왕실 수군 제독* 조건 충족 시 상단 황금 버튼 활성화
+  - **선택지 조건부 잠금(`requirement`)**: 전체 50종 이벤트 중 이벤트당 1~2개 특수 선택지에 `gold`/`infamy`/`shipLevel`/`weaponLevel` 조건 부여(최소 2개는 항상 열려 있도록 보장)
+- `src/tests/pirate-survival/AchievementEncyclopediaModal.tsx` 신설:
+  - `localStorage` 영구 저장 기반 21종 수집률 프로그레스 바 + 3개 탭(히든 미션 10종 · 승리 엔딩 4종 · 사망 기록 7종 미니 일러스트) 구현 및 시작/엔딩 화면 진입 버튼 연동
 
 ### Chapter 21 (2026-12-01) — '해적으로 살아남기' 수면 밀착 물리 연출 · 출신↔별호 100% 연동 · 50종 이벤트 4선택지 확장 · 스탯 변동 미리보기 UI
 - `src/tests/pirate-survival/PirateSceneSVG.tsx`, `ShipIllustration.tsx`:

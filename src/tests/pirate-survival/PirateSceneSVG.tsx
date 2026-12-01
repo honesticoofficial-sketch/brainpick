@@ -252,7 +252,18 @@ function drawEnemyGalleon(ctx: CanvasRenderingContext2D, x: number, y: number, t
   ctx.restore();
 }
 
-function getShipPlacement(sceneType: SceneType): ShipPlacement {
+function getShipPlacement(sceneType: SceneType, isBoss = false): ShipPlacement {
+  if (isBoss) {
+    return {
+      visible: true,
+      leftPct: 29,
+      waterlineYPx: WATER_SURFACE_Y + 7,
+      widthPct: 35,
+      broken: false,
+      baseRotate: 0,
+      opacity: 1,
+    };
+  }
   switch (sceneType) {
     case 'voyage':
     case 'mutiny':
@@ -369,6 +380,7 @@ export default function PirateSceneSVG({
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const shipOverlayRef = useRef<HTMLDivElement | null>(null);
+  const bossOverlayRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef({ sceneType, regionId, shipLevel, sailStyle, isBoss });
 
   useEffect(() => {
@@ -519,9 +531,9 @@ export default function PirateSceneSVG({
         st === 'poison_trap';
       const isSinking = st === 'sinking_wreck';
       const isBloodMoon = st === 'execution_gallows' || st === 'gallows';
-      const ampBoost = isStormy ? 1.85 : 1;
+      const ampBoost = isStormy || bossMode ? 1.75 : 1;
 
-      const placement = getShipPlacement(st);
+      const placement = getShipPlacement(st, bossMode);
       const bob = Math.sin(t * 2.1) * (isStormy ? 4.8 : 3.2);
       const sway = Math.cos(t * 1.45) * (isStormy ? 3.5 : 2.2);
       const pitchRad = Math.sin(t * 1.7) * (isStormy ? 0.11 : 0.042);
@@ -530,6 +542,12 @@ export default function PirateSceneSVG({
       if (shipOverlayRef.current) {
         const pitchDeg = (pitchRad * 180) / Math.PI + placement.baseRotate;
         shipOverlayRef.current.style.transform = `translate(calc(-50% + ${(sway * 0.35).toFixed(2)}%), calc(-81% + ${(bob * 0.65).toFixed(2)}%)) rotate(${pitchDeg.toFixed(2)}deg)`;
+      }
+
+      if (bossOverlayRef.current) {
+        const bossBob = -bob * 0.65;
+        const bossPitch = (-pitchRad * 180) / Math.PI;
+        bossOverlayRef.current.style.transform = `translate(calc(-50% + ${(-sway * 0.35).toFixed(2)}%), calc(-81% + ${bossBob.toFixed(2)}%)) rotate(${bossPitch.toFixed(2)}deg) scaleX(-1)`;
       }
 
       const bgCtx = bgCanvas.getContext('2d');
@@ -594,7 +612,8 @@ export default function PirateSceneSVG({
             for (let ci = 0; ci < 3; ci++) {
               const cx = ((t * (10 + ci * 4) + ci * 220) % (W + 240)) - 120;
               const cy = 48 + ci * 32;
-              bgCtx.fillStyle = isStormy ? 'rgba(15, 23, 42, 0.55)' : pal.cloudColor;
+              bgCtx.fillStyle =
+                isStormy || bossMode ? 'rgba(15, 23, 42, 0.68)' : pal.cloudColor;
               bgCtx.beginPath();
               bgCtx.ellipse(cx, cy, 78, 18, 0, 0, Math.PI * 2);
               bgCtx.ellipse(cx + 35, cy - 8, 52, 16, 0, 0, Math.PI * 2);
@@ -602,11 +621,14 @@ export default function PirateSceneSVG({
             }
           }
 
-          // 번개 섬광
-          if ((isStormy || reg === 'north_atlantic') && Math.sin(t * 2.8) > 0.93) {
-            bgCtx.fillStyle = 'rgba(226, 232, 240, 0.28)';
+          // 번개 섬광 (폭풍우 / 보스전 / 북대서양)
+          const lightningThreshold = bossMode ? 0.84 : 0.93;
+          if ((isStormy || bossMode || reg === 'north_atlantic') && Math.sin(t * 3.1) > lightningThreshold) {
+            bgCtx.fillStyle = bossMode
+              ? 'rgba(254, 202, 202, 0.3)'
+              : 'rgba(226, 232, 240, 0.28)';
             bgCtx.fillRect(0, 0, W, H);
-            bgCtx.strokeStyle = '#fef08a';
+            bgCtx.strokeStyle = bossMode ? '#fde047' : '#fef08a';
             bgCtx.lineWidth = 4;
             bgCtx.beginPath();
             bgCtx.moveTo(475, 14);
@@ -662,16 +684,21 @@ export default function PirateSceneSVG({
 
         if (bossMode && !isIndoor) {
           bgCtx.save();
-          bgCtx.globalAlpha = 0.74;
-          drawEnemyGalleon(bgCtx, 365, WATER_SURFACE_Y - 14 + bob * 0.45, -pitchRad * 0.4);
-          drawEnemyGalleon(bgCtx, 558, WATER_SURFACE_Y - 16 - bob * 0.55, pitchRad * 0.35);
-          if (reg === 'ea' || reg === 'south_china') {
-            drawTurtleEnemy(bgCtx, 435, WATER_SURFACE_Y - 14 + bob * 0.35, -pitchRad * 0.35, t);
-          }
+          bgCtx.globalAlpha = 0.65;
+          drawEnemyGalleon(bgCtx, 395, WATER_SURFACE_Y - 16 + bob * 0.4, -pitchRad * 0.35);
+          drawEnemyGalleon(bgCtx, 576, WATER_SURFACE_Y - 18 - bob * 0.45, pitchRad * 0.3);
           bgCtx.restore();
+
+          const bossShot = (t * 1.15) % 1;
+          const bSx = 440 - bossShot * 225;
+          const bSy = 232 - Math.sin(bossShot * Math.PI) * 66;
+          bgCtx.fillStyle = '#fb7185';
+          bgCtx.beginPath();
+          bgCtx.arc(bSx, bSy, 5, 0, Math.PI * 2);
+          bgCtx.fill();
         }
 
-        if (st === 'battle') {
+        if (st === 'battle' && !bossMode) {
           drawEnemyGalleon(bgCtx, 488, WATER_SURFACE_Y - 14 - bob * 0.7, -pitchRad);
           const shotProgress = (t * 0.9) % 1;
           const sx = 240 + shotProgress * 200;
@@ -680,7 +707,7 @@ export default function PirateSceneSVG({
           bgCtx.beginPath();
           bgCtx.arc(sx, sy, 4.5, 0, Math.PI * 2);
           bgCtx.fill();
-        } else if (st === 'eastern_fleet') {
+        } else if (st === 'eastern_fleet' && !bossMode) {
           drawTurtleEnemy(bgCtx, 488, WATER_SURFACE_Y - 14 - bob * 0.8, -pitchRad * 0.8, t);
         } else if (st === 'shipwreck') {
           bgCtx.fillStyle = '#0f172a';
@@ -975,6 +1002,27 @@ export default function PirateSceneSVG({
             fgCtx.restore();
           }
 
+          if (bossMode) {
+            const bossX = 0.73 * W - sway;
+            const bossFoamY = WATER_SURFACE_Y + 9 - bob * 0.8;
+            const bossRx = 0.42 * W * 0.36;
+            fgCtx.save();
+            fgCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+            fgCtx.lineWidth = 2.4;
+            fgCtx.beginPath();
+            fgCtx.ellipse(
+              bossX,
+              bossFoamY,
+              bossRx + Math.cos(t * 3.4) * 6,
+              4.4,
+              -pitchRad * 0.45,
+              0,
+              Math.PI
+            );
+            fgCtx.stroke();
+            fgCtx.restore();
+          }
+
           // 선체 하단 ~15%를 살짝 가리는 반투명 전경 파도 (foregroundWave)
           drawWaveLayer(
             fgCtx,
@@ -1020,7 +1068,7 @@ export default function PirateSceneSVG({
           );
 
           // 전경 육지/보물상자 소품 (파도 위 전경)
-          if (st === 'treasure') {
+          if (st === 'treasure' && !bossMode) {
             fgCtx.fillStyle = '#a16207';
             fgCtx.beginPath();
             fgCtx.moveTo(0, 268);
@@ -1129,8 +1177,9 @@ export default function PirateSceneSVG({
   }, []);
 
   const shipName = getShipSpec(shipLevel).name;
-  const placement = getShipPlacement(sceneType);
+  const placement = getShipPlacement(sceneType, isBoss);
   const topPct = (placement.waterlineYPx / CANVAS_H) * 100;
+  const bossShipLevel = regionId === 'ea' || regionId === 'south_china' ? 13 : 19;
 
   return (
     <div className="w-full aspect-video rounded-2xl overflow-hidden border-2 border-slate-800/90 shadow-md bg-slate-950 relative select-none">
@@ -1140,6 +1189,28 @@ export default function PirateSceneSVG({
         className="w-full h-full block relative z-0"
         aria-label={`항해 장면: ${sceneType}`}
       />
+
+      {/* 보스전 우측 거대 보스 기함 SVG 일러스트 오버레이 */}
+      {isBoss && (
+        <div
+          ref={bossOverlayRef}
+          className="pointer-events-none absolute z-10"
+          style={{
+            left: '73%',
+            top: `${((WATER_SURFACE_Y + 8) / CANVAS_H) * 100}%`,
+            width: '42%',
+            transform: 'translate(-50%, -81%) scaleX(-1)',
+          }}
+        >
+          <ShipIllustration
+            level={bossShipLevel}
+            sailStyle={regionId === 'ea' || regionId === 'south_china' ? 'navy' : 'pirate'}
+            regionId={regionId}
+            inScene
+            className="w-full h-auto drop-shadow-[0_0_16px_rgba(220,38,38,0.55)]"
+          />
+        </div>
+      )}
 
       {/* 수면 좌표에 홀수선이 밀착된 함선 오버레이 */}
       {placement.visible && (

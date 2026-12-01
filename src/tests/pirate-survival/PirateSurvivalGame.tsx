@@ -23,18 +23,29 @@ import {
   ArrowUpCircle,
   Swords,
   Flame,
+  Trophy,
+  Lock,
+  Crown,
 } from 'lucide-react';
 import PirateSceneSVG from './PirateSceneSVG';
 import ShipIllustration from './ShipIllustration';
 import WeaponIllustration from './WeaponIllustration';
+import AchievementEncyclopediaModal from './AchievementEncyclopediaModal';
 import {
   SEA_REGIONS,
   PIRATE_BACKGROUNDS,
   REGION_BASE_NAMES,
+  HIDDEN_MISSIONS,
+  DEFAULT_ENCYCLOPEDIA,
   clampStat,
   getShipSpec,
   getWeaponSpec,
   getChoiceStatPreview,
+  checkChoiceRequirement,
+  getEligibleCrownEnding,
+  getEncyclopediaProgress,
+  loadEncyclopedia,
+  saveEncyclopedia,
   generatePirateName,
   generateInitialSetup,
   pickNextPirateEvent,
@@ -47,6 +58,9 @@ import {
   type RolledChoiceResult,
   type PirateEndingResult,
   type TreasureArtifact,
+  type HiddenMissionId,
+  type HiddenMissionSpec,
+  type PirateEncyclopediaData,
 } from './pirateData';
 
 type Phase = 'idle' | 'rolling' | 'ready' | 'playing' | 'ending';
@@ -142,18 +156,53 @@ export default function PirateSurvivalGame() {
   const [shipUpFlash, setShipUpFlash] = useState(false);
   const [weaponUpFlash, setWeaponUpFlash] = useState(false);
 
+  // 히든 미션 & 도감 메타 진행
+  const [encyclopedia, setEncyclopedia] =
+    useState<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
+  const [showEncyclopedia, setShowEncyclopedia] = useState(false);
+  const [runMissions, setRunMissions] = useState<HiddenMissionSpec[]>([]);
+  const [missionChanceBonus, setMissionChanceBonus] = useState(0);
+  const [bossVictories, setBossVictories] = useState(0);
+  const [missionBanner, setMissionBanner] = useState<{
+    title: string;
+    rewardText: string;
+  } | null>(null);
+
   const [copied, setCopied] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const usedIdsRef = useRef<Set<string>>(new Set());
+  const lastBossTurnRef = useRef<number | null>(null);
+  const heavyDamageCountRef = useRef(0);
+  const bossVictoriesRef = useRef(0);
+  const runMissionsRef = useRef<Set<HiddenMissionId>>(new Set());
+  const encyclopediaRef = useRef<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
   const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shipSpec = getShipSpec(shipLevel);
   const weaponSpec = getWeaponSpec(weaponLevel);
   const maxHull = shipSpec.maxHull;
   const artifactBonus = artifacts.reduce((sum, a) => sum + a.bonus, 0);
+  const encycloProgress = getEncyclopediaProgress(encyclopedia);
+  const eligibleCrown = getEligibleCrownEnding({
+    shipLevel,
+    bossVictories,
+    infamy,
+    gold,
+    turn,
+    loyalty,
+  });
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      const loaded = loadEncyclopedia();
+      encyclopediaRef.current = loaded;
+      setEncyclopedia(loaded);
+    });
+  }, []);
 
   const clearAllTimers = useCallback(() => {
     if (rollIntervalRef.current) {
@@ -168,6 +217,7 @@ export default function PirateSurvivalGame() {
     return () => {
       clearAllTimers();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
     };
   }, [clearAllTimers]);
 
@@ -176,6 +226,154 @@ export default function PirateSurvivalGame() {
     setToastMsg(msg);
     toastTimerRef.current = setTimeout(() => setToastMsg(null), 2400);
   };
+
+  const showMissionBanner = useCallback(
+    (title: string, rewardText: string) => {
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+      setMissionBanner({ title, rewardText });
+      bannerTimerRef.current = setTimeout(() => setMissionBanner(null), 3500);
+    },
+    []
+  );
+
+  const updateEncyclopediaData = useCallback(
+    (updater: (prev: PirateEncyclopediaData) => PirateEncyclopediaData) => {
+      const next = updater(encyclopediaRef.current);
+      encyclopediaRef.current = next;
+      setEncyclopedia(next);
+      saveEncyclopedia(next);
+    },
+    []
+  );
+
+  const evaluateAndApplyMissions = useCallback(
+    (snap: {
+      turn: number;
+      gold: number;
+      hp: number;
+      hull: number;
+      shipLevel: number;
+      weaponLevel: number;
+      loyalty: number;
+      infamy: number;
+      heavyDamageCount: number;
+      bossGreatSuccess?: boolean;
+      died?: boolean;
+      isGloryClear?: boolean;
+    }) => {
+      let curGold = snap.gold;
+      let curHp = snap.hp;
+      let curHull = snap.hull;
+      let curShip = snap.shipLevel;
+      let curWeapon = snap.weaponLevel;
+      let curLoyalty = snap.loyalty;
+      let curInfamy = snap.infamy;
+      let bonusChanceAdded = 0;
+
+      const unlockedNow: HiddenMissionSpec[] = [];
+      const checkUnlock = (id: HiddenMissionId): HiddenMissionSpec | null => {
+        if (runMissionsRef.current.has(id)) return null;
+        const spec = HIDDEN_MISSIONS.find((m) => m.id === id);
+        if (!spec) return null;
+        runMissionsRef.current.add(id);
+        unlockedNow.push(spec);
+        return spec;
+      };
+
+      if (snap.died && snap.turn === 1) {
+        checkUnlock('short_life');
+      }
+      if (!snap.died && (curHp <= 5 || curHull <= 5)) {
+        if (checkUnlock('close_call')) {
+          curGold += 150;
+          curHp = clampStat(curHp + 25, 100);
+        }
+      }
+      if (!snap.died && snap.heavyDamageCount >= 3) {
+        if (checkUnlock('immortal')) {
+          curHp = clampStat(curHp + 35, 100);
+          curHull = clampStat(curHull + 20, getShipSpec(curShip).maxHull);
+        }
+      }
+      if (!snap.died && curLoyalty >= 100) {
+        if (checkUnlock('saint_captain')) {
+          curGold += 120;
+          bonusChanceAdded += 5;
+        }
+      }
+      if (!snap.died && snap.turn >= 10 && curInfamy <= 0) {
+        if (checkUnlock('pacifist')) {
+          curGold += 200;
+          curLoyalty = clampStat(curLoyalty + 25, 100);
+        }
+      }
+      if (!snap.died && curGold >= 1000) {
+        if (checkUnlock('tycoon')) {
+          if (curShip < 20) {
+            const oldMax = getShipSpec(curShip).maxHull;
+            curShip += 1;
+            const newMax = getShipSpec(curShip).maxHull;
+            curHull = clampStat(curHull + (newMax - oldMax), newMax);
+          }
+          curLoyalty = clampStat(curLoyalty + 20, 100);
+        }
+      }
+      if (!snap.died && curInfamy >= 300) {
+        if (checkUnlock('hell_return')) {
+          if (curWeapon < 10) curWeapon += 1;
+          curGold += 250;
+        }
+      }
+      if (!snap.died && curShip >= 15 && curWeapon >= 7) {
+        if (checkUnlock('invincible_fleet')) {
+          curHp = 100;
+          curHull = getShipSpec(curShip).maxHull;
+          curGold += 300;
+        }
+      }
+      if (!snap.died && snap.bossGreatSuccess) {
+        if (checkUnlock('boss_slayer')) {
+          curWeapon = Math.min(10, curWeapon + 2);
+          curInfamy += 50;
+        }
+      }
+      if (snap.isGloryClear) {
+        checkUnlock('pirate_king_qual');
+      }
+
+      if (unlockedNow.length === 0) return;
+
+      if (!snap.died && !snap.isGloryClear) {
+        if (curGold !== snap.gold) setGold(curGold);
+        if (curHp !== snap.hp) setHp(curHp);
+        if (curHull !== snap.hull) setHull(curHull);
+        if (curShip !== snap.shipLevel) {
+          setShipLevel(curShip);
+          setShipUpFlash(true);
+          timersRef.current.push(setTimeout(() => setShipUpFlash(false), 900));
+        }
+        if (curWeapon !== snap.weaponLevel) {
+          setWeaponLevel(curWeapon);
+          setWeaponUpFlash(true);
+          timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
+        }
+        if (curLoyalty !== snap.loyalty) setLoyalty(curLoyalty);
+        if (curInfamy !== snap.infamy) setInfamy(curInfamy);
+        if (bonusChanceAdded > 0) setMissionChanceBonus((prev) => prev + bonusChanceAdded);
+      }
+
+      setRunMissions((prev) => [...prev, ...unlockedNow]);
+      updateEncyclopediaData((prev) => {
+        const nextMissions = { ...prev.missions };
+        for (const m of unlockedNow) nextMissions[m.id] = true;
+        return { ...prev, missions: nextMissions };
+      });
+
+      const lastMission = unlockedNow[unlockedNow.length - 1];
+      showMissionBanner(lastMission.title, lastMission.rewardText);
+    },
+    [showMissionBanner, updateEncyclopediaData]
+  );
 
   const triggerJuice = (kind: 'damage' | 'gold') => {
     if (kind === 'damage') {
@@ -196,12 +394,12 @@ export default function PirateSurvivalGame() {
   // 출항 슬롯머신 뽑기
   const startVoyageRoll = () => {
     clearAllTimers();
-    const setup = generateInitialSetup();
+    const setup = generateInitialSetup(encyclopediaRef.current);
 
     setPhase('rolling');
     setSlotStep(0);
-    setShipLevel(1);
-    setWeaponLevel(1);
+    setShipLevel(setup.shipLevel);
+    setWeaponLevel(setup.weaponLevel);
     setArtifacts([]);
     setLogs([]);
     setOutcome(null);
@@ -213,7 +411,15 @@ export default function PirateSurvivalGame() {
     setGoldGlow(false);
     setShipUpFlash(false);
     setWeaponUpFlash(false);
+    setRunMissions([]);
+    setMissionChanceBonus(0);
+    setBossVictories(0);
+    setMissionBanner(null);
     usedIdsRef.current = new Set();
+    lastBossTurnRef.current = null;
+    heavyDamageCountRef.current = 0;
+    bossVictoriesRef.current = 0;
+    runMissionsRef.current = new Set();
 
     let locked = 0;
     rollIntervalRef.current = setInterval(() => {
@@ -271,6 +477,8 @@ export default function PirateSurvivalGame() {
       setHull(setup.hull);
       setLoyalty(setup.loyalty);
       setInfamy(setup.infamy);
+      setShipLevel(setup.shipLevel);
+      setWeaponLevel(setup.weaponLevel);
       setSlotStep(5);
       setPhase('ready');
     }, 1420);
@@ -285,9 +493,12 @@ export default function PirateSurvivalGame() {
       loyalty,
       infamy,
       turn: 1,
-      shipLevel: 1,
+      shipLevel,
+      weaponLevel,
+      lastBossTurn: lastBossTurnRef.current,
     });
     usedIdsRef.current.add(first.id);
+    if (first.isBoss) lastBossTurnRef.current = 1;
 
     setTurn(1);
     setCurrentEvent(first);
@@ -314,10 +525,24 @@ export default function PirateSurvivalGame() {
     ) {
       return;
     }
-    setGold((g) => g - 25);
-    setLoyalty((l) => clampStat(l + 20, 100));
-    setHp((p) => clampStat(p + 15, 100));
+    const nextGold = gold - 25;
+    const nextLoyalty = clampStat(loyalty + 20, 100);
+    const nextHp = clampStat(hp + 15, 100);
+    setGold(nextGold);
+    setLoyalty(nextLoyalty);
+    setHp(nextHp);
     showToast('선원 포상·휴식! 충성도 +20 · 체력 +15');
+    evaluateAndApplyMissions({
+      turn,
+      gold: nextGold,
+      hp: nextHp,
+      hull,
+      shipLevel,
+      weaponLevel,
+      loyalty: nextLoyalty,
+      infamy,
+      heavyDamageCount: heavyDamageCountRef.current,
+    });
   };
 
   const handleUpgradeShip = () => {
@@ -332,13 +557,26 @@ export default function PirateSurvivalGame() {
     const nextLvl = shipLevel + 1;
     const nextSpec = getShipSpec(nextLvl);
     const hullDiff = nextSpec.maxHull - maxHull;
-    setGold((g) => g - shipSpec.upgradeCost);
+    const nextGold = gold - shipSpec.upgradeCost;
+    const nextHull = clampStat(hull + Math.max(15, hullDiff), nextSpec.maxHull);
+    setGold(nextGold);
     setShipLevel(nextLvl);
-    setHull((h) => clampStat(h + Math.max(15, hullDiff), nextSpec.maxHull));
+    setHull(nextHull);
     setShipUpFlash(true);
     timersRef.current.push(setTimeout(() => setShipUpFlash(false), 900));
     triggerJuice('gold');
     showToast(`${nextSpec.name} 개조 완료!`);
+    evaluateAndApplyMissions({
+      turn,
+      gold: nextGold,
+      hp,
+      hull: nextHull,
+      shipLevel: nextLvl,
+      weaponLevel,
+      loyalty,
+      infamy,
+      heavyDamageCount: heavyDamageCountRef.current,
+    });
   };
 
   const handleUpgradeWeapon = () => {
@@ -352,18 +590,38 @@ export default function PirateSurvivalGame() {
     }
     const nextLvl = weaponLevel + 1;
     const nextSpec = getWeaponSpec(nextLvl);
-    setGold((g) => g - weaponSpec.upgradeCost);
+    const nextGold = gold - weaponSpec.upgradeCost;
+    setGold(nextGold);
     setWeaponLevel(nextLvl);
     setWeaponUpFlash(true);
     timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
     triggerJuice('gold');
     showToast(`${nextSpec.name} 장착 완료!`);
+    evaluateAndApplyMissions({
+      turn,
+      gold: nextGold,
+      hp,
+      hull,
+      shipLevel,
+      weaponLevel: nextLvl,
+      loyalty,
+      infamy,
+      heavyDamageCount: heavyDamageCountRef.current,
+    });
   };
 
   // 선택지 주사위 판정 (0.6초 회전 연출)
   const handleChoose = (choiceIndex: number) => {
     if (!currentEvent || isRollingDice || outcome) return;
     const choice = currentEvent.choices[choiceIndex];
+    const reqCheck = checkChoiceRequirement(choice, {
+      gold,
+      infamy,
+      shipLevel,
+      weaponLevel,
+    });
+    if (!reqCheck.met) return;
+
     setSelectedChoiceText(choice.text);
     setIsRollingDice(true);
 
@@ -380,6 +638,7 @@ export default function PirateSurvivalGame() {
           weaponLevel,
           ownedArtifactIds: artifacts.map((a) => a.id),
           artifactBonus,
+          missionChanceBonus,
           turn,
         },
         {
@@ -406,6 +665,18 @@ export default function PirateSurvivalGame() {
             text: rolled.deathDetail?.text || '',
           },
         ]);
+        evaluateAndApplyMissions({
+          turn,
+          gold,
+          hp,
+          hull,
+          shipLevel,
+          weaponLevel,
+          loyalty,
+          infamy,
+          heavyDamageCount: heavyDamageCountRef.current,
+          died: true,
+        });
         return;
       }
 
@@ -413,6 +684,7 @@ export default function PirateSurvivalGame() {
         const eff = rolled.survivalDetail.effects;
         const nextGold = gold + eff.gold;
         const nextHp = clampStat(hp + eff.hp, 100);
+        let nextWeaponLevel = weaponLevel;
         const nextHull = clampStat(hull + eff.hull, maxHull);
         const nextLoyalty = clampStat(loyalty + eff.loyalty, 100);
         const nextInfamy = Math.max(0, infamy + eff.infamy);
@@ -430,15 +702,26 @@ export default function PirateSurvivalGame() {
           setArtifacts((prev) => [...prev, found]);
           showToast(`보물 장비 획득: ${found.name}!`);
         } else if (rolled.bonusWeaponUp && weaponLevel < 10) {
-          const up = weaponLevel + 1;
-          setWeaponLevel(up);
+          nextWeaponLevel = weaponLevel + 1;
+          setWeaponLevel(nextWeaponLevel);
           setWeaponUpFlash(true);
           timersRef.current.push(setTimeout(() => setWeaponUpFlash(false), 900));
-          showToast(`전리품 무구 획득: ${getWeaponSpec(up).name}!`);
+          showToast(`전리품 무구 획득: ${getWeaponSpec(nextWeaponLevel).name}!`);
         }
 
         if (rolled.tier === 'great_success') triggerJuice('gold');
-        if (rolled.tier === 'heavy_damage') triggerJuice('damage');
+        if (rolled.tier === 'heavy_damage') {
+          heavyDamageCountRef.current += 1;
+          triggerJuice('damage');
+        }
+
+        const isBossVictory =
+          Boolean(currentEvent.isBoss) &&
+          (rolled.tier === 'great_success' || rolled.tier === 'success');
+        if (isBossVictory) {
+          bossVictoriesRef.current += 1;
+          setBossVictories(bossVictoriesRef.current);
+        }
 
         setLogs((prev) => [
           ...prev,
@@ -450,19 +733,39 @@ export default function PirateSurvivalGame() {
           },
         ]);
 
+        let diedNow = false;
         if (nextHp <= 0) {
+          diedNow = true;
           triggerJuice('damage');
           setDeathReason({ type: 'hp' });
         } else if (nextHull <= 0) {
+          diedNow = true;
           triggerJuice('damage');
           setDeathReason({ type: 'hull' });
         } else if (nextLoyalty <= 0) {
+          diedNow = true;
           triggerJuice('damage');
           setDeathReason({ type: 'loyalty' });
         } else if (nextGold <= 0) {
+          diedNow = true;
           triggerJuice('damage');
           setDeathReason({ type: 'gold' });
         }
+
+        evaluateAndApplyMissions({
+          turn,
+          gold: nextGold,
+          hp: nextHp,
+          hull: nextHull,
+          shipLevel,
+          weaponLevel: nextWeaponLevel,
+          loyalty: nextLoyalty,
+          infamy: nextInfamy,
+          heavyDamageCount: heavyDamageCountRef.current,
+          bossGreatSuccess:
+            Boolean(currentEvent.isBoss) && rolled.tier === 'great_success',
+          died: diedNow,
+        });
       }
     }, 600);
 
@@ -480,8 +783,51 @@ export default function PirateSurvivalGame() {
       gold,
       infamy,
       age,
+      turn,
+      loyalty,
+      shipLevel,
+      bossVictories: bossVictoriesRef.current,
       regionName: region.name,
     });
+
+    if (res.isGlory && res.clearEndingId) {
+      const clearId = res.clearEndingId;
+      updateEncyclopediaData((prev) => ({
+        ...prev,
+        clearEndings: { ...prev.clearEndings, [clearId]: true },
+      }));
+      evaluateAndApplyMissions({
+        turn,
+        gold,
+        hp,
+        hull,
+        shipLevel,
+        weaponLevel,
+        loyalty,
+        infamy,
+        heavyDamageCount: heavyDamageCountRef.current,
+        isGloryClear: true,
+      });
+    } else if (!res.isGlory && res.deathSceneType) {
+      const deathId = res.deathSceneType;
+      updateEncyclopediaData((prev) => ({
+        ...prev,
+        deathEndings: { ...prev.deathEndings, [deathId]: true },
+      }));
+      evaluateAndApplyMissions({
+        turn,
+        gold,
+        hp,
+        hull,
+        shipLevel,
+        weaponLevel,
+        loyalty,
+        infamy,
+        heavyDamageCount: heavyDamageCountRef.current,
+        died: true,
+      });
+    }
+
     setEnding(res);
     setPhase('ending');
   };
@@ -504,8 +850,11 @@ export default function PirateSurvivalGame() {
       infamy,
       turn: nextTurn,
       shipLevel,
+      weaponLevel,
+      lastBossTurn: lastBossTurnRef.current,
     });
     usedIdsRef.current.add(nextEvt.id);
+    if (nextEvt.isBoss) lastBossTurnRef.current = nextTurn;
     setTurn(nextTurn);
     setCurrentEvent(nextEvt);
     setOutcome(null);
@@ -538,10 +887,16 @@ export default function PirateSurvivalGame() {
       `최종 함선 등급: ${shipSpec.name}`,
       `최종 무기 등급: ${weaponSpec.name}`,
       `생존 기록: ${survivalDurationLabel}`,
-      `최종 스탯: 은화 ${gold}냥 / 체력 ${hp}% / 내구도 ${hull}% / 충성도 ${loyalty}% / 악명 ${infamy}`,
-      '',
-      `나도 출항하기: ${url}`
+      `최종 스탯: 은화 ${gold}냥 / 체력 ${hp}% / 내구도 ${hull}% / 충성도 ${loyalty}% / 악명 ${infamy}`
     );
+
+    if (runMissions.length > 0) {
+      lines.push(
+        `달성 히든 미션: ${runMissions.map((m) => m.title).join(', ')}`
+      );
+    }
+
+    lines.push('', `나도 출항하기: ${url}`);
 
     const text = lines.join('\n');
 
@@ -579,6 +934,23 @@ export default function PirateSurvivalGame() {
         />
       )}
 
+      {/* 실시간 히든 미션 달성 황금 배지 알림 (3.5초) */}
+      {missionBanner && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none animate-scale-in">
+          <div className="rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 px-4 py-3 shadow-2xl border-2 border-amber-200 flex items-center gap-2.5">
+            <Trophy className="w-5 h-5 shrink-0 text-slate-950" />
+            <div className="min-w-0 text-left">
+              <div className="text-xs sm:text-sm font-black leading-tight">
+                [히든 미션 달성!] &apos;{missionBanner.title}&apos;
+              </div>
+              <div className="text-[11px] font-bold text-slate-900 mt-0.5 leading-snug">
+                보상: {missionBanner.rewardText}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ===== 1. 시작 화면 ===== */}
       {phase === 'idle' && (
         <div className="py-2 text-center animate-fade-in-up">
@@ -597,18 +969,47 @@ export default function PirateSurvivalGame() {
             <h2 className="text-xl sm:text-2xl font-black text-[#F8FAFC] mb-2.5 tracking-tight">
               배와 무기를 키워 거친 바다에서 살아남아라
             </h2>
-            <p className="text-slate-300 text-[15px] leading-relaxed mb-5">
-              20단계 함선 개조와 10단계 무기 강화, 단 한 번의 실수로 즉사할 수 있는 실제 세계사 항해!
+            <p className="text-slate-300 text-[15px] leading-relaxed mb-4">
+              20단계 함선 개조와 10단계 무기 강화, 히든 미션 10종과 4대 엔딩에 도전하세요!
             </p>
 
-            <button
-              type="button"
-              onClick={startVoyageRoll}
-              className="px-9 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Compass className="w-5 h-5" />
-              출항하기
-            </button>
+            {(encyclopedia.missions.short_life ||
+              encyclopedia.missions.pirate_king_qual) && (
+              <div className="mb-4 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 flex-wrap">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>영구 계승 활성화:</span>
+                {encyclopedia.missions.short_life && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px]">
+                    단명왕 (초기 은화+120 · 체력+15)
+                  </span>
+                )}
+                {encyclopedia.missions.pirate_king_qual && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px]">
+                    해적왕의 자격 (초기 함선Lv.3 · 무기Lv.2)
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-col items-center gap-2.5">
+              <button
+                type="button"
+                onClick={startVoyageRoll}
+                className="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-2xl font-black text-base hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Compass className="w-5 h-5" />
+                출항하기
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowEncyclopedia(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Trophy className="w-4 h-4" />
+                해적 연대기 · 전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total} · {encycloProgress.percent}%)
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -619,7 +1020,7 @@ export default function PirateSurvivalGame() {
           <PirateSceneSVG
             sceneType="voyage"
             regionId={region.id}
-            shipLevel={1}
+            shipLevel={shipLevel}
             sailStyle={background.sailStyle}
           />
 
@@ -870,9 +1271,23 @@ export default function PirateSurvivalGame() {
                   <Wrench className="w-3.5 h-3.5" />
                   장비 및 함선 육성
                 </span>
-                <span className="text-[11px] font-bold text-slate-300">
-                  총 전투·항해 보정 +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus}%
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-bold text-slate-300">
+                    총 보정 +{shipSpec.chanceBonus + weaponSpec.combatBonus + artifactBonus + missionChanceBonus}%
+                  </span>
+                  {eligibleCrown && (
+                    <button
+                      type="button"
+                      onClick={() => finishWithReason('retired')}
+                      disabled={isRollingDice}
+                      className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center gap-1 cursor-pointer animate-pulse"
+                      title={eligibleCrown.title}
+                    >
+                      <Crown className="w-3.5 h-3.5 shrink-0" />
+                      은퇴 및 왕좌 선언
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* 현재 함선 & 무기 실시간 비주얼 프리뷰 카드 */}
@@ -1074,17 +1489,28 @@ export default function PirateSurvivalGame() {
               </div>
             )}
 
-            {/* 선택지 버튼 (3~4 전략 + 성공/위기 스탯 미리보기) */}
+            {/* 선택지 버튼 (3~4 전략 + 조건부 잠금 + 성공/위기 스탯 미리보기) */}
             {!isRollingDice && !outcome && (
               <div className="space-y-2 pt-0.5">
                 {currentEvent.choices.map((c, idx) => {
                   const preview = getChoiceStatPreview(c);
+                  const reqCheck = checkChoiceRequirement(c, {
+                    gold,
+                    infamy,
+                    shipLevel,
+                    weaponLevel,
+                  });
                   return (
                     <button
                       key={idx}
                       type="button"
+                      disabled={!reqCheck.met}
                       onClick={() => handleChoose(idx)}
-                      className="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700/90 hover:border-amber-400/70 transition-all active:scale-[0.99] flex flex-col gap-1.5 cursor-pointer"
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
+                        reqCheck.met
+                          ? 'border-slate-600 bg-slate-800 hover:bg-slate-700/90 hover:border-amber-400/70 active:scale-[0.99] cursor-pointer'
+                          : 'border-slate-700/80 bg-slate-900/70 opacity-60 cursor-not-allowed'
+                      }`}
                     >
                       <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#F8FAFC] leading-snug">
                         {c.text}
@@ -1098,6 +1524,12 @@ export default function PirateSurvivalGame() {
                         >
                           위험도: {c.riskLevel}
                         </span>
+                        {!reqCheck.met && reqCheck.lockLabel && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0">
+                            <Lock className="w-3 h-3" />
+                            {reqCheck.lockLabel}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center flex-wrap gap-1.5">
@@ -1190,14 +1622,14 @@ export default function PirateSurvivalGame() {
                     <ChevronRight className="w-4 h-4" />
                   </button>
 
-                  {!deathReason && age >= 55 && age < 65 && (
+                  {!deathReason && eligibleCrown && age < 65 && (
                     <button
                       type="button"
                       onClick={() => finishWithReason('retired')}
                       className="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Award className="w-4 h-4" />
-                      지금 은퇴하기
+                      은퇴 및 왕좌 선언
                     </button>
                   )}
                 </div>
@@ -1316,11 +1748,30 @@ export default function PirateSurvivalGame() {
               {region.name} · {background.name}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            {runMissions.length > 0 && (
+              <div className="rounded-xl p-3 border border-amber-400/40 bg-amber-500/10 text-left">
+                <div className="text-[11px] font-extrabold text-amber-300 mb-1.5 flex items-center gap-1">
+                  <Trophy className="w-3.5 h-3.5" />
+                  이번 항해 달성 히든 미션 ({runMissions.length}건)
+                </div>
+                <div className="flex items-center flex-wrap gap-1.5">
+                  {runMissions.map((m) => (
+                    <span
+                      key={m.id}
+                      className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold"
+                    >
+                      {m.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2">
               <button
                 type="button"
                 onClick={handleCopyResult}
-                className={`flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all cursor-pointer ${
+                className={`flex-1 py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all cursor-pointer ${
                   ending.isGlory
                     ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                     : 'bg-rose-600 hover:bg-rose-700 text-white'
@@ -1335,16 +1786,31 @@ export default function PirateSurvivalGame() {
               </button>
               <button
                 type="button"
+                onClick={() => setShowEncyclopedia(true)}
+                className="py-3 px-4 rounded-2xl bg-[#0B1120] hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-bold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <Trophy className="w-4 h-4" />
+                전체 업적 도감 ({encycloProgress.unlocked}/{encycloProgress.total})
+              </button>
+              <button
+                type="button"
                 onClick={startVoyageRoll}
-                className="py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-[#F8FAFC] font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
+                className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-[#F8FAFC] font-bold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                새 항해 출항하기
+                새 항해 출항
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* 전체 업적 & 엔딩 도감 모달 */}
+      <AchievementEncyclopediaModal
+        isOpen={showEncyclopedia}
+        onClose={() => setShowEncyclopedia(false)}
+        data={encyclopedia}
+      />
 
       {/* 토스트 알림 */}
       {toastMsg && (

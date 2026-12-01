@@ -58,10 +58,17 @@ export interface InstantDeathOutcomeDetail {
   deathReason: string;
 }
 
+export interface ChoiceRequirement {
+  stat: 'gold' | 'infamy' | 'shipLevel' | 'weaponLevel';
+  min: number;
+  label: string;
+}
+
 export interface PirateChoice {
   text: string;
   riskLevel: string;
   baseChance: number;
+  requirement?: ChoiceRequirement;
   statBonus: {
     stat: 'gold' | 'hp' | 'hull' | 'loyalty' | 'infamy' | 'combatPower';
     weight: number;
@@ -640,27 +647,66 @@ export function clampStat(v: number, max = 100): number {
   return Math.max(0, Math.min(max, Math.round(v)));
 }
 
-export function generateInitialSetup() {
+export function generateInitialSetup(encyclopedia?: PirateEncyclopediaData) {
   const age = 15 + Math.floor(Math.random() * 31); // 15 ~ 45세
   const region = SEA_REGIONS[Math.floor(Math.random() * SEA_REGIONS.length)];
   const background =
     PIRATE_BACKGROUNDS[Math.floor(Math.random() * PIRATE_BACKGROUNDS.length)];
   const pirateName = generatePirateName(region.id, background);
 
+  const hasShortLifeBonus = Boolean(encyclopedia?.missions.short_life);
+  const hasKingQualBonus = Boolean(encyclopedia?.missions.pirate_king_qual);
+
+  const startShipLevel = hasKingQualBonus ? 3 : 1;
+  const startWeaponLevel = hasKingQualBonus ? 2 : 1;
+  const maxHull = getShipSpec(startShipLevel).maxHull;
+
   const ageRatio = (age - 15) / 30;
-  const gold = Math.max(
-    95,
-    Math.round(120 + ageRatio * 120 + region.goldBonus + background.goldMod)
+  const gold =
+    Math.max(
+      95,
+      Math.round(120 + ageRatio * 120 + region.goldBonus + background.goldMod)
+    ) + (hasShortLifeBonus ? 120 : 0);
+  const hp = clampStat(
+    92 - ageRatio * 20 + region.hpBonus + background.hpMod + (hasShortLifeBonus ? 15 : 0),
+    100
   );
-  const hp = clampStat(92 - ageRatio * 20 + region.hpBonus + background.hpMod, 100);
-  const hull = clampStat(72 - ageRatio * 10 + region.hullBonus + background.hullMod, 80);
+  const hull = clampStat(
+    (hasKingQualBonus ? 92 : 72) - ageRatio * 10 + region.hullBonus + background.hullMod,
+    maxHull
+  );
   const loyalty = clampStat(68 + region.loyaltyBonus + background.loyaltyMod, 100);
   const infamy = Math.max(
     5,
     Math.round(10 + ageRatio * 35 + region.infamyBonus + background.infamyMod)
   );
 
-  return { age, region, background, pirateName, gold, hp, hull, loyalty, infamy };
+  return {
+    age,
+    region,
+    background,
+    pirateName,
+    gold,
+    hp,
+    hull,
+    loyalty,
+    infamy,
+    shipLevel: startShipLevel,
+    weaponLevel: startWeaponLevel,
+  };
+}
+
+export function canBossAppear(params: {
+  turn: number;
+  shipLevel: number;
+  weaponLevel: number;
+  lastBossTurn: number | null;
+}): boolean {
+  const { turn, shipLevel, weaponLevel, lastBossTurn } = params;
+  if (turn < 12) return false;
+  if (shipLevel < 12 && weaponLevel < 6) return false;
+  if (lastBossTurn !== null && turn - lastBossTurn <= 4) return false;
+  return true;
 }
 
 export function pickNextPirateEvent(params: {
@@ -670,14 +716,18 @@ export function pickNextPirateEvent(params: {
   infamy: number;
   turn: number;
   shipLevel: number;
+  weaponLevel: number;
+  lastBossTurn: number | null;
 }): PirateEvent {
-  const { regionId, usedIds, loyalty, infamy, turn, shipLevel } = params;
+  const { regionId, usedIds, loyalty, infamy, turn, shipLevel, weaponLevel, lastBossTurn } =
+    params;
   const prefix = REGION_EVENT_PREFIX[regionId];
 
-  // 후반부(8턴 이상 또는 함선 Lv.12 이상) 보스급 역사 해전 이벤트 합류
-  if (turn >= 8 || shipLevel >= 12) {
+  // 엄격한 보스전 등장 조건: 12턴 이상 + (함선 Lv.12 이상 또는 무기 Lv.6 이상) + 최소 4턴 쿨타임 + 최대 25% 확률
+  const bossAllowed = canBossAppear({ turn, shipLevel, weaponLevel, lastBossTurn });
+  if (bossAllowed) {
     const bossUnused = BOSS_EVENTS.filter((e) => !usedIds.has(e.id));
-    if (bossUnused.length > 0 && Math.random() < (turn >= 10 ? 0.58 : 0.44)) {
+    if (bossUnused.length > 0 && Math.random() < 0.25) {
       const regionKeywords = REGION_MATCH_KEYWORDS[regionId];
       const matchingRegionBoss = bossUnused.filter((b) =>
         regionKeywords.some((kw) => b.region.includes(kw))
@@ -711,11 +761,22 @@ export function pickNextPirateEvent(params: {
     return globalUnused[Math.floor(Math.random() * globalUnused.length)];
   }
 
-  const anyUnused = [...allEvents, ...(turn >= 8 || shipLevel >= 12 ? BOSS_EVENTS : [])].filter(
+  const anyUnused = [...allEvents, ...(bossAllowed ? BOSS_EVENTS : [])].filter(
     (e) => !usedIds.has(e.id)
   );
   const pool = anyUnused.length > 0 ? anyUnused : allEvents;
   return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function checkChoiceRequirement(
+  choice: PirateChoice,
+  stats: { gold: number; infamy: number; shipLevel: number; weaponLevel: number }
+): { met: boolean; lockLabel?: string } {
+  const req = choice.requirement;
+  if (!req) return { met: true };
+  const val = stats[req.stat];
+  if (val >= req.min) return { met: true };
+  return { met: false, lockLabel: `잠금 · ${req.label}` };
 }
 
 export function calculateChoiceChance(
@@ -729,11 +790,13 @@ export function calculateChoiceChance(
     shipLevel: number;
     weaponLevel: number;
     artifactBonus: number;
+    missionChanceBonus?: number;
     turn: number;
   },
   isBossEvent = false
 ): number {
   const combatPower = stats.shipLevel * 2.2 + stats.weaponLevel * 2.5;
+  const missionBonus = stats.missionChanceBonus ?? 0;
 
   if (isBossEvent) {
     const statBonusVal =
@@ -741,7 +804,7 @@ export function calculateChoiceChance(
         ? combatPower * choice.statBonus.weight
         : (stats[choice.statBonus.stat] ?? 0) * choice.statBonus.weight +
           combatPower * 0.4;
-    const rawBoss = choice.baseChance + statBonusVal + stats.artifactBonus;
+    const rawBoss = choice.baseChance + statBonusVal + stats.artifactBonus + missionBonus;
     return Math.max(8, Math.min(94, Math.round(rawBoss)));
   }
 
@@ -758,7 +821,8 @@ export function calculateChoiceChance(
     statVal * choice.statBonus.weight +
     shipBonus +
     weaponBonus +
-    stats.artifactBonus -
+    stats.artifactBonus +
+    missionBonus -
     lateGamePenalty;
 
   return Math.max(12, Math.min(95, Math.round(raw)));
@@ -787,6 +851,7 @@ export function rollChoiceOutcome(
     weaponLevel: number;
     ownedArtifactIds: string[];
     artifactBonus: number;
+    missionChanceBonus?: number;
     turn: number;
   },
   bossEvent?: { isBoss?: boolean; minShipLevel?: number }
@@ -979,8 +1044,256 @@ export function getDeathSceneType(
   };
 }
 
+export type HiddenMissionId =
+  | 'short_life'
+  | 'close_call'
+  | 'immortal'
+  | 'saint_captain'
+  | 'pacifist'
+  | 'tycoon'
+  | 'hell_return'
+  | 'invincible_fleet'
+  | 'boss_slayer'
+  | 'pirate_king_qual';
+
+export interface HiddenMissionSpec {
+  id: HiddenMissionId;
+  title: string;
+  conditionText: string;
+  rewardText: string;
+  isPermanent?: boolean;
+}
+
+export const HIDDEN_MISSIONS: HiddenMissionSpec[] = [
+  {
+    id: 'short_life',
+    title: '단명왕',
+    conditionText: '출항 후 단 1턴 만에 즉사',
+    rewardText: '[영구 계승] 새 항해 초기 은화 +120냥 · 체력 +15',
+    isPermanent: true,
+  },
+  {
+    id: 'close_call',
+    title: '구사일생',
+    conditionText: '선장 체력 또는 함선 내구도 5 이하로 턴 생존',
+    rewardText: '즉시 은화 +150냥 · 체력 +25 회복',
+  },
+  {
+    id: 'immortal',
+    title: '불사신',
+    conditionText: "한 판에서 '치명상' 판정 3회 이상 당하고 생존",
+    rewardText: '즉시 체력 +35 회복 · 함선 내구도 +20 수리',
+  },
+  {
+    id: 'saint_captain',
+    title: '선상 성인군자',
+    conditionText: '선원 충성도 100 달성',
+    rewardText: '즉시 은화 +120냥 · 이번 판 모든 선택지 성공률 +5%',
+  },
+  {
+    id: 'pacifist',
+    title: '평화주의 해적',
+    conditionText: '10턴 이상 생존하며 악명 0 이하 유지',
+    rewardText: '즉시 은화 +200냥 · 선원 충성도 +25',
+  },
+  {
+    id: 'tycoon',
+    title: '바다의 벼락부자',
+    conditionText: '보유 은화 1,000냥 돌파',
+    rewardText: '즉시 함선 개조 +1단계 무료 승급 · 충성도 +20',
+  },
+  {
+    id: 'hell_return',
+    title: '지옥에서 돌아온 자',
+    conditionText: '악명 300 돌파',
+    rewardText: '즉시 무기 +1단계 무료 강화 · 은화 +250냥',
+  },
+  {
+    id: 'invincible_fleet',
+    title: '무적의 선단',
+    conditionText: '함선 Lv.15 이상 & 무기 Lv.7 이상 동시 달성',
+    rewardText: '즉시 체력·내구도 100% 완충 · 은화 +300냥',
+  },
+  {
+    id: 'boss_slayer',
+    title: '대함대 학살자',
+    conditionText: "보스전 이벤트에서 '대성공' 달성",
+    rewardText: '즉시 무기 +2단계 무료 강화 · 악명 +50',
+  },
+  {
+    id: 'pirate_king_qual',
+    title: '해적왕의 자격',
+    conditionText: '사망이 아닌 클리어 엔딩 1회 이상 달성',
+    rewardText: '[영구 계승] 모든 새 항해 초기 함선 Lv.3 · 무기 Lv.2 출발',
+    isPermanent: true,
+  },
+];
+
+export type ClearEndingId =
+  | 'veteran_homecoming'
+  | 'pirate_king_ruler'
+  | 'legendary_merchant'
+  | 'royal_admiral';
+
+export interface ClearEndingSpec {
+  id: ClearEndingId;
+  title: string;
+  conditionText: string;
+  summary: string;
+}
+
+export const CLEAR_ENDINGS: ClearEndingSpec[] = [
+  {
+    id: 'veteran_homecoming',
+    title: '엔딩 1: 백전노장의 명예로운 귀향',
+    conditionText: '65세 이상 생존 시 자동 달성 (자연 은퇴)',
+    summary: '수많은 치명상과 포연 속에서도 끝까지 살아남아 고향 항구에서 명예롭게 노후를 맞이했습니다.',
+  },
+  {
+    id: 'pirate_king_ruler',
+    title: '엔딩 2: 대양의 절대자, 해적왕',
+    conditionText: '함선 Lv.20 + 보스전 1회 이상 승리 + 악명 200 이상',
+    summary: '최강 전함과 무패의 전설로 칠대양 모든 해적이 머리를 조아리는 대양의 절대 군주로 등극했습니다.',
+  },
+  {
+    id: 'legendary_merchant',
+    title: '엔딩 3: 전설의 해상 거상',
+    conditionText: '보유 은화 2,000냥 이상 축적',
+    summary: '왕실도 빚을 질 만큼 막대한 은화를 끌어모은 뒤 거대 상단과 저택을 일궈 해상 경제의 제왕이 되었습니다.',
+  },
+  {
+    id: 'royal_admiral',
+    title: '엔딩 4: 왕실의 수군 제독',
+    conditionText: '15턴 이상 생존 + 악명 0 이하 + 선원 충성도 80 이상',
+    summary: '티끌 없는 평판과 선원들의 절대적 충성을 인정받아 정식 사면과 함께 왕실 수군 제독 관직을 하사받았습니다.',
+  },
+];
+
+export interface DeathRecordSpec {
+  sceneType: DeathSceneType;
+  label: string;
+  location: string;
+  hint: string;
+}
+
+export const DEATH_RECORDS: DeathRecordSpec[] = [
+  {
+    sceneType: 'sinking_wreck',
+    label: '침몰 · 수장 · 난파',
+    location: '심해 침몰',
+    hint: '선체 내구도가 0이 되거나 폭풍·포격으로 침몰 사망',
+  },
+  {
+    sceneType: 'execution_gallows',
+    label: '공개 처형 · 교수형 · 참수',
+    location: '공개 처형장',
+    hint: '파산 체포되거나 관군·토벌대에 생포되어 처형',
+  },
+  {
+    sceneType: 'mutiny_betrayal',
+    label: '선상 반란 · 배신 · 피살',
+    location: '선상 반란',
+    hint: '선원 충성도가 0이 되거나 동맹의 배신에 칼을 맞음',
+  },
+  {
+    sceneType: 'explosion_fire',
+    label: '화약고 폭발 · 화공 소사',
+    location: '화염 전장',
+    hint: '적함 일제 포격이나 화약 유폭, 화공선 충돌로 폭사',
+  },
+  {
+    sceneType: 'disease_starvation',
+    label: '전염병 · 괴혈병 · 기아',
+    location: '고요한 선실',
+    hint: '선장 체력 고갈 또는 열병·아사·식수 부족으로 사망',
+  },
+  {
+    sceneType: 'poison_trap',
+    label: '독살 · 연회 암살 함정',
+    location: '화려한 연회장',
+    hint: '연회나 협상 자리에서 독이 든 술잔을 마시고 중독 사망',
+  },
+  {
+    sceneType: 'tavern_gunfight',
+    label: '항구 주점 총격전 · 난투',
+    location: '항구 주점 습격',
+    hint: '선술집 난투극이나 뒷골목 기습 총격전에 휘말려 사망',
+  },
+];
+
+export interface PirateEncyclopediaData {
+  missions: Partial<Record<HiddenMissionId, boolean>>;
+  clearEndings: Partial<Record<ClearEndingId, boolean>>;
+  deathEndings: Partial<Record<DeathSceneType, boolean>>;
+}
+
+export const ENCYCLOPEDIA_STORAGE_KEY = 'brainpick_pirate_encyclopedia_v1';
+
+export const DEFAULT_ENCYCLOPEDIA: PirateEncyclopediaData = {
+  missions: {},
+  clearEndings: {},
+  deathEndings: {},
+};
+
+export function loadEncyclopedia(): PirateEncyclopediaData {
+  if (typeof window === 'undefined') return DEFAULT_ENCYCLOPEDIA;
+  try {
+    const raw = window.localStorage.getItem(ENCYCLOPEDIA_STORAGE_KEY);
+    if (!raw) return DEFAULT_ENCYCLOPEDIA;
+    const parsed = JSON.parse(raw) as Partial<PirateEncyclopediaData>;
+    return {
+      missions: parsed.missions ?? {},
+      clearEndings: parsed.clearEndings ?? {},
+      deathEndings: parsed.deathEndings ?? {},
+    };
+  } catch {
+    return DEFAULT_ENCYCLOPEDIA;
+  }
+}
+
+export function saveEncyclopedia(data: PirateEncyclopediaData): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ENCYCLOPEDIA_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function getEncyclopediaProgress(data: PirateEncyclopediaData) {
+  const mCount = HIDDEN_MISSIONS.filter((m) => data.missions[m.id]).length;
+  const cCount = CLEAR_ENDINGS.filter((c) => data.clearEndings[c.id]).length;
+  const dCount = DEATH_RECORDS.filter((d) => data.deathEndings[d.sceneType]).length;
+  const total = HIDDEN_MISSIONS.length + CLEAR_ENDINGS.length + DEATH_RECORDS.length; // 21
+  const unlocked = mCount + cCount + dCount;
+  const percent = Math.round((unlocked / total) * 100);
+  return { mCount, cCount, dCount, unlocked, total, percent };
+}
+
+export function getEligibleCrownEnding(stats: {
+  shipLevel: number;
+  bossVictories: number;
+  infamy: number;
+  gold: number;
+  turn: number;
+  loyalty: number;
+}): ClearEndingSpec | null {
+  if (stats.shipLevel >= 20 && stats.bossVictories >= 1 && stats.infamy >= 200) {
+    return CLEAR_ENDINGS.find((c) => c.id === 'pirate_king_ruler') ?? null;
+  }
+  if (stats.gold >= 2000) {
+    return CLEAR_ENDINGS.find((c) => c.id === 'legendary_merchant') ?? null;
+  }
+  if (stats.turn >= 15 && stats.infamy <= 0 && stats.loyalty >= 80) {
+    return CLEAR_ENDINGS.find((c) => c.id === 'royal_admiral') ?? null;
+  }
+  return null;
+}
+
 export interface PirateEndingResult {
   isGlory: boolean;
+  clearEndingId?: ClearEndingId;
+  deathSceneType?: DeathSceneType;
   sceneType: SceneType;
   title: string;
   subtitle: string;
@@ -997,10 +1310,25 @@ export function evaluatePirateEnding(params: {
   gold: number;
   infamy: number;
   age: number;
+  turn?: number;
+  loyalty?: number;
+  shipLevel?: number;
+  bossVictories?: number;
   regionName: string;
 }): PirateEndingResult {
-  const { reason, deathReasonText, lastSceneType, gold, infamy, age, regionName } =
-    params;
+  const {
+    reason,
+    deathReasonText,
+    lastSceneType,
+    gold,
+    infamy,
+    age,
+    turn = 1,
+    loyalty = 50,
+    shipLevel = 1,
+    bossVictories = 0,
+    regionName,
+  } = params;
 
   if (reason !== 'retired') {
     const exactReason =
@@ -1018,6 +1346,7 @@ export function evaluatePirateEnding(params: {
 
     return {
       isGlory: false,
+      deathSceneType: meta.sceneType,
       sceneType: meta.sceneType,
       title: meta.title,
       subtitle: `${age}세 전사`,
@@ -1028,38 +1357,22 @@ export function evaluatePirateEnding(params: {
     };
   }
 
-  if (gold >= 500 && infamy >= 100) {
-    return {
-      isGlory: true,
-      sceneType: 'ending_glory',
-      title: '대양을 지배한 전설의 해적왕',
-      subtitle: `${age}세 명예로운 은퇴 · 은화 ${gold.toLocaleString()}냥`,
-      summary: `수십 척의 함대와 막대한 금은보화를 거느린 채 ${regionName}의 살아있는 전설로 은퇴해, 항구마다 당신의 노래가 울려 퍼집니다.`,
-    };
-  }
-  if (gold >= 400 && infamy < 100) {
-    return {
-      isGlory: true,
-      sceneType: 'ending_glory',
-      title: '황금 함대의 비밀 해상 거상',
-      subtitle: `${age}세 명예로운 은퇴 · 은화 ${gold.toLocaleString()}냥`,
-      summary: `사면과 무역으로 과거를 완벽히 세탁한 뒤 거대한 상단과 저택을 일구며 가장 풍요로운 여생을 보냈습니다.`,
-    };
-  }
-  if (infamy >= 90) {
-    return {
-      isGlory: true,
-      sceneType: 'ending_glory',
-      title: '현상금 1순위의 유령 선장',
-      subtitle: `${age}세 명예로운 은퇴 · 악명 ${infamy}`,
-      summary: `조정과 왕실 해군의 추격을 끝까지 따돌린 뒤 아무도 모르는 비밀 섬에서 자유로운 노년을 보냈습니다.`,
-    };
-  }
+  const special = getEligibleCrownEnding({
+    shipLevel,
+    bossVictories,
+    infamy,
+    gold,
+    turn,
+    loyalty,
+  });
+
+  const chosen = special ?? CLEAR_ENDINGS[0];
   return {
     isGlory: true,
+    clearEndingId: chosen.id,
     sceneType: 'ending_glory',
-    title: '바다를 건넌 백전노장 선술집 주인',
-    subtitle: `${age}세 무사 귀환 · 은화 ${gold.toLocaleString()}냥`,
-    summary: `수많은 치명상과 포연 속에서도 끝까지 살아남아, 고향 항구에 아늑한 선술집을 열고 젊은 선원들에게 모험담을 들려주었습니다.`,
+    title: chosen.title,
+    subtitle: `${age}세 클리어 엔딩 달성 · 은화 ${gold.toLocaleString()}냥`,
+    summary: `[${regionName}] ${chosen.summary}`,
   };
 }

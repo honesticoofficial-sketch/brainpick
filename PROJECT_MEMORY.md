@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 30 — '숫자 야구' 5자리(어려움) & 해커 모드(0~9·A~F) 추가 (2026-12-01)
+- `src/tests/number-baseball/baseballEngine.ts`: `BaseballDifficulty = '3' | '4' | '5' | 'hex'` 구조 확장 (`5`는 5자리·12회, `hex`는 `0~9`+`A~F` 16기호 4자리·13회), 난이도별 데일리 시드·`localStorage`(`brainpick_baseball_daily_v2`)·고난이도 두뇌 등급 임계값 보정
+- `src/tests/number-baseball/NumberBaseballGame.tsx` & `SEOContent.tsx`: 4단 난이도 선택 바, 5자리 모바일 무넘침 슬롯/칩 크기 대응, 해커 모드 `A~F` 전용 키패드 행 + 16칸(`grid-cols-8`) 추리 메모 바 + 물리 키보드 `A~F` 입력 지원 및 SEO 가이드 경우의 수 표 보강
+- 4종 난이도 엔진 검증, `npx eslint src/tests/number-baseball --max-warnings=0`, `npm run build` (17/17 페이지) 통과 확인 완료
+
 ### Chapter 29 — '숫자 야구' 고품질 3D 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 교체 (2026-12-01)
 - `src/tests/number-baseball/BaseballArtwork.tsx` 신설: 구형 3D 광택·음영과 가죽 패널 솔기 홈, 베지어 접선 기반 정밀 V형 쉐브론 겹실밥을 계산해 그리는 `ProBaseballSVG`, 원통형 나무 배트 그라데이션·나뭇결·블랙 그립 테이프·교차 엠블럼(`ProBatAndBallSVG`, `ProSingleBatSVG`) 구현
 - `src/components/GamePreview.tsx` & `src/tests/number-baseball/NumberBaseballGame.tsx`: 기존 단순 도형 일러스트 제거 및 `BaseballArtwork.tsx` 전면 적용

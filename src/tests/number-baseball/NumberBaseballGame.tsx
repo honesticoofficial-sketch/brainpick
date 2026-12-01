@@ -18,10 +18,11 @@ import {
 } from 'lucide-react';
 import {
   type BaseballMode,
-  type BaseballDigits,
+  type BaseballDifficulty,
   type MemoState,
   type AttemptRecord,
   type DailySaveMap,
+  DIFFICULTY_ORDER,
   DIFFICULTY_CONFIG,
   getLocalDateKey,
   generateDailySecret,
@@ -36,13 +37,13 @@ import {
 } from './baseballEngine';
 import { ProBaseballSVG, ProBatAndBallSVG } from './BaseballArtwork';
 
-const MEMO_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const KEYPAD_ROW_1 = ['1', '2', '3', '4', '5'] as const;
 const KEYPAD_ROW_2 = ['6', '7', '8', '9', '0'] as const;
+const KEYPAD_ROW_HEX = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
-function createInitialMemo(): Record<string, MemoState> {
+function createInitialMemo(symbols: readonly string[]): Record<string, MemoState> {
   const map: Record<string, MemoState> = {};
-  for (const d of MEMO_DIGITS) map[d] = 'default';
+  for (const s of symbols) map[s] = 'default';
   return map;
 }
 
@@ -55,12 +56,14 @@ function nextMemoState(prev: MemoState): MemoState {
 export default function NumberBaseballGame() {
   const [dateKey, setDateKey] = useState<string | null>(null);
   const [mode, setMode] = useState<BaseballMode>('daily');
-  const [digits, setDigits] = useState<BaseballDigits>(3);
+  const [difficulty, setDifficulty] = useState<BaseballDifficulty>('3');
   const [secret, setSecret] = useState<string>('');
 
   const [currentInput, setCurrentInput] = useState<string[]>([]);
   const [history, setHistory] = useState<AttemptRecord[]>([]);
-  const [memoMap, setMemoMap] = useState<Record<string, MemoState>>(createInitialMemo);
+  const [memoMap, setMemoMap] = useState<Record<string, MemoState>>(() =>
+    createInitialMemo(DIFFICULTY_CONFIG['3'].symbols)
+  );
   const [status, setStatus] = useState<'playing' | 'won' | 'lost'>('playing');
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -79,7 +82,10 @@ export default function NumberBaseballGame() {
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dateKeyRef = useRef<string | null>(null);
 
-  const maxAttempts = DIFFICULTY_CONFIG[digits].maxAttempts;
+  const cfg = DIFFICULTY_CONFIG[difficulty];
+  const digits = cfg.digits;
+  const maxAttempts = cfg.maxAttempts;
+  const symbols = cfg.symbols;
 
   const showToast = useCallback((msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -116,20 +122,21 @@ export default function NumberBaseballGame() {
   const startRound = useCallback(
     (
       targetMode: BaseballMode,
-      targetDigits: BaseballDigits,
+      targetDifficulty: BaseballDifficulty,
       targetDateKey: string,
       savesSnapshot: DailySaveMap,
       options: { forceFresh?: boolean; openModalIfSaved?: boolean } = {}
     ) => {
       const { forceFresh = false, openModalIfSaved = false } = options;
+      const targetCfg = DIFFICULTY_CONFIG[targetDifficulty];
 
       setCurrentInput([]);
-      setMemoMap(createInitialMemo());
+      setMemoMap(createInitialMemo(targetCfg.symbols));
       setShakeInput(false);
       setBoardFlash(false);
 
       if (targetMode === 'daily') {
-        const recordKey = getDailyRecordKey(targetDateKey, targetDigits);
+        const recordKey = getDailyRecordKey(targetDateKey, targetDifficulty);
         const saved = savesSnapshot[recordKey];
         if (saved && !forceFresh) {
           setSecret(saved.secret);
@@ -140,9 +147,9 @@ export default function NumberBaseballGame() {
           setShowResultModal(openModalIfSaved);
           return;
         }
-        setSecret(generateDailySecret(targetDateKey, targetDigits));
+        setSecret(generateDailySecret(targetDateKey, targetDifficulty));
       } else {
-        setSecret(generateRandomSecret(targetDigits));
+        setSecret(generateRandomSecret(targetDifficulty));
       }
 
       setHistory([]);
@@ -154,7 +161,6 @@ export default function NumberBaseballGame() {
     []
   );
 
-  // 클라이언트 마운트 시 날짜/저장기록 초기화 및 자정 전환 감지
   useEffect(() => {
     const today = getLocalDateKey();
     const saves = loadDailySaves();
@@ -163,7 +169,7 @@ export default function NumberBaseballGame() {
     const initTimer = setTimeout(() => {
       setDateKey(today);
       setDailySaves(saves);
-      startRound('daily', 3, today, saves);
+      startRound('daily', '3', today, saves);
     }, 0);
 
     const checkRollover = () => {
@@ -189,7 +195,6 @@ export default function NumberBaseballGame() {
     };
   }, [startRound]);
 
-  // 플레이 중 경과 시간 타이머
   useEffect(() => {
     if (status !== 'playing' || !timerStarted) return;
     const id = setInterval(() => {
@@ -198,7 +203,6 @@ export default function NumberBaseballGame() {
     return () => clearInterval(id);
   }, [status, timerStarted]);
 
-  // 시도 기록 추가 시 최신 기록으로 자동 스크롤
   useEffect(() => {
     const el = historyScrollRef.current;
     if (!el) return;
@@ -208,24 +212,24 @@ export default function NumberBaseballGame() {
   const handleModeChange = (nextMode: BaseballMode) => {
     if (!dateKey || nextMode === mode) return;
     setMode(nextMode);
-    startRound(nextMode, digits, dateKey, dailySaves);
+    startRound(nextMode, difficulty, dateKey, dailySaves);
   };
 
-  const handleDigitsChange = (nextDigits: BaseballDigits) => {
-    if (!dateKey || nextDigits === digits) return;
-    setDigits(nextDigits);
-    startRound(mode, nextDigits, dateKey, dailySaves);
+  const handleDifficultyChange = (nextDiff: BaseballDifficulty) => {
+    if (!dateKey || nextDiff === difficulty) return;
+    setDifficulty(nextDiff);
+    startRound(mode, nextDiff, dateKey, dailySaves);
   };
 
-  const handleDigitPress = useCallback(
-    (digit: string) => {
+  const handleSymbolPress = useCallback(
+    (sym: string) => {
       if (status !== 'playing' || !secret) return;
       if (!timerStarted) setTimerStarted(true);
 
       setCurrentInput((prev) => {
         if (prev.length >= digits) return prev;
-        if (prev.includes(digit)) return prev;
-        return [...prev, digit];
+        if (prev.includes(sym)) return prev;
+        return [...prev, sym];
       });
     },
     [status, secret, timerStarted, digits]
@@ -240,14 +244,14 @@ export default function NumberBaseballGame() {
     if (status !== 'playing' || !secret || !dateKey) return;
     if (currentInput.length < digits) {
       triggerShake();
-      showToast(`${digits}자리 숫자를 모두 입력해주세요`);
+      showToast(`${digits}자리 암호를 모두 입력해주세요`);
       return;
     }
 
     const guessStr = currentInput.join('');
     if (history.some((h) => h.guess === guessStr)) {
       triggerShake();
-      showToast('이미 입력한 숫자 조합이에요');
+      showToast('이미 입력한 조합이에요');
       return;
     }
 
@@ -274,11 +278,11 @@ export default function NumberBaseballGame() {
       setTimerStarted(false);
 
       if (mode === 'daily') {
-        const recordKey = getDailyRecordKey(dateKey, digits);
+        const recordKey = getDailyRecordKey(dateKey, difficulty);
         if (!dailySaves[recordKey]) {
           const entry = {
             dateKey,
-            digits,
+            difficulty,
             won: isWin,
             attemptsCount: nextHistory.length,
             elapsedSeconds,
@@ -303,6 +307,7 @@ export default function NumberBaseballGame() {
     history,
     maxAttempts,
     mode,
+    difficulty,
     dailySaves,
     elapsedSeconds,
     triggerShake,
@@ -310,7 +315,6 @@ export default function NumberBaseballGame() {
     showToast,
   ]);
 
-  // PC 키보드 지원 (모바일 OS 키보드는 띄우지 않음)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (showRulesModal || showResultModal) {
@@ -321,9 +325,14 @@ export default function NumberBaseballGame() {
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (/^[0-9]$/.test(e.key)) {
+
+      const upper = e.key.toUpperCase();
+      if (/^[0-9]$/.test(upper)) {
         e.preventDefault();
-        handleDigitPress(e.key);
+        handleSymbolPress(upper);
+      } else if (cfg.isHex && /^[A-F]$/.test(upper)) {
+        e.preventDefault();
+        handleSymbolPress(upper);
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         handleBackspace();
@@ -334,22 +343,29 @@ export default function NumberBaseballGame() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showResultModal, handleDigitPress, handleBackspace, handleSubmit]);
+  }, [
+    showRulesModal,
+    showResultModal,
+    cfg.isHex,
+    handleSymbolPress,
+    handleBackspace,
+    handleSubmit,
+  ]);
 
-  const handleToggleMemo = (digit: string) => {
+  const handleToggleMemo = (sym: string) => {
     setMemoMap((prev) => ({
       ...prev,
-      [digit]: nextMemoState(prev[digit] ?? 'default'),
+      [sym]: nextMemoState(prev[sym] ?? 'default'),
     }));
   };
 
   const handleResetMemo = () => {
-    setMemoMap(createInitialMemo());
+    setMemoMap(createInitialMemo(symbols));
   };
 
   const handleReplay = () => {
     if (!dateKey) return;
-    startRound(mode, digits, dateKey, dailySaves, { forceFresh: true });
+    startRound(mode, difficulty, dateKey, dailySaves, { forceFresh: true });
   };
 
   const handleShareResult = async () => {
@@ -360,10 +376,9 @@ export default function NumberBaseballGame() {
         : 'https://brainpick-six.vercel.app/test/number-baseball';
     const text = buildBaseballShareText({
       mode,
-      digits,
+      difficulty,
       dateKey,
       won: status === 'won',
-      maxAttempts,
       elapsedSeconds,
       history,
       url,
@@ -384,12 +399,11 @@ export default function NumberBaseballGame() {
     showToast('복사되었습니다');
   };
 
-  // 초기 하이드레이션 스켈레톤
   if (!dateKey || !secret) {
     return (
       <div className="max-w-[460px] mx-auto py-3 space-y-3">
         <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
-        <div className="h-36 bg-slate-900/10 rounded-2xl animate-pulse" />
+        <div className="h-36 bg-emerald-900/10 rounded-2xl animate-pulse" />
         <div className="h-44 bg-slate-100 rounded-2xl animate-pulse" />
         <div className="h-36 bg-slate-100 rounded-2xl animate-pulse" />
       </div>
@@ -397,21 +411,27 @@ export default function NumberBaseballGame() {
   }
 
   const dailySavedRecord =
-    mode === 'daily' ? dailySaves[getDailyRecordKey(dateKey, digits)] : undefined;
+    mode === 'daily' ? dailySaves[getDailyRecordKey(dateKey, difficulty)] : undefined;
   const remainingAttempts = Math.max(0, maxAttempts - history.length);
-  const rankInfo = getBrainRank(history.length, status === 'won');
+  const rankInfo = getBrainRank(history.length, status === 'won', difficulty);
   const latestAttempt = history[history.length - 1] ?? null;
 
   const calloutText = (() => {
     if (status === 'won') return `HOME RUN! ${history.length}회 만에 암호 해독!`;
     if (status === 'lost') return `GAME OVER · 정답은 ${secret} 입니다`;
-    if (!latestAttempt) return `PLAY BALL! 중복 없는 ${digits}자리 숫자를 입력하세요`;
-    if (latestAttempt.isOut) return `${latestAttempt.round}회 OUT! 방금 숫자는 모두 제외하세요`;
+    if (!latestAttempt) {
+      return cfg.isHex
+        ? '해커 모드! 0~9·A~F 중 서로 다른 4자리를 입력하세요'
+        : `PLAY BALL! 중복 없는 ${digits}자리 숫자를 입력하세요`;
+    }
+    if (latestAttempt.isOut) return `${latestAttempt.round}회 OUT! 방금 조합은 모두 제외하세요`;
     const parts: string[] = [];
     if (latestAttempt.strikes > 0) parts.push(`${latestAttempt.strikes} STRIKE`);
     if (latestAttempt.balls > 0) parts.push(`${latestAttempt.balls} BALL`);
     return `${latestAttempt.round}회 판정: ${parts.join(' · ')}`;
   })();
+
+  const isFiveDigits = digits === 5;
 
   return (
     <div className="max-w-[460px] mx-auto select-none">
@@ -477,61 +497,73 @@ export default function NumberBaseballGame() {
           <circle cx="330" cy="24" r="34" fill="#fef08a" opacity="0.18" />
         </svg>
 
-        {/* 스코어보드 상단 바: 난이도 토글 & 타이머/이닝 */}
-        <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-          <div className="inline-flex items-center gap-1 bg-black/20 p-0.5 rounded-lg border border-white/15">
-            {([3, 4] as BaseballDigits[]).map((d) => {
-              const active = digits === d;
-              const clearedToday =
-                mode === 'daily' && dailySaves[getDailyRecordKey(dateKey, d)]?.won;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => handleDigitsChange(d)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-white text-emerald-900 shadow-xs font-extrabold'
-                      : 'text-emerald-100/90 hover:text-white'
-                  }`}
-                >
-                  <span>{DIFFICULTY_CONFIG[d].label}</span>
-                  {clearedToday && (
-                    <Check
-                      className={`w-3 h-3 ${active ? 'text-emerald-600' : 'text-amber-300'}`}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        {/* 스코어보드 상단 1줄: 4단 난이도 선택 */}
+        <div className="relative z-10 grid grid-cols-4 gap-1 bg-black/20 p-1 rounded-xl border border-white/15 mb-2">
+          {DIFFICULTY_ORDER.map((diffKey) => {
+            const dCfg = DIFFICULTY_CONFIG[diffKey];
+            const active = difficulty === diffKey;
+            const clearedToday =
+              mode === 'daily' && dailySaves[getDailyRecordKey(dateKey, diffKey)]?.won;
+            return (
+              <button
+                key={diffKey}
+                type="button"
+                onClick={() => handleDifficultyChange(diffKey)}
+                className={`inline-flex items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? dCfg.isHex
+                      ? 'bg-amber-300 text-slate-900 shadow-xs font-extrabold'
+                      : 'bg-white text-emerald-900 shadow-xs font-extrabold'
+                    : 'text-emerald-100/90 hover:text-white'
+                }`}
+              >
+                <span>{dCfg.shortLabel}</span>
+                {clearedToday && (
+                  <Check
+                    className={`w-3 h-3 shrink-0 ${
+                      active ? 'text-emerald-700' : 'text-amber-300'
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/20 text-white tabular-nums">
+        {/* 스코어보드 상단 2줄: 타이머 & 남은 기회 */}
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-2 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/20 text-emerald-50">
+            {cfg.isHex ? '0~9 + A~F (16진수)' : `0~9 중복 없는 ${digits}자리`}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/20 text-white tabular-nums">
               <Clock className="w-3 h-3 text-emerald-200" />
               {formatDuration(elapsedSeconds)}
             </span>
             <span
-              className={`px-2 py-1 rounded-lg tabular-nums font-extrabold ${
+              className={`px-2 py-0.5 rounded-md tabular-nums font-extrabold ${
                 remainingAttempts <= 2 && status === 'playing'
                   ? 'bg-rose-500 text-white shadow-xs'
                   : 'bg-amber-300 text-slate-900'
               }`}
             >
-              남은 기회 {remainingAttempts}/{maxAttempts}
+              기회 {remainingAttempts}/{maxAttempts}
             </span>
           </div>
         </div>
 
         {/* 스코어보드 중단: 화이트 카드형 입력 슬롯 + BSO 카운트 보드 */}
-        <div className="relative z-10 flex items-center justify-between gap-2.5 bg-white/15 backdrop-blur-xs border border-white/25 rounded-xl p-2.5">
-          {/* 입력 숫자 슬롯 */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="relative z-10 flex items-center justify-between gap-2 bg-white/15 backdrop-blur-xs border border-white/25 rounded-xl p-2 sm:p-2.5">
+          {/* 입력 슬롯 */}
+          <div className={`flex items-center ${isFiveDigits ? 'gap-1 sm:gap-1.5' : 'gap-1.5 sm:gap-2'}`}>
             {Array.from({ length: digits }).map((_, idx) => {
               const val = status === 'playing' ? currentInput[idx] : secret[idx];
               const isCurrentTarget =
                 status === 'playing' && idx === currentInput.length;
               const isRevealedEnd = status !== 'playing';
+              const sizeClass = isFiveDigits
+                ? 'w-9 h-11 sm:w-11 sm:h-13 text-lg sm:text-2xl'
+                : 'w-11 h-13 sm:w-13 sm:h-14 text-2xl sm:text-[26px]';
 
               return (
                 <button
@@ -543,7 +575,7 @@ export default function NumberBaseballGame() {
                     }
                   }}
                   disabled={status !== 'playing' || val === undefined}
-                  className={`w-11 h-13 sm:w-13 sm:h-14 rounded-xl flex items-center justify-center text-2xl sm:text-[26px] font-black tabular-nums transition-all duration-150 ${
+                  className={`${sizeClass} rounded-xl flex items-center justify-center font-black tabular-nums transition-all duration-150 ${
                     isRevealedEnd
                       ? status === 'won'
                         ? 'bg-amber-300 text-slate-900 border-2 border-amber-200 shadow-sm'
@@ -554,7 +586,7 @@ export default function NumberBaseballGame() {
                       ? 'bg-white/90 text-emerald-700 border-2 border-amber-300 ring-2 ring-amber-200/60'
                       : 'bg-white/25 text-white/60 border border-white/30'
                   }`}
-                  aria-label={`${idx + 1}번째 숫자 슬롯`}
+                  aria-label={`${idx + 1}번째 암호 슬롯`}
                 >
                   {val ?? (isCurrentTarget ? '_' : '')}
                 </button>
@@ -563,17 +595,16 @@ export default function NumberBaseballGame() {
           </div>
 
           {/* 우측 BSO 카운트 보드 */}
-          <div className="flex flex-col gap-1 bg-emerald-950/60 border border-white/15 rounded-lg px-2.5 py-1.5 shrink-0">
-            {/* S 램프 */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-black text-emerald-300 w-3">S</span>
-              <div className="flex items-center gap-1">
+          <div className="flex flex-col gap-1 bg-emerald-950/60 border border-white/15 rounded-lg px-2 py-1.5 shrink-0">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-black text-emerald-300 w-2.5">S</span>
+              <div className="flex items-center gap-0.5 sm:gap-1">
                 {Array.from({ length: digits }).map((_, i) => {
                   const lit = latestAttempt ? i < latestAttempt.strikes : false;
                   return (
                     <span
                       key={i}
-                      className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                      className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-colors ${
                         lit ? 'bg-emerald-400' : 'bg-white/20'
                       }`}
                     />
@@ -581,16 +612,15 @@ export default function NumberBaseballGame() {
                 })}
               </div>
             </div>
-            {/* B 램프 */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-black text-amber-300 w-3">B</span>
-              <div className="flex items-center gap-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-black text-amber-300 w-2.5">B</span>
+              <div className="flex items-center gap-0.5 sm:gap-1">
                 {Array.from({ length: digits }).map((_, i) => {
                   const lit = latestAttempt ? i < latestAttempt.balls : false;
                   return (
                     <span
                       key={i}
-                      className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                      className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-colors ${
                         lit ? 'bg-amber-300' : 'bg-white/20'
                       }`}
                     />
@@ -598,12 +628,11 @@ export default function NumberBaseballGame() {
                 })}
               </div>
             </div>
-            {/* O 램프 */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-black text-rose-200 w-3">O</span>
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-black text-rose-200 w-2.5">O</span>
               <div className="flex items-center gap-1">
                 <span
-                  className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                  className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-colors ${
                     latestAttempt?.isOut ? 'bg-rose-400' : 'bg-white/20'
                   }`}
                 />
@@ -650,7 +679,7 @@ export default function NumberBaseballGame() {
         <div className="mb-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
             <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            오늘의 {digits}자리 기록 ({dateKey}):{' '}
+            오늘의 {cfg.shortLabel} 기록 ({dateKey}):{' '}
             {dailySavedRecord.won
               ? `${dailySavedRecord.attemptsCount}회 성공`
               : '도전 실패'}
@@ -667,17 +696,17 @@ export default function NumberBaseballGame() {
         </div>
       )}
 
-      {/* 3. 시도 기록 리스트 (회차 | 입력 숫자 | 판정 결과) */}
+      {/* 3. 시도 기록 리스트 */}
       <div className="mb-2.5 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="grid grid-cols-[54px_1fr_auto] items-center px-3 py-1.5 bg-slate-50 border-b border-slate-200/70 text-[11px] font-extrabold text-slate-500">
+        <div className="grid grid-cols-[50px_1fr_auto] items-center px-3 py-1.5 bg-slate-50 border-b border-slate-200/70 text-[11px] font-extrabold text-slate-500">
           <span>회차</span>
-          <span>입력한 숫자</span>
+          <span>입력한 암호</span>
           <span className="text-right">판정 결과</span>
         </div>
 
         <div
           ref={historyScrollRef}
-          className="h-[148px] sm:h-[180px] overflow-y-auto divide-y divide-slate-100 scroll-smooth"
+          className="h-[144px] sm:h-[172px] overflow-y-auto divide-y divide-slate-100 scroll-smooth"
         >
           {history.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-4 text-slate-400">
@@ -695,7 +724,7 @@ export default function NumberBaseballGame() {
               return (
                 <div
                   key={item.round}
-                  className={`grid grid-cols-[54px_1fr_auto] items-center px-3 py-1.5 sm:py-2 transition-colors ${
+                  className={`grid grid-cols-[50px_1fr_auto] items-center px-3 py-1.5 sm:py-2 transition-colors ${
                     isLatest
                       ? 'bg-indigo-50/55 animate-fade-in-up'
                       : item.round % 2 === 0
@@ -707,13 +736,16 @@ export default function NumberBaseballGame() {
                     {item.round}회
                   </span>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className={`flex items-center ${isFiveDigits ? 'gap-1' : 'gap-1.5'}`}>
                     {item.guess.split('').map((ch, i) => {
                       const memo = memoMap[ch];
+                      const chipSize = isFiveDigits
+                        ? 'w-6 h-7 sm:w-7 sm:h-8 text-xs sm:text-sm'
+                        : 'w-7 h-7 sm:w-8 sm:h-8 text-sm sm:text-base';
                       return (
                         <span
                           key={i}
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg font-black text-sm sm:text-base flex items-center justify-center tabular-nums border ${
+                          className={`${chipSize} rounded-lg font-black flex items-center justify-center tabular-nums border ${
                             memo === 'candidate'
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                               : memo === 'excluded'
@@ -735,12 +767,12 @@ export default function NumberBaseballGame() {
                     ) : (
                       <>
                         {item.strikes > 0 && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-black tabular-nums">
+                          <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-black tabular-nums">
                             {item.strikes}S
                           </span>
                         )}
                         {item.balls > 0 && (
-                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-300 text-xs font-black tabular-nums">
+                          <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-300 text-xs font-black tabular-nums">
                             {item.balls}B
                           </span>
                         )}
@@ -754,7 +786,7 @@ export default function NumberBaseballGame() {
         </div>
       </div>
 
-      {/* 4. 추리 메모 바 (0~9 숫자 칩) */}
+      {/* 4. 추리 메모 바 (0~9 또는 0~9 + A~F) */}
       <div className="mb-2 px-2.5 py-2 rounded-2xl bg-slate-100/90 border border-slate-200">
         <div className="flex items-center justify-between mb-1.5 gap-2">
           <div className="flex items-center gap-2 text-[11px] font-extrabold text-slate-600">
@@ -778,31 +810,31 @@ export default function NumberBaseballGame() {
           </button>
         </div>
 
-        <div className="grid grid-cols-10 gap-1">
-          {MEMO_DIGITS.map((d) => {
-            const state = memoMap[d] ?? 'default';
+        <div className={`grid gap-1 ${cfg.isHex ? 'grid-cols-8' : 'grid-cols-10'}`}>
+          {symbols.map((sym) => {
+            const state = memoMap[sym] ?? 'default';
             return (
               <button
-                key={d}
+                key={sym}
                 type="button"
-                onClick={() => handleToggleMemo(d)}
-                className={`h-8 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer tabular-nums border ${
+                onClick={() => handleToggleMemo(sym)}
+                className={`h-7 sm:h-8 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer tabular-nums border ${
                   state === 'excluded'
                     ? 'bg-slate-200/70 border-slate-300/60 text-slate-400 line-through opacity-55'
                     : state === 'candidate'
                     ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs ring-2 ring-emerald-200'
                     : 'bg-white border-slate-200 border-b-2 text-slate-700 hover:border-slate-300'
                 }`}
-                aria-label={`메모 숫자 ${d}`}
+                aria-label={`메모 ${sym}`}
               >
-                {d}
+                {sym}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 5. 하단 전용 입체 숫자 키패드 (또는 종료 후 액션 바) */}
+      {/* 5. 하단 전용 입체 키패드 */}
       {status === 'playing' ? (
         <div className="space-y-1.5">
           {[KEYPAD_ROW_1, KEYPAD_ROW_2].map((row, rowIdx) => (
@@ -810,13 +842,14 @@ export default function NumberBaseballGame() {
               {row.map((d) => {
                 const used = currentInput.includes(d);
                 const memo = memoMap[d] ?? 'default';
+                const keyH = cfg.isHex ? 'h-10 sm:h-11' : 'h-11 sm:h-12';
                 return (
                   <button
                     key={d}
                     type="button"
                     disabled={used}
-                    onClick={() => handleDigitPress(d)}
-                    className={`relative h-11 sm:h-12 rounded-xl text-base sm:text-lg font-black transition-all tabular-nums border-2 ${
+                    onClick={() => handleSymbolPress(d)}
+                    className={`relative ${keyH} rounded-xl text-base sm:text-lg font-black transition-all tabular-nums border-2 ${
                       used
                         ? 'bg-slate-100 border-slate-200/60 text-slate-300 cursor-not-allowed'
                         : memo === 'excluded'
@@ -836,6 +869,38 @@ export default function NumberBaseballGame() {
             </div>
           ))}
 
+          {/* 해커 모드 전용 A~F 알파벳 행 */}
+          {cfg.isHex && (
+            <div className="grid grid-cols-6 gap-1.5">
+              {KEYPAD_ROW_HEX.map((ch) => {
+                const used = currentInput.includes(ch);
+                const memo = memoMap[ch] ?? 'default';
+                return (
+                  <button
+                    key={ch}
+                    type="button"
+                    disabled={used}
+                    onClick={() => handleSymbolPress(ch)}
+                    className={`relative h-10 sm:h-11 rounded-xl text-sm sm:text-base font-black transition-all border-2 ${
+                      used
+                        ? 'bg-slate-100 border-slate-200/60 text-slate-300 cursor-not-allowed'
+                        : memo === 'excluded'
+                        ? 'bg-slate-50 border-slate-200 border-b-[3px] text-slate-400 hover:bg-slate-100 active:translate-y-[1px] active:border-b-2 cursor-pointer'
+                        : memo === 'candidate'
+                        ? 'bg-emerald-50 border-emerald-400 border-b-[3px] text-emerald-800 hover:bg-emerald-100 active:translate-y-[1px] active:border-b-2 shadow-2xs cursor-pointer'
+                        : 'bg-amber-50/70 border-amber-200 border-b-[3px] text-amber-900 hover:border-amber-400 hover:bg-amber-100/70 active:translate-y-[1px] active:border-b-2 shadow-2xs cursor-pointer'
+                    }`}
+                  >
+                    {ch}
+                    {!used && memo === 'candidate' && (
+                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-1.5 pt-0.5">
             <button
               type="button"
@@ -852,7 +917,7 @@ export default function NumberBaseballGame() {
               onClick={handleSubmit}
               className={`h-11 sm:h-12 rounded-xl font-extrabold text-sm flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer ${
                 currentInput.length === digits
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 border border-emerald-600 border-b-[3px] text-white shadow-md shadow-emerald-200'
+                  ? 'bg-gradient-to-r from-emerald-600 to-green-600 hover:opacity-95 border border-emerald-700 border-b-[3px] text-white shadow-md shadow-emerald-200'
                   : 'bg-slate-800 hover:bg-slate-900 border border-slate-900 border-b-[3px] text-white/90'
               }`}
             >
@@ -912,8 +977,18 @@ export default function NumberBaseballGame() {
             </div>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-              0부터 9까지 <strong>서로 다른 숫자 {digits}개</strong>로 이루어진 비밀 암호를
-              힌트만으로 추리해 맞혀보세요! (예: 정답이 <strong className="text-slate-900">123</strong>일 때)
+              {cfg.isHex ? (
+                <>
+                  <strong>0~9와 알파벳 A~F(총 16개)</strong> 중{' '}
+                  <strong>서로 다른 4자리</strong> 비밀 암호를 추리해 맞혀보세요!
+                </>
+              ) : (
+                <>
+                  0부터 9까지 <strong>서로 다른 숫자 {digits}개</strong>로 이루어진 비밀
+                  암호를 힌트만으로 추리해 맞혀보세요!
+                </>
+              )}{' '}
+              (예: 정답이 <strong className="text-slate-900">123</strong>일 때)
             </p>
 
             <div className="space-y-2.5 mb-4">
@@ -922,7 +997,7 @@ export default function NumberBaseballGame() {
                   1S
                 </span>
                 <div className="text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-emerald-800">스트라이크 (S)</strong>: 숫자와{' '}
+                  <strong className="text-emerald-800">스트라이크 (S)</strong>: 문자와{' '}
                   <strong>자리 위치</strong>가 모두 정확히 일치!
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     예) <strong>1</strong>56 입력 → &apos;1&apos; 위치까지 일치 (1S)
@@ -935,7 +1010,7 @@ export default function NumberBaseballGame() {
                   1B
                 </span>
                 <div className="text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-amber-800">볼 (B)</strong>: 숫자는 포함되지만{' '}
+                  <strong className="text-amber-800">볼 (B)</strong>: 정답에 포함되지만{' '}
                   <strong>자리는 다름</strong>!
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     예) <strong>3</strong>45 입력 → &apos;3&apos;은 있지만 자리가 다름 (1B)
@@ -948,17 +1023,17 @@ export default function NumberBaseballGame() {
                   OUT
                 </span>
                 <div className="text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-slate-800">아웃 (OUT)</strong>: 입력한 숫자가 정답에{' '}
+                  <strong className="text-slate-800">아웃 (OUT)</strong>: 입력한 문자가 정답에{' '}
                   <strong>하나도 없음</strong>!
                   <div className="text-[11px] text-slate-500 mt-0.5">
-                    예) 789 입력 → 세 숫자 모두 제외 가능!
+                    예) 789 입력 → 세 문자 모두 제외 가능!
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="p-2.5 rounded-xl bg-indigo-50/70 text-[11px] text-indigo-800 font-medium leading-relaxed mb-4">
-              <strong>팁:</strong> 키패드 위 <strong>추리 메모 바(0~9)</strong>를 눌러
+              <strong>팁:</strong> 키패드 위 <strong>추리 메모 바</strong>를 눌러
               제외된 숫자를 지우거나 유력한 후보를 표시해보세요!
             </div>
 
@@ -1018,16 +1093,18 @@ export default function NumberBaseballGame() {
               {rankInfo.description}
             </p>
 
-            {/* 정답 숫자 공개 */}
+            {/* 정답 공개 */}
             <div className="bg-emerald-50 rounded-2xl border border-emerald-200 p-3.5 mb-4">
               <div className="text-[11px] font-bold text-emerald-700 mb-2">
-                정답 암호 ({DIFFICULTY_CONFIG[digits].label})
+                정답 암호 ({cfg.label})
               </div>
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2">
                 {secret.split('').map((ch, idx) => (
                   <span
                     key={idx}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl font-black shadow-xs ${
+                    className={`${
+                      isFiveDigits ? 'w-10 h-10 text-lg' : 'w-11 h-11 text-xl'
+                    } rounded-xl flex items-center justify-center font-black shadow-xs ${
                       status === 'won'
                         ? 'bg-emerald-600 text-white'
                         : 'bg-slate-700 text-white'

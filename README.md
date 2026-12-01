@@ -101,6 +101,11 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 30 (2026-12-01) — '숫자 야구' 5자리(어려움) 및 해커 모드(0~9 + A~F) 난이도 확장
+- `src/tests/number-baseball/baseballEngine.ts`, `NumberBaseballGame.tsx`, `SEOContent.tsx`:
+  - **4단 난이도 체계 확장**: `3자리 쉬움(9회)` · `4자리 보통(10회)`에 더해 **`5자리 어려움(0~9, 12회)`** 및 **`해커 모드(0~9 + 알파벳 A~F 16종 중 4자리, 13회)`** 추가
+  - 5자리 전용 반응형 슬롯/기록 칩 축소 레이아웃, 해커 모드 전용 `A~F` 키패드 행 및 16칸(8×2) 추리 메모 바, 데스크톱 키보드 `A~F` 입력 지원, 난이도별 두뇌 등급 기준 보정 적용
+
 ### Chapter 29 (2026-12-01) — '숫자 야구' 3D 입체 음영 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 전면 교체
 - `src/tests/number-baseball/BaseballArtwork.tsx` 신설:
   - 단순 선화 스타일을 폐기하고, 3D 구형 입체 음영·가죽 솔기 홈·베지어 곡선 기반 V자 쉐브론 겹실밥(`ProBaseballSVG`) 및 원통형 광택·나뭇결·그립 테이프가 적용된 메이플 배트(`ProBatAndBallSVG`, `ProSingleBatSVG`) 고품질 벡터 일러스트 구축

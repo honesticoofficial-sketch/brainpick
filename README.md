@@ -65,6 +65,9 @@ src/
         ├── lifeEngine.ts
         ├── RandomLifeGame.tsx
         └── SEOContent.tsx
+    └── color-sense/            # 7번 테스트: 절대 색감 테스트 (30초 시각 감각 테스트)
+        ├── ColorSenseGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -80,6 +83,13 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 15 (2026-12-01) — 7호 게임 '절대 색감 테스트(color-sense)' 추가
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`:
+  - `color-sense` 등록 (`sense` 카테고리 첫 테스트, `eye` 아이콘, `isNew: true`), 16:10 미리보기 및 상세 라우트 연결
+- `src/tests/color-sense/`:
+  - `ColorSenseGame.tsx`: 30초 제한 시간 내 2×2 → 최대 8×8 확장 그리드에서 미세하게 다른 색 타일 1개 찾기, 스테이지별 HSL 명도·채도 차이 점진 축소, 오답 시 2초 차감 패널티, `max-w-md w-full aspect-square` 모바일 오터치 방지 반응형 그리드, 4단계 등급 판정(35+ 인간 스포이드 ~ 15 미만 모니터 밝기 확인 요망), `localStorage` 최고 기록 저장 및 결과 복사/다시 도전 지원
+  - `SEOContent.tsx`: 절대 색감 원리·등급 기준표·실전 팁 SEO 가이드(1,200자+) 작성
 
 ### Chapter 14 (2026-12-01) — 6호 게임 '랜덤 인생 시뮬레이션(random-life)' 추가
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`:

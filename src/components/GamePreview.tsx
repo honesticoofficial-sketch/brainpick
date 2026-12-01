@@ -141,6 +141,24 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'color-sense') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-br from-teal-500 via-emerald-500 to-lime-500 p-2.5 flex items-center justify-center relative overflow-hidden select-none">
+        <div className="bg-white/90 p-1.5 rounded-xl shadow-md grid grid-cols-3 gap-1">
+          {Array.from({ length: 9 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="w-4 h-4 sm:w-5 sm:h-5 rounded-[4px]"
+              style={{
+                backgroundColor: idx === 4 ? '#6ee7b7' : '#10b981',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

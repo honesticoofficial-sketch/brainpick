@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 15 — 7호 게임 '절대 색감 테스트(color-sense)' 추가 (2026-12-01)
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`: `color-sense` 등록 (`sense` 카테고리, `eye`, `isNew: true`)
+- `src/tests/color-sense/ColorSenseGame.tsx`: 30초 타임어택, 2×2~8×8 확장 그리드(`max-w-md w-full aspect-square`), HSL 명도·채도 차이 점진 감소, 오답 시 -2초 패널티, 4단계 등급 판정, `localStorage` 최고 기록 저장, 결과 복사 및 재도전 구현 (Next.js 16 `cacheComponents` 규칙 준수: 초기 렌더 `Math.random()` 미사용)
+- `src/tests/color-sense/SEOContent.tsx`: 1,200자+ 절대 색감 가이드 작성
+- `npx eslint` (0 errors, 0 warnings) 및 `npm run build` (15개 정적 페이지) 통과 확인 완료
+
 ### Chapter 14 — 6호 게임 '랜덤 인생 시뮬레이션(random-life)' 추가 (2026-12-01)
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`: `random-life` 등록 (`personality` 카테고리, `compass`, `isNew: true`)
 - `src/tests/random-life/lifeData.json`: 25개국 출생 국가, 7종 가정환경, 28개 고유 특성, 36개 연령대별 이벤트(선택형·돌발형), 28개 최종 직업·묘비명 JSON 구축

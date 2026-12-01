@@ -18,6 +18,8 @@ import BrainMergeGame from '@/tests/brain-merge/BrainMergeGame';
 import BrainMergeSEO from '@/tests/brain-merge/SEOContent';
 import RandomLifeGame from '@/tests/random-life/RandomLifeGame';
 import RandomLifeSEO from '@/tests/random-life/SEOContent';
+import ColorSenseGame from '@/tests/color-sense/ColorSenseGame';
+import ColorSenseSEO from '@/tests/color-sense/SEOContent';
 
 // ✅ 게임 컴포넌트 레지스트리 — 새 테스트 추가 시 여기에 등록
 const gameComponents: Record<string, React.ComponentType> = {
@@ -27,6 +29,7 @@ const gameComponents: Record<string, React.ComponentType> = {
   connections: ConnectionsGame,
   'brain-merge': BrainMergeGame,
   'random-life': RandomLifeGame,
+  'color-sense': ColorSenseGame,
 };
 
 // ✅ SEO 가이드 콘텐츠 레지스트리
@@ -37,6 +40,7 @@ const seoComponents: Record<string, React.ComponentType> = {
   connections: ConnectionsSEO,
   'brain-merge': BrainMergeSEO,
   'random-life': RandomLifeSEO,
+  'color-sense': ColorSenseSEO,
 };
 
 export async function generateStaticParams() {

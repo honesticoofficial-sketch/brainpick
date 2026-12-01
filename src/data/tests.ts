@@ -75,4 +75,13 @@ export const tests: TestInfo[] = [
     icon: 'compass',
     isNew: true,
   },
+  {
+    id: 'color-sense',
+    slug: 'color-sense',
+    title: '절대 색감 테스트',
+    description: '30초 안에 혼자만 색이 미세하게 다른 타일 1칸을 찾아내는 시각 감각 테스트',
+    category: 'sense',
+    icon: 'eye',
+    isNew: true,
+  },
 ];

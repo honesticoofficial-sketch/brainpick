@@ -80,11 +80,6 @@ src/
         ├── PirateSceneSVG.tsx
         ├── PirateSurvivalGame.tsx
         └── SEOContent.tsx
-    └── number-baseball/        # 9번 테스트: 숫자 야구 (Bulls & Cows)
-        ├── BaseballArtwork.tsx
-        ├── baseballEngine.ts
-        ├── NumberBaseballGame.tsx
-        └── SEOContent.tsx
 ```
 
 ---
@@ -101,37 +96,13 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
-### Chapter 30 (2026-12-01) — '숫자 야구' 5자리(어려움) 및 해커 모드(0~9 + A~F) 난이도 확장
-- `src/tests/number-baseball/baseballEngine.ts`, `NumberBaseballGame.tsx`, `SEOContent.tsx`:
-  - **4단 난이도 체계 확장**: `3자리 쉬움(9회)` · `4자리 보통(10회)`에 더해 **`5자리 어려움(0~9, 12회)`** 및 **`해커 모드(0~9 + 알파벳 A~F 16종 중 4자리, 13회)`** 추가
-  - 5자리 전용 반응형 슬롯/기록 칩 축소 레이아웃, 해커 모드 전용 `A~F` 키패드 행 및 16칸(8×2) 추리 메모 바, 데스크톱 키보드 `A~F` 입력 지원, 난이도별 두뇌 등급 기준 보정 적용
-
-### Chapter 29 (2026-12-01) — '숫자 야구' 3D 입체 음영 야구공·메이플 배트 일러스트(`BaseballArtwork.tsx`) 전면 교체
-- `src/tests/number-baseball/BaseballArtwork.tsx` 신설:
-  - 단순 선화 스타일을 폐기하고, 3D 구형 입체 음영·가죽 솔기 홈·베지어 곡선 기반 V자 쉐브론 겹실밥(`ProBaseballSVG`) 및 원통형 광택·나뭇결·그립 테이프가 적용된 메이플 배트(`ProBatAndBallSVG`, `ProSingleBatSVG`) 고품질 벡터 일러스트 구축
-- `src/components/GamePreview.tsx`, `src/tests/number-baseball/NumberBaseballGame.tsx`:
-  - 메인 카드 미리보기 및 게임 화면(중계 바·빈 이닝 상태·규칙 모달·홈런 결과 모달) 전체를 고품질 3D 야구공·배트 일러스트로 교체
-
-### Chapter 28 (2026-12-01) — '숫자 야구' 밝은 야구장 잔디·하늘 컬러 테마 개편
-- `src/components/GamePreview.tsx`:
-  - 어두운 네온 톤을 제거하고 맑은 하늘·초록 외야 잔디·내야 흙 다이아몬드 아크 위에 나무 배트·야구공·순백색 점수판 카드를 배치해 화사한 스포츠 감성으로 개선
-- `src/tests/number-baseball/NumberBaseballGame.tsx`:
-  - 상단 전광판 및 결과/규칙 모달의 사이버틱한 다크 네온 색감을 **야구장 천연 잔디 그린(`#166534`~`#14532D`) + 순백색 숫자 카드** 팔레트로 전면 교체
-
-### Chapter 27 (2026-12-01) — '숫자 야구' 미리보기 야구공·배트 일러스트 및 스타디움 전광판 UI 전면 고도화
-- `src/components/GamePreview.tsx`:
-  - 야구장 서치라이트·내야 다이아몬드 라인 배경 위에 스윙 궤적이 담긴 나무 야구 배트 + 빨간 실밥 야구공 속도선 벡터 SVG + LED 전광판 카드를 결합해 역동적인 16:10 썸네일 구현
-- `src/tests/number-baseball/NumberBaseballGame.tsx`:
-  - **야구장 전광판 메인 보드**: 딥 네이비 스타디움 전광판 하우징, LED 점등 입력 슬롯, 실시간 S/B/O 카운트 램프, 이닝 진행 트랙 바 및 중계 콜아웃(`PLAY BALL` / `STRIKE` / `BALL` / `OUT` / `HOME RUN`) 적용
-  - **작전 메모 & 입체 3D 키패드**: 투구 기록 내 제외·후보 상태 연동 표시, 범례가 추가된 0~9 작전 메모 바, `border-b-[3px]` 입체 오락실 숫자 키패드, 야구공·교차 배트 커스텀 엠블럼 SVG 적용
-
-### Chapter 26 (2026-12-01) — 9호 게임 '숫자 야구 (Bulls & Cows)' 추가
-- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
-  - `number-baseball` 테스트 등록 (`brain` 카테고리, `hash` SVG 아이콘, `isNew: true`), 메인 카드 16:10 미리보기 및 상세 라우트 연결
-- `src/tests/number-baseball/`:
-  - `baseballEngine.ts`: `YYYY-MM-DD` 시드 기반 '오늘의 암호(데일리)' 및 랜덤 '무한 모드' 정답 생성, S/B/OUT 판정, `localStorage` 데일리 기록 저장, 두뇌 등급(`천재 해커`·`예리한 명탐정`·`끈기의 승부사`) 및 스포일러 방지 `🟢🟡⚪` 결과 공유 텍스트 생성
-  - `NumberBaseballGame.tsx`: 모바일 우선 노스크롤 레이아웃, 데일리/무한 모드 탭, 3자리(9회)/4자리(10회) 난이도 토글, `?` 10초 규칙 모달, 상단 입력 슬롯, 자동 스크롤 시도 기록 리스트(초록 S/노랑·주황 B/회색 OUT 배지), 0~9 추리 메모 바(제외/후보 표시), OS 키보드 차단 전용 키패드(중복 숫자 비활성화), 결과 모달 및 `"복사되었습니다"` 토스트 구현
-  - `SEOContent.tsx`: 숫자 야구 규칙·경우의 수·두뇌 등급표·필승 전략 SEO 가이드(1,200자+) 작성
+### Chapter 26 (2026-12-01) — '해적으로 살아남기' 사건 본문 2줄 핵심 압축·선택지 1줄 메타 정리·역사 노트 최하단 재배치
+- `eaEvents.json`, `worldEvents.json`, `bossEvents.json`:
+  - **50종 전체 본문 2줄 드라마 리라이팅**: 선택지 스포일러("벽돌 글")를 전부 걷어내고 `[현장 상황 1문장]\n\n[핵심 갈등 1문장]` 구조로 전면 재작성 (`whitespace-pre-line` 줄바꿈 분리)
+  - **200개 선택지 문구 압축**: 전 선택지 행동 문구를 ~22자 안팎(최대 27자)의 직관적인 한 줄 행동으로 압축
+- `src/tests/pirate-survival/pirateData.ts`, `PirateSurvivalGame.tsx`:
+  - **선택지 배지 공해 제거 & 1줄 메타 통합**: 긴 빨간 `위기: ... · 즉사위험` 알약 배지를 삭제하고, 좌측 단일 위험도 배지(`낮음` / `보통` / `높음` / `즉사 위험` 1개, 중복 표기 제거) + 우측 깔끔한 에메랄드 텍스트(`핵심 보상: ...`) + 잠금 조건(`[🔒 ... 필요]`) 1줄로 정리
+  - **역사 기록 노트 최하단 이동**: `[제목 → 2줄 상황 → 선택지]` 플레이 동선 방해를 없애기 위해 `[역사 기록 노트]`를 카드 최하단(`bg-slate-800/40`, `text-xs text-slate-400`)으로 재배치
 
 ### Chapter 25 (2026-12-01) — '해적으로 살아남기' 50종 본문·선택지 맥락 연결, 역사 노트 75자 압축, 해역 위기 보정 툴팁 & 비수익 스탯 정합성 개편
 - `eaEvents.json`, `worldEvents.json`, `bossEvents.json`:

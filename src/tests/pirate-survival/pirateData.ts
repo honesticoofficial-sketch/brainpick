@@ -770,7 +770,7 @@ export function checkChoiceRequirement(
   if (!req) return { met: true };
   const val = stats[req.stat];
   if (val >= req.min) return { met: true };
-  return { met: false, lockLabel: `잠금 · ${req.label}` };
+  return { met: false, lockLabel: req.label };
 }
 
 export function calculateChoiceChance(
@@ -920,9 +920,11 @@ export function rollChoiceOutcome(
   };
 }
 
+export type ChoiceRiskBadge = '낮음' | '보통' | '높음' | '즉사 위험';
+
 export interface ChoiceStatPreview {
-  successText: string;
-  riskText: string;
+  riskLabel: ChoiceRiskBadge;
+  rewardText: string;
   hasInstantDeath: boolean;
 }
 
@@ -940,25 +942,33 @@ const PREVIEW_STAT_FIELDS: Array<{
 export function getChoiceStatPreview(choice: PirateChoice): ChoiceStatPreview {
   const successEff = choice.outcomes.success.effects;
   const greatEff = choice.outcomes.great_success.effects;
-  const damageEff = choice.outcomes.heavy_damage.effects;
 
-  const successArrows = PREVIEW_STAT_FIELDS
+  const positiveArrows = PREVIEW_STAT_FIELDS
     .filter(({ key }) => successEff[key] > 0 || greatEff[key] > 0)
     .map(({ label }) => `${label}↑`);
 
-  const riskArrows = PREVIEW_STAT_FIELDS
-    .filter(({ key }) => damageEff[key] < 0)
-    .map(({ label }) => `${label}↓`);
+  const coreArrows =
+    positiveArrows.filter((a) => !a.startsWith('악명')).length > 0
+      ? positiveArrows.filter((a) => !a.startsWith('악명')).slice(0, 3)
+      : positiveArrows.slice(0, 3);
 
   const isDeadlyRisk = /높음|극한|보스/.test(choice.riskLevel);
   const hasInstantDeath =
     isDeadlyRisk && Boolean(choice.outcomes.instant_death?.deathReason);
-  const successText =
-    successArrows.length > 0 ? `성공: ${successArrows.join(' ')}` : '성공: 안전통과';
-  const riskCore = riskArrows.length > 0 ? `위기: ${riskArrows.join(' ')}` : '위기: 피해경미';
-  const riskText = hasInstantDeath ? `${riskCore} · 즉사위험` : riskCore;
 
-  return { successText, riskText, hasInstantDeath };
+  let riskLabel: ChoiceRiskBadge = '낮음';
+  if (/극한|즉사/.test(choice.riskLevel) || (choice.riskLevel.includes('보스전') && choice.riskLevel.includes('권장'))) {
+    riskLabel = '즉사 위험';
+  } else if (/높음|보스/.test(choice.riskLevel)) {
+    riskLabel = '높음';
+  } else if (/보통/.test(choice.riskLevel)) {
+    riskLabel = '보통';
+  }
+
+  const rewardText =
+    coreArrows.length > 0 ? `핵심 보상: ${coreArrows.join(' ')}` : '핵심 보상: 안전 통과';
+
+  return { riskLabel, rewardText, hasInstantDeath };
 }
 
 export interface DeathSceneMeta {

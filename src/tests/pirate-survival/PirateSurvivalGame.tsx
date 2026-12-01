@@ -65,6 +65,7 @@ import {
   type HiddenMissionId,
   type HiddenMissionSpec,
   type PirateEncyclopediaData,
+  type ChoiceRiskBadge,
 } from './pirateData';
 
 type Phase = 'idle' | 'rolling' | 'ready' | 'playing' | 'ending';
@@ -83,13 +84,16 @@ const TIER_STYLES: Record<OutcomeTier, string> = {
   instant_death: 'bg-rose-600 text-white',
 };
 
-function getRiskBadgeClass(risk: string): string {
-  if (risk.includes('보스')) {
-    return 'bg-gradient-to-r from-rose-600 to-amber-600 text-white border border-amber-300/60';
+function getRiskBadgeClass(riskLabel: ChoiceRiskBadge): string {
+  if (riskLabel === '즉사 위험') {
+    return 'bg-rose-600 text-white shadow-xs';
   }
-  if (risk.includes('극한')) return 'bg-rose-600 text-white';
-  if (risk.includes('높음')) return 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
-  if (risk.includes('보통')) return 'bg-sky-500/20 text-sky-300 border border-sky-500/30';
+  if (riskLabel === '높음') {
+    return 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+  }
+  if (riskLabel === '보통') {
+    return 'bg-sky-500/20 text-sky-300 border border-sky-500/30';
+  }
   return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
 }
 
@@ -1656,23 +1660,12 @@ export default function PirateSurvivalGame() {
                     </div>
                   )}
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-[#FFFFFF] leading-snug mb-1.5">
+                <h3 className="text-base sm:text-lg font-black text-[#FFFFFF] leading-snug mb-2">
                   {currentEvent.title}
                 </h3>
-                <p className="text-[14px] lg:text-[14.5px] text-[#F1F5F9] leading-relaxed">
+                <p className="text-[14px] lg:text-[14.5px] text-[#F1F5F9] leading-relaxed whitespace-pre-line">
                   {currentEvent.description}
                 </p>
-              </div>
-
-              {/* 깊이 있는 역사 기록 노트 박스 */}
-              <div className="bg-[#1E293B] border border-amber-400/35 rounded-xl p-2.5 text-xs text-amber-100 leading-relaxed flex items-start gap-2">
-                <BookOpen className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-extrabold text-amber-300 mr-1.5">
-                    [역사 기록 노트]
-                  </span>
-                  <span>{currentEvent.historyNote}</span>
-                </div>
               </div>
 
               {/* 0.6초 나침반/주사위 회전 긴장 연출 */}
@@ -1688,9 +1681,9 @@ export default function PirateSurvivalGame() {
                 </div>
               )}
 
-              {/* 선택지 버튼 (3~4 전략 + 조건부 잠금 + 스탯 미리보기) */}
+              {/* 선택지 버튼 (군더더기 없는 1줄 행동 + 1줄 메타 정보) */}
               {!isRollingDice && !outcome && (
-                <div className="space-y-1.5 pt-0.5">
+                <div className="space-y-2 pt-0.5">
                   {currentEvent.choices.map((c, idx) => {
                     const preview = getChoiceStatPreview(c);
                     const reqCheck = checkChoiceRequirement(c, {
@@ -1705,36 +1698,36 @@ export default function PirateSurvivalGame() {
                         type="button"
                         disabled={!reqCheck.met}
                         onClick={() => handleChoose(idx)}
-                        className={`w-full text-left px-3 py-2 lg:py-2.5 rounded-xl border transition-all flex flex-col gap-1 ${
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
                           reqCheck.met
                             ? 'border-slate-600 bg-[#1E293B] hover:bg-slate-700/90 hover:border-amber-400/70 active:scale-[0.99] cursor-pointer'
                             : 'border-slate-800 bg-[#0F172A] opacity-60 cursor-not-allowed'
                         }`}
                       >
-                        <span className="text-[13px] lg:text-[13.5px] font-bold text-[#F1F5F9] leading-snug">
+                        <span className="text-[13.5px] font-bold text-[#F1F5F9] leading-snug">
                           {c.text}
                         </span>
 
-                        <div className="flex items-center flex-wrap gap-1.5">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getRiskBadgeClass(
-                              c.riskLevel
-                            )}`}
-                          >
-                            위험도: {c.riskLevel}
-                          </span>
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10.5px] font-extrabold shrink-0 ${getRiskBadgeClass(
+                                preview.riskLabel
+                              )}`}
+                            >
+                              {preview.riskLabel}
+                            </span>
+                            <span className="font-semibold text-emerald-400 truncate">
+                              {preview.rewardText}
+                            </span>
+                          </div>
+
                           {!reqCheck.met && reqCheck.lockLabel && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0">
-                              <Lock className="w-3 h-3" />
-                              {reqCheck.lockLabel}
+                            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-300 shrink-0">
+                              <Lock className="w-3 h-3 shrink-0" />
+                              <span>[{reqCheck.lockLabel}]</span>
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
-                            {preview.successText}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">
-                            {preview.riskText}
-                          </span>
                         </div>
                       </button>
                     );
@@ -1831,6 +1824,17 @@ export default function PirateSurvivalGame() {
                   </div>
                 </div>
               )}
+
+              {/* 역사 기록 노트 (최하단 배치 · 플레이 동선 방해 제거) */}
+              <div className="bg-slate-800/40 rounded-xl px-3 py-2 text-xs text-slate-400 leading-relaxed flex items-start gap-2">
+                <BookOpen className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                <p className="min-w-0">
+                  <span className="font-bold text-slate-300 mr-1.5">
+                    [역사 기록 노트]
+                  </span>
+                  <span>{currentEvent.historyNote}</span>
+                </p>
+              </div>
             </div>
 
             {/* 항해 연대기 요약 */}

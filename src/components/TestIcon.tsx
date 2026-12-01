@@ -15,6 +15,7 @@ import {
   Layers,
   LayoutGrid,
   Cpu,
+  Anchor,
 } from 'lucide-react';
 
 export type IconName =
@@ -33,7 +34,8 @@ export type IconName =
   | 'eye'
   | 'layers'
   | 'grid'
-  | 'cpu';
+  | 'cpu'
+  | 'anchor';
 
 const iconMap = {
   brain: Brain,
@@ -52,6 +54,7 @@ const iconMap = {
   layers: Layers,
   grid: LayoutGrid,
   cpu: Cpu,
+  anchor: Anchor,
 };
 
 export default function TestIcon({

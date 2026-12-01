@@ -1,0 +1,877 @@
+[
+  {
+    "id": "car_1715_treasure_fleet",
+    "era": "1715년 (카리브해 황금시대)",
+    "region": "카리브해 · 플로리다 해안",
+    "title": "1715년 스페인 보물선단 난파선 인양",
+    "historyNote": "1715년 7월 허리케인으로 스페인 은화 보물선단 11척이 플로리다 해안에 침몰하자, 나소의 해적들이 몰려들어 막대한 금은보화를 건져 올렸습니다.",
+    "sceneType": "shipwreck",
+    "description": "거대한 허리케인이 지나간 플로리다 해안에 스페인 보물선단 잔해가 널려 있다. 수면 아래 은화 상자가 반짝이지만, 스페인 인양 경비선과 경쟁 해적선도 몰려들고 있다.",
+    "choices": [
+      {
+        "text": "잠수부들을 투입해 수심 깊은 주력 갤리온 금고를 인양한다",
+        "riskLevel": "높음",
+        "baseChance": 48,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "스페인 왕실 인장이 찍힌 금괴와 은화 상자 12개를 통째로 건져 올렸다!", "effects": { "gold": 280, "hull": -10, "loyalty": 20, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "은화 자루 몇 개를 낚아채 경비선 도착 전에 이탈했다.", "effects": { "gold": 140, "hull": -10, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "거친 조류와 스페인 기병대의 사격에 밀려 빈손으로 후퇴했다.", "effects": { "gold": -20, "hull": -25, "loyalty": -12, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "암초에 선체가 걸린 사이 스페인 경비선에게 집중 포화를 맞았다.", "effects": { "gold": -90, "hull": -45, "loyalty": -25, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "이미 인양한 다른 해적의 소형 슬루프선을 매복 기습한다",
+        "riskLevel": "보통",
+        "baseChance": 58,
+        "statBonus": { "stat": "infamy", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "수고는 남이 하고 보물은 우리가 챙겼다! 금화 주머니를 싹쓸이했다.", "effects": { "gold": 210, "hull": -10, "loyalty": 15, "infamy": 30, "ageDelta": 1 } },
+          "success": { "text": "짧은 교전 끝에 금화 일부를 전리품으로 챙겼다.", "effects": { "gold": 110, "hull": -15, "loyalty": 8, "infamy": 18, "ageDelta": 1 } },
+          "fail": { "text": "상대 해적선의 반격이 매서워 탄약만 소모하고 물러났다.", "effects": { "gold": -25, "hull": -20, "loyalty": -8, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "역포위를 당해 보물 대신 우리 선창의 은화를 빼앗겼다.", "effects": { "gold": -110, "hull": -35, "loyalty": -20, "infamy": -5, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "car_1717_blackbeard",
+    "era": "1717년 (카리브해 황금시대)",
+    "region": "카리브해 · 나소 앞바다",
+    "title": "검은수염 에드워드 티치와의 위험한 동맹",
+    "historyNote": "수염에 화약 심지를 매달고 불을 붙여 공포의 상징이 된 에드워드 티치(검은수염)는 나소 해적 공화국의 가장 악명 높은 두목이었습니다.",
+    "sceneType": "tavern",
+    "description": "앤 여왕의 복수호를 이끄는 거구의 해적 검은수염이 나소 선술집에서 럼주 잔을 부딪치며 대형 노예무역선 합동 나포 작전을 제안했다. 하지만 그는 동료를 배신하기로도 악명 높다.",
+    "choices": [
+      {
+        "text": "검은수염과 손을 잡고 합동 나포 작전에 나선다",
+        "riskLevel": "높음",
+        "baseChance": 50,
+        "statBonus": { "stat": "infamy", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "검은수염의 공포 덕분에 상선이 총 한 발 안 쏘고 항복했다. 엄청난 배당금을 챙겼다!", "effects": { "gold": 240, "hull": 0, "loyalty": 15, "infamy": 35, "ageDelta": 2 } },
+          "success": { "text": "검은수염이 몫을 조금 더 가져갔지만 두둑한 은화를 나눴다.", "effects": { "gold": 120, "hull": -10, "loyalty": 5, "infamy": 20, "ageDelta": 1 } },
+          "fail": { "text": "작전 직후 검은수염이 보물을 독식하고 밤사이 닻을 올려 사라졌다.", "effects": { "gold": -40, "hull": -15, "loyalty": -18, "infamy": 15, "ageDelta": 1 } },
+          "critical_fail": { "text": "총알받이로 선봉에 세워져 배만 부서지고 전리품은 한 푼도 못 받았다.", "effects": { "gold": -90, "hull": -45, "loyalty": -25, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "그의 야욕을 경계하며 술값만 내고 단독 항해로 빠진다",
+        "riskLevel": "낮음",
+        "baseChance": 76,
+        "statBonus": { "stat": "loyalty", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "독자 항로에서 뜻밖의 스페인 설탕 수송선을 만나 깔끔하게 털었다.", "effects": { "gold": 130, "hull": 0, "loyalty": 12, "infamy": 12, "ageDelta": 1 } },
+          "success": { "text": "검은수염의 함정에 휘말리지 않고 안전하게 선원들을 지켰다.", "effects": { "gold": 40, "hull": 5, "loyalty": 10, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "겁쟁이라는 소문이 돌아 선원들의 사기가 조금 떨어졌다.", "effects": { "gold": 0, "hull": 0, "loyalty": -10, "infamy": -8, "ageDelta": 1 } },
+          "critical_fail": { "text": "자존심이 상한 검은수염 부하들이 출항 직전 우리 배를 습격했다.", "effects": { "gold": -50, "hull": -30, "loyalty": -15, "infamy": 0, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "car_1718_woodes_rogers",
+    "era": "1718년 (카리브해 · 나소)",
+    "region": "카리브해 · 바하마 나소 항구",
+    "title": "우즈 로저스 총독의 왕실 해적 사면령",
+    "historyNote": "1718년 영국 국왕 조지 1세의 사면령을 들고 나소에 부임한 우즈 로저스 총독은 사면을 거부한 해적들을 끝까지 토벌해 해적 황금시대를 종식시켰습니다.",
+    "sceneType": "pardon",
+    "description": "영국 전함 4척을 이끌고 온 우즈 로저스 신임 총독이 붉은 밀랍 인장이 찍힌 왕실 사면령을 선포했다. 기한 내 투항하면 과거의 죄를 묻지 않지만, 거부하면 사략선 추적대의 먹잇감이 된다.",
+    "choices": [
+      {
+        "text": "사면령에 서명하고 영국 사략선·상선 선장으로 전향한다",
+        "riskLevel": "낮음",
+        "baseChance": 78,
+        "statBonus": { "stat": "gold", "weight": 0.1 },
+        "outcomes": {
+          "great_success": { "text": "총독의 신임을 얻어 공식 해적 사냥 면허와 합법 무역권을 동시에 거머쥐었다.", "effects": { "gold": 150, "hull": 15, "loyalty": 10, "infamy": -45, "ageDelta": 2 } },
+          "success": { "text": "현상금 수배 명단에서 이름이 지워지고 안심하고 항구에 정박하게 됐다.", "effects": { "gold": 70, "hull": 10, "loyalty": 5, "infamy": -30, "ageDelta": 2 } },
+          "fail": { "text": "자유로운 해적 삶을 포기할 수 없다며 선원 절반이 배를 떠났다.", "effects": { "gold": 10, "hull": 0, "loyalty": -22, "infamy": -20, "ageDelta": 1 } },
+          "critical_fail": { "text": "총독 보좌관이 뇌물과 재산 몰수를 요구해 전 재산 절반을 뜯겼다.", "effects": { "gold": -140, "hull": -10, "loyalty": -20, "infamy": -15, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "사면령 종이를 불태우고 봉쇄 함대를 뚫고 탈출한다",
+        "riskLevel": "도박수",
+        "baseChance": 38,
+        "statBonus": { "stat": "hull", "weight": 0.3 },
+        "outcomes": {
+          "great_success": { "text": "화공선 연막을 피워 나소 항구를 탈출하며 영국 보급선까지 불태웠다!", "effects": { "gold": 160, "hull": -15, "loyalty": 25, "infamy": 45, "ageDelta": 2 } },
+          "success": { "text": "포격을 피해 밤바다로 미끄러져 나가며 전설적인 탈출극을 썼다.", "effects": { "gold": 40, "hull": -20, "loyalty": 15, "infamy": 30, "ageDelta": 1 } },
+          "fail": { "text": "영국 전함의 측현 사격에 돛이 찢기며 간신히 외해로 도망쳤다.", "effects": { "gold": -50, "hull": -38, "loyalty": -15, "infamy": 20, "ageDelta": 1 } },
+          "critical_fail": { "text": "탈출에 실패해 감옥에 갇혔다가 간수에게 전 재산을 주고 풀려났다.", "effects": { "gold": -180, "hull": -45, "loyalty": -30, "infamy": 10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "car_1720_pirate_code",
+    "era": "1720년 (카리브해 · 토르투가)",
+    "region": "카리브해 · 해적 항구",
+    "title": "해적 규율서(Pirate Code) 전리품 분배 투표",
+    "historyNote": "바솔로뮤 로버츠 등 카리브해 해적들은 선장도 특권 없이 전리품을 공정히 나누고 투표로 결정하는 엄격한 '해적 규율서'를 운영했습니다.",
+    "sceneType": "mutiny",
+    "description": "선원들이 새 해적 규율서(Pirate Code)를 들이밀며 선장의 분배 몫을 줄이고 럼주 배급과 부상 보상금을 늘리자고 투표를 요구한다.",
+    "choices": [
+      {
+        "text": "선원들의 민주적 규율서를 수용하고 공정 분배를 약속한다",
+        "riskLevel": "낮음",
+        "baseChance": 82,
+        "statBonus": { "stat": "loyalty", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "선원들의 절대적 신뢰를 얻어 사기가 하늘을 찌르고 항해 능률이 폭증했다!", "effects": { "gold": -30, "hull": 10, "loyalty": 28, "infamy": 10, "ageDelta": 1 } },
+          "success": { "text": "배당금은 조금 줄었지만 선상 분위기가 한결 화기애애해졌다.", "effects": { "gold": -45, "hull": 5, "loyalty": 15, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "규율을 악용해 게으름 피우는 선원이 늘어 수입이 감소했다.", "effects": { "gold": -60, "hull": -5, "loyalty": 5, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "욕심이 커진 조타수가 더 많은 요구를 하며 다음 항구에서 이탈했다.", "effects": { "gold": -80, "hull": -10, "loyalty": -18, "infamy": 0, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "선장의 절대 권위를 내세워 요구를 묵살한다",
+        "riskLevel": "높음",
+        "baseChance": 42,
+        "statBonus": { "stat": "infamy", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "서슬 퍼런 카리스마에 반항하던 선원들이 꼬리를 내리고 복종했다.", "effects": { "gold": 60, "hull": 0, "loyalty": 5, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "불만 세력을 다음 항구에 내려놓고 몫을 지켰다.", "effects": { "gold": 40, "hull": 0, "loyalty": -10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "한밤중에 선원들이 칼을 빼 들고 창고를 털어 반란을 일으켰다.", "effects": { "gold": -70, "hull": -15, "loyalty": -30, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "선상 반란이 터져 구명정에 태워져 무인도에 버려질 뻔한 끝에 탈출했다.", "effects": { "gold": -140, "hull": -35, "loyalty": -45, "infamy": -10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "car_1721_galleon_raid",
+    "era": "1721년 (카리브해 · 유카탄 해협)",
+    "region": "카리브해 · 쿠바 서쪽 해협",
+    "title": "멕시코 은괴를 실은 베라크루즈 호송선",
+    "historyNote": "스페인 제국이 아메리카 식민지에서 채굴한 은을 카리브해를 거쳐 본국 세비야로 실어 나르던 황금 항로입니다.",
+    "sceneType": "treasure",
+    "description": "안개 사이로 베라크루즈에서 출항한 스페인 대형 은 수송선이 홀로 항해하는 모습이 포착되었다. 갑판 위에는 16문의 중포가 빛나고 있다.",
+    "choices": [
+      {
+        "text": "선미 조타실을 포격해 마비시킨 뒤 단숨에 승선한다",
+        "riskLevel": "높음",
+        "baseChance": 48,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "스페인 선장의 항복을 받아내고 은괴와 에메랄드를 배 가득 실었다!", "effects": { "gold": 290, "hull": -12, "loyalty": 22, "infamy": 35, "ageDelta": 2 } },
+          "success": { "text": "은화 상자 5개를 확보한 뒤 호위함 도착 전 빠져나왔다.", "effects": { "gold": 150, "hull": -18, "loyalty": 10, "infamy": 20, "ageDelta": 1 } },
+          "fail": { "text": "상대의 16문 대포 일제 사격에 선측이 뚫려 후퇴했다.", "effects": { "gold": -30, "hull": -35, "loyalty": -12, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "화약고 근처에 포탄이 떨어져 배가 반파되는 대참사를 겪었다.", "effects": { "gold": -100, "hull": -55, "loyalty": -25, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "가짜 스페인 해군 깃발을 게양해 접근한 뒤 기습한다",
+        "riskLevel": "보통",
+        "baseChance": 60,
+        "statBonus": { "stat": "loyalty", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "상선 선장이 완벽히 속아 넘어간 사이 갑판을 장악해 무혈 입성했다.", "effects": { "gold": 220, "hull": 0, "loyalty": 18, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "근거리 접근에 성공해 금화 몇 상자를 빼앗고 달아났다.", "effects": { "gold": 120, "hull": -8, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "수신호가 틀려 정체가 들통나는 바람에 먼 거리에서 포격전만 벌였다.", "effects": { "gold": -20, "hull": -22, "loyalty": -8, "infamy": 8, "ageDelta": 1 } },
+          "critical_fail": { "text": "사실은 해적 사냥용 위장 군함이었다! 집중 사격을 맞고 도주했다.", "effects": { "gold": -80, "hull": -45, "loyalty": -22, "infamy": 10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sc_1805_chingshih_join",
+    "era": "1805년 (청 가경 10년)",
+    "region": "남중국해 · 주강 하구",
+    "title": "여해적 정일수의 홍기방(紅旗幫) 대함대",
+    "historyNote": "역사상 가장 강력한 해적 함대를 지휘한 전설적 여해적 정일수(정석씨)는 1,800척의 정크선과 7만 명의 해적을 엄격한 법전으로 통솔했습니다.",
+    "sceneType": "eastern_fleet",
+    "description": "수평선을 가득 메운 붉은 깃발의 정크선 대함대가 나타났다. 남중국해의 절대 지배자 정일수의 홍기방 함대다. 그녀의 부관이 당신에게 홍기방 가맹을 권한다.",
+    "choices": [
+      {
+        "text": "홍기방의 엄격한 해적 법전을 따르며 휘하 선단장으로 합류한다",
+        "riskLevel": "낮음",
+        "baseChance": 74,
+        "statBonus": { "stat": "loyalty", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "정일수의 신임을 얻어 홍기방 주력 선단 지휘관으로 막대한 보호세 배당을 받았다.", "effects": { "gold": 190, "hull": 15, "loyalty": 20, "infamy": 25, "ageDelta": 2 } },
+          "success": { "text": "거대한 함대의 비호를 받으며 안정적으로 통행세를 징수했다.", "effects": { "gold": 110, "hull": 10, "loyalty": 10, "infamy": 15, "ageDelta": 2 } },
+          "fail": { "text": "전리품의 80%를 공동 기금에 바쳐야 하는 엄격한 규율에 손익이 맞지 않았다.", "effects": { "gold": -30, "hull": 5, "loyalty": -12, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "법전을 어긴 부하 때문에 연대 책임을 지고 막대한 벌금을 물었다.", "effects": { "gold": -120, "hull": -10, "loyalty": -22, "infamy": 5, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "독립 해적의 자존심을 지키며 외해 항로로 단독 기동한다",
+        "riskLevel": "높음",
+        "baseChance": 42,
+        "statBonus": { "stat": "infamy", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "홍기방의 손길이 닿지 않는 마닐라 항로 스페인 갈레온을 단독으로 털었다!", "effects": { "gold": 270, "hull": -10, "loyalty": 22, "infamy": 35, "ageDelta": 2 } },
+          "success": { "text": "홍기방 순찰선을 피해 소규모 상선들을 나포하며 자유를 누렸다.", "effects": { "gold": 125, "hull": -10, "loyalty": 10, "infamy": 20, "ageDelta": 1 } },
+          "fail": { "text": "홍기방 영역을 침범했다는 이유로 해적 동맹군에게 쫓겨 도망쳤다.", "effects": { "gold": -45, "hull": -30, "loyalty": -12, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "홍기방 주력 정크선 20척에 포위되어 재물을 전부 헌납하고 풀려났다.", "effects": { "gold": -150, "hull": -45, "loyalty": -25, "infamy": -5, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sc_1810_qing_amnesty",
+    "era": "1810년 (청 가경 15년)",
+    "region": "남중국해 · 광저우 앞바다",
+    "title": "청나라 조정의 대사면과 백기방·홍기방 귀순",
+    "historyNote": "1810년 정일수는 청나라 양광총독 백령과 직접 협상해 전리품을 그대로 보유한 채 관직과 사면을 받아내는 전무후무한 은퇴에 성공했습니다.",
+    "sceneType": "pardon",
+    "description": "청나라 조정과 포르투갈 함대의 압박 속에 정일수가 전리품을 지킨 채 사면받는 협상을 타결했다. 당신에게도 마지막 귀순 명단에 이름을 올릴 기회가 주어졌다.",
+    "choices": [
+      {
+        "text": "청나라 사면령을 수락하고 합법 상단·소금 전매상으로 변신한다",
+        "riskLevel": "낮음",
+        "baseChance": 76,
+        "statBonus": { "stat": "gold", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "청나라 조정으로부터 무역 허가와 치안 관직을 받아 거상으로 화려하게 탈바꿈했다!", "effects": { "gold": 180, "hull": 15, "loyalty": 15, "infamy": -40, "ageDelta": 2 } },
+          "success": { "text": "과거를 씻고 광저우 부두에서 합법 도박장과 상점을 열었다.", "effects": { "gold": 95, "hull": 10, "loyalty": 8, "infamy": -25, "ageDelta": 2 } },
+          "fail": { "text": "지방 관리들의 텃세로 막대한 세금과 뇌물을 뜯겼다.", "effects": { "gold": -80, "hull": 0, "loyalty": -10, "infamy": -15, "ageDelta": 1 } },
+          "critical_fail": { "text": "사면을 반대한 강경파 부하들이 배에 불을 지르고 탈출했다.", "effects": { "gold": -120, "hull": -40, "loyalty": -35, "infamy": 0, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "사면을 거부하고 베트남·시암 해역으로 근거지를 옮긴다",
+        "riskLevel": "높음",
+        "baseChance": 44,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "남방의 무주공산 항로에서 동남아 향신료 선단을 연달아 나포했다.", "effects": { "gold": 230, "hull": -10, "loyalty": 18, "infamy": 35, "ageDelta": 2 } },
+          "success": { "text": "청군과 포르투갈 함대의 추격을 뿌리치고 남방 은신처에 안착했다.", "effects": { "gold": 90, "hull": -15, "loyalty": 10, "infamy": 20, "ageDelta": 1 } },
+          "fail": { "text": "청-포르투갈 연합 함대의 포격에 선체가 크게 상했다.", "effects": { "gold": -40, "hull": -35, "loyalty": -15, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "다구아우 해협에서 포위되어 간신히 소형 삼판선으로 빠져나왔다.", "effects": { "gold": -130, "hull": -55, "loyalty": -30, "infamy": 5, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sc_1808_macau_battle",
+    "era": "1808년 (청 가경 13년)",
+    "region": "남중국해 · 마카오 외해",
+    "title": "마카오 포르투갈 함대와의 호랑이 입구 해전",
+    "historyNote": "마카오 주둔 포르투갈 해군은 서양식 중포를 앞세워 남중국해 해적 대함대와 여러 차례 치열한 해전을 벌였습니다.",
+    "sceneType": "battle",
+    "description": "마카오 항구에서 출격한 포르투갈 쾌속 범선 6척이 주강 어귀를 봉쇄하고 있다. 서양식 24파운드 포의 사거리가 길어 접근이 쉽지 않다.",
+    "choices": [
+      {
+        "text": "저녁 안개와 썰물을 이용해 저수심 암초 지대로 유인한다",
+        "riskLevel": "보통",
+        "baseChance": 58,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "흘수가 깊은 포르투갈 전함 2척이 모래톱에 좌초하자 뱃머리를 돌려 싹쓸이했다!", "effects": { "gold": 220, "hull": -8, "loyalty": 20, "infamy": 30, "ageDelta": 1 } },
+          "success": { "text": "유인 작전으로 적 함대의 추격을 따돌리고 은닉 보급품을 챙겼다.", "effects": { "gold": 100, "hull": -10, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "적 함장이 덫을 간파하고 장거리 포격을 퍼부어 피해를 입었다.", "effects": { "gold": -25, "hull": -28, "loyalty": -10, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "우리 배마저 썰물에 얹혀 포격의 과녁이 되고 말았다.", "effects": { "gold": -80, "hull": -50, "loyalty": -25, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "화공선 3척을 앞세워 정면 난전을 유도한다",
+        "riskLevel": "도박수",
+        "baseChance": 38,
+        "statBonus": { "stat": "infamy", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "불길이 포르투갈 기함에 번지며 항구 창고까지 약탈하는 대승을 거뒀다!", "effects": { "gold": 280, "hull": -15, "loyalty": 22, "infamy": 40, "ageDelta": 2 } },
+          "success": { "text": "포위망을 뚫고 포르투갈 보급선 1척을 나포했다.", "effects": { "gold": 130, "hull": -22, "loyalty": 8, "infamy": 22, "ageDelta": 1 } },
+          "fail": { "text": "역풍이 불어 화공선이 오히려 우리 쪽으로 떠밀려왔다.", "effects": { "gold": -40, "hull": -35, "loyalty": -15, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "집중 포격으로 돛대가 꺾이고 선원 다수가 바다에 빠졌다.", "effects": { "gold": -110, "hull": -55, "loyalty": -30, "infamy": 0, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sc_1809_eic_opium_ship",
+    "era": "1809년 (청 가경 14년)",
+    "region": "남중국해 · 린딩섬 앞바다",
+    "title": "동인도회사(EIC) 광저우 쾌속선 기습",
+    "historyNote": "19세기 초 영국 동인도회사 선박들은 차와 도자기를 사들이기 위해 막대한 멕시코 은화를 싣고 남중국해를 드나들었습니다.",
+    "sceneType": "treasure",
+    "description": "인도에서 갓 도착한 영국 동인도회사 대형 무역선이 악천후로 호위함에서 떨어졌다. 선창엔 광저우행 은괴와 고급 모직물이 가득하다.",
+    "choices": [
+      {
+        "text": "갈고리를 던져 갑판 백병전으로 제압한다",
+        "riskLevel": "높음",
+        "baseChance": 48,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "선원들의 일사불란한 돌격으로 멕시코 은화 상자 수십 개를 노획했다!", "effects": { "gold": 270, "hull": -12, "loyalty": 20, "infamy": 32, "ageDelta": 2 } },
+          "success": { "text": "모직물과 은화 일부를 챙긴 뒤 영국 전함 출동 전에 사라졌다.", "effects": { "gold": 145, "hull": -18, "loyalty": 10, "infamy": 18, "ageDelta": 1 } },
+          "fail": { "text": "무장 선원들의 머스킷 일제 사격에 접근하지 못하고 후퇴했다.", "effects": { "gold": -20, "hull": -30, "loyalty": -15, "infamy": 8, "ageDelta": 1 } },
+          "critical_fail": { "text": "영국 전함이 수평선에서 나타나며 역으로 쫓겨 큰 손실을 봤다.", "effects": { "gold": -90, "hull": -50, "loyalty": -25, "infamy": 10, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "어둠 속에서 작은 거룻배로 보급 창고만 은밀히 털어온다",
+        "riskLevel": "낮음",
+        "baseChance": 72,
+        "statBonus": { "stat": "infamy", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "감시병 눈을 피해 선장실 금고까지 털어 유유히 복귀했다!", "effects": { "gold": 160, "hull": 0, "loyalty": 15, "infamy": 15, "ageDelta": 1 } },
+          "success": { "text": "무사히 식량과 은화 몇 꾸러미를 들고 돌아왔다.", "effects": { "gold": 80, "hull": 0, "loyalty": 8, "infamy": 8, "ageDelta": 1 } },
+          "fail": { "text": "개 짖는 소리에 발각되어 빈손으로 헤엄쳐 도망쳤다.", "effects": { "gold": 0, "hull": -5, "loyalty": -10, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "거룻배가 뒤집히며 정찰조 절반을 잃고 말았다.", "effects": { "gold": -40, "hull": -15, "loyalty": -25, "infamy": 0, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "med_1538_barbarossa",
+    "era": "1538년 (지중해 오스만 사략시대)",
+    "region": "지중해 · 프레베자 해협",
+    "title": "바르바로사 형제의 합동 대작전",
+    "historyNote": "붉은 수염을 뜻하는 별명 '바르바로사' 하이레딘 파샤는 오스만 제국 해군 제독으로서 지중해의 기독교 신성동맹 함대를 격파했습니다.",
+    "sceneType": "battle",
+    "description": "지중해의 패자 하이레딘 바르바로사의 갤리선 대함대가 신성동맹 연합 함대와 격돌하기 직전이다. 바르바로사가 정예 사략선들에게 전리품 배당을 걸고 참전을 독려한다.",
+    "choices": [
+      {
+        "text": "오스만 사략선 대열에 합류해 베네치아 갤리선을 급습한다",
+        "riskLevel": "보통",
+        "baseChance": 60,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "바르바로사의 순풍 전술과 맞물려 베네치아 금화 수송선을 통째로 나포했다!", "effects": { "gold": 230, "hull": -10, "loyalty": 20, "infamy": 30, "ageDelta": 2 } },
+          "success": { "text": "대승의 기운을 타고 두둑한 승전 보너스를 챙겼다.", "effects": { "gold": 120, "hull": -12, "loyalty": 12, "infamy": 18, "ageDelta": 1 } },
+          "fail": { "text": "적 함포에 노 잡이 선원들이 다치며 후방으로 밀려났다.", "effects": { "gold": -20, "hull": -28, "loyalty": -12, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "충각 공격을 당해 배의 옆구리가 뚫리며 침몰 직전까지 갔다.", "effects": { "gold": -85, "hull": -52, "loyalty": -25, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "전장을 우회해 무방비 상태의 지중해 섬 무역항을 노린다",
+        "riskLevel": "낮음",
+        "baseChance": 74,
+        "statBonus": { "stat": "infamy", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "해군이 전부 출정한 틈을 타 항구 창고의 올리브유와 금화를 싹쓸이했다.", "effects": { "gold": 165, "hull": 0, "loyalty": 12, "infamy": 18, "ageDelta": 1 } },
+          "success": { "text": "가벼운 저항만 뚫고 짭짤한 전리품을 챙겼다.", "effects": { "gold": 85, "hull": -5, "loyalty": 6, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "주민들이 미리 재물을 산속으로 숨겨 빈 창고만 털었다.", "effects": { "gold": 0, "hull": -5, "loyalty": -8, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "지중해 정찰하던 제노바 경비함대와 마주쳐 도망치느라 배가 상했다.", "effects": { "gold": -50, "hull": -35, "loyalty": -15, "infamy": 0, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "med_1542_malta_knights",
+    "era": "1542년 (지중해 · 몰타 해협)",
+    "region": "지중해 · 몰타 섬 외해",
+    "title": "몰타 기사단 갤리선과의 해상 추격전",
+    "historyNote": "몰타 섬을 거점으로 한 성 요한 기사단은 붉은 십자가 깃발을 달고 바르바리 해적선들을 추적하던 최정예 해상 기사단이었습니다.",
+    "sceneType": "battle",
+    "description": "붉은 십자가 깃발을 펄럭이는 몰타 기사단의 쾌속 갤리선 2척이 순풍과 수십 개의 노를 동시에 저으며 맹렬히 쫓아온다.",
+    "choices": [
+      {
+        "text": "거친 암초 해역으로 뱃머리를 돌려 추격선을 따돌린다",
+        "riskLevel": "보통",
+        "baseChance": 60,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "조타수의 신들린 항해술로 몰타 갤리선 한 척을 암초에 좌초시키고 역습해 털었다!", "effects": { "gold": 180, "hull": -5, "loyalty": 20, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "무사히 암초 지대를 빠져나가 추격을 완전히 끊었다.", "effects": { "gold": 0, "hull": -10, "loyalty": 10, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "선체 바닥이 긁히며 물이 새어 수리에 큰 은화가 들었다.", "effects": { "gold": -45, "hull": -30, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "속도가 줄어든 사이 기사단 백병전이 벌어져 큰 피해를 입고 도주했다.", "effects": { "gold": -90, "hull": -48, "loyalty": -25, "infamy": -5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "선미 대포에 사슬탄을 장전해 적의 돛대와 노를 부순다",
+        "riskLevel": "높음",
+        "baseChance": 46,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "사슬탄이 적 기함의 주 돛대를 두 동강 내며 기사단 금고까지 노획했다!", "effects": { "gold": 230, "hull": -12, "loyalty": 22, "infamy": 32, "ageDelta": 1 } },
+          "success": { "text": "적의 노를 부러뜨려 기동력을 뺏은 뒤 유유히 사라졌다.", "effects": { "gold": 40, "hull": -15, "loyalty": 12, "infamy": 18, "ageDelta": 1 } },
+          "fail": { "text": "빗나간 사이 기사단 석궁과 화포 사격에 큰 타격을 입었다.", "effects": { "gold": -20, "hull": -35, "loyalty": -15, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "갤리선 충각에 뱃머리가 부서져 화물을 버리고 도망쳤다.", "effects": { "gold": -110, "hull": -55, "loyalty": -28, "infamy": 0, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "med_1545_algiers_market",
+    "era": "1545년 (바르바리 해안 · 알제)",
+    "region": "지중해 · 알제 항구",
+    "title": "알제 항구의 전리품 경매와 사략선 투자",
+    "historyNote": "16세기 바르바리 해안의 알제 항구는 오스만의 보호 아래 전리품 경매와 조선소 수리가 활발하게 이루어지던 해적의 수도였습니다.",
+    "sceneType": "tavern",
+    "description": "알제 항구의 떠들썩한 선술집에서 지중해 최고 조선공이 신형 삼각 돛대와 선체 보강 목재를 경매에 내놓았다. 동시에 동업 투자를 제안하는 상인도 접근한다.",
+    "choices": [
+      {
+        "text": "은화를 투자해 삼각 돛대와 선체 보강 수리를 진행한다",
+        "riskLevel": "낮음",
+        "baseChance": 85,
+        "statBonus": { "stat": "gold", "weight": 0.1 },
+        "outcomes": {
+          "great_success": { "text": "지중해 최강의 기동성과 튼튼한 오크나무 선체를 얻어 배가 새것처럼 변했다!", "effects": { "gold": -70, "hull": 32, "loyalty": 15, "infamy": 10, "ageDelta": 1 } },
+          "success": { "text": "깔끔하게 선체를 수리하고 항해 준비를 마쳤다.", "effects": { "gold": -60, "hull": 22, "loyalty": 8, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "조선공이 저품질 목재를 섞어 수리 효과가 기대에 못 미쳤다.", "effects": { "gold": -65, "hull": 8, "loyalty": -5, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "항구 화재로 수리 중이던 돛대가 불타 은화만 날렸다.", "effects": { "gold": -80, "hull": -10, "loyalty": -10, "infamy": 0, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "알제 상인의 향신료 밀무역 선단에 은화를 베팅한다",
+        "riskLevel": "보통",
+        "baseChance": 56,
+        "statBonus": { "stat": "infamy", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "베네치아 향신료 시세가 폭등하며 투자금의 3배를 배당받았다!", "effects": { "gold": 190, "hull": 0, "loyalty": 12, "infamy": 5, "ageDelta": 2 } },
+          "success": { "text": "무사히 거래가 성사되어 짭짤한 수익을 거뒀다.", "effects": { "gold": 95, "hull": 0, "loyalty": 5, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "상단이 폭풍을 만나 화물을 잃으며 원금을 날렸다.", "effects": { "gold": -75, "hull": 0, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "상인이 투자금을 들고 야반도주하는 바람에 빈털터리가 됐다.", "effects": { "gold": -130, "hull": 0, "loyalty": -18, "infamy": -10, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "med_1548_venice_convoy",
+    "era": "1548년 (지중해 · 에게해)",
+    "region": "지중해 · 크레타 섬 북쪽",
+    "title": "베네치아 비단·유리 공예 무역선단",
+    "historyNote": "르네상스 시대 베네치아 공화국은 동방의 비단과 향신료, 무라노 유리 공예품을 싣고 지중해를 횡단하며 막대한 부를 축적했습니다.",
+    "sceneType": "voyage",
+    "description": "에게해의 맑은 바람을 타고 베네치아 상선 3척이 느긋하게 항해 중이다. 갑판에는 베네치아 용병들이 서 있지만, 우리 배가 바람을 등지고 있어 기습에 유리하다.",
+    "choices": [
+      {
+        "text": "순풍을 타고 3척 중 가장 큰 기함을 정면 강습한다",
+        "riskLevel": "보통",
+        "baseChance": 58,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "베네치아 비단과 금화 자루를 싹쓸이하며 선원들과 축배를 들었다!", "effects": { "gold": 210, "hull": -8, "loyalty": 18, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "용병들의 저항을 뚫고 값비싼 공예품과 은화를 챙겼다.", "effects": { "gold": 115, "hull": -12, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "다른 2척이 협공해 와서 큰 성과 없이 물러났다.", "effects": { "gold": -15, "hull": -25, "loyalty": -10, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "베네치아 석궁대와 화포에 돛대가 부서지며 도주했다.", "effects": { "gold": -75, "hull": -45, "loyalty": -22, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "뒤처진 보급선 한 척만 조용히 떼어내 약탈한다",
+        "riskLevel": "낮음",
+        "baseChance": 76,
+        "statBonus": { "stat": "hull", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "본대가 눈치채기도 전에 포도주와 은화 상자를 깔끔하게 옮겨 실었다!", "effects": { "gold": 125, "hull": 0, "loyalty": 16, "infamy": 12, "ageDelta": 1 } },
+          "success": { "text": "피해 없이 식량과 은화를 쏠쏠하게 챙겼다.", "effects": { "gold": 70, "hull": 0, "loyalty": 8, "infamy": 8, "ageDelta": 1 } },
+          "fail": { "text": "선장이 신호 나팔을 부는 바람에 빈손으로 빠져야 했다.", "effects": { "gold": 0, "hull": -8, "loyalty": -5, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "보급선 화약 통에 불이 붙어 폭발하면서 우리 배도 크게 상했다.", "effects": { "gold": -40, "hull": -38, "loyalty": -15, "infamy": 5, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ind_1695_ganj_i_sawai",
+    "era": "1695년 (인도양 해적 라운드)",
+    "region": "인도양 · 아덴만",
+    "title": "무굴 제국 거대 순례선 나포 작전",
+    "historyNote": "1695년 해적 헨리 에브리가 무굴 제국의 초거대 보물선 '간지 사와이호'를 나포해 역사상 최대급 약탈금을 챙겼으나, 그 여파로 전 세계 해적 대토벌이 시작되었습니다.",
+    "sceneType": "treasure",
+    "description": "40문의 대포와 600명의 병력을 태운 무굴 제국의 초대형 보물·순례선이 수평선에 떴다. 성공하면 평생 쓸 금은보화를 얻지만, 무굴 황제와 영국 동인도회사의 분노를 살 수 있다.",
+    "choices": [
+      {
+        "text": "무굴 거함의 주 돛대를 부순 뒤 목숨 건 백병전을 감행한다",
+        "riskLevel": "도박수",
+        "baseChance": 36,
+        "statBonus": { "stat": "loyalty", "weight": 0.3 },
+        "outcomes": {
+          "great_success": { "text": "첫 일제 사격으로 적 주 돛대와 대포가 빗나가며 항복을 받아냈다! 역사에 남을 금은보화다!", "effects": { "gold": 420, "hull": -18, "loyalty": 30, "infamy": 55, "ageDelta": 2 } },
+          "success": { "text": "치열한 난전 끝에 보석과 금화 상자 몇 개를 챙겨 탈출했다.", "effects": { "gold": 210, "hull": -25, "loyalty": 12, "infamy": 35, "ageDelta": 2 } },
+          "fail": { "text": "40문 대포의 화망을 뚫지 못하고 반파 직전에 후퇴했다.", "effects": { "gold": -40, "hull": -42, "loyalty": -18, "infamy": 15, "ageDelta": 1 } },
+          "critical_fail": { "text": "거함의 집중 포격에 배가 두 동강 날 뻔하며 전 재산을 버리고 도주했다.", "effects": { "gold": -150, "hull": -65, "loyalty": -35, "infamy": 10, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "호위 소형 상선단 중 뒤처진 1척만 노려 실속을 챙긴다",
+        "riskLevel": "보통",
+        "baseChance": 64,
+        "statBonus": { "stat": "infamy", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "호위선 안에 실려 있던 무굴 왕실의 향료와 다이아몬드를 손에 넣었다!", "effects": { "gold": 175, "hull": -5, "loyalty": 15, "infamy": 20, "ageDelta": 1 } },
+          "success": { "text": "큰 위험 없이 비단과 은화를 챙겨 마다가스카르로 향했다.", "effects": { "gold": 95, "hull": -8, "loyalty": 8, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "거함이 회항하는 바람에 아쉽게 사냥감을 놓쳤다.", "effects": { "gold": 0, "hull": -15, "loyalty": -8, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "매복해 있던 영국 동인도회사 호위함에 덜미가 잡혀 크게 얻어맞았다.", "effects": { "gold": -70, "hull": -40, "loyalty": -20, "infamy": 10, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ind_1697_eic_armed",
+    "era": "1697년 (인도양 · 말라바르 해안)",
+    "region": "인도양 · 인도 서해안",
+    "title": "영국 동인도회사(EIC) 무장 상선 습격",
+    "historyNote": "영국 동인도회사의 '이스터 인디아맨' 선박들은 군함 못지않은 화포로 무장해 해적들의 가장 까다로운 표적이었습니다.",
+    "sceneType": "battle",
+    "description": "인도산 후추와 면직물, 은화를 가득 실은 동인도회사 무장 상선이 순풍을 기다리며 정박해 있다. 군함 못지않은 화력을 갖추고 있어 전략이 필요하다.",
+    "choices": [
+      {
+        "text": "새벽 해무 속에 기습 포격을 가해 선원을 제압한다",
+        "riskLevel": "높음",
+        "baseChance": 46,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "잠결에 기습당한 영국 선원들이 항복하며 후추와 은화를 몽땅 차지했다!", "effects": { "gold": 250, "hull": -12, "loyalty": 20, "infamy": 30, "ageDelta": 1 } },
+          "success": { "text": "치열한 사격전 끝에 화물 일부를 건져내 이탈했다.", "effects": { "gold": 130, "hull": -20, "loyalty": 10, "infamy": 18, "ageDelta": 1 } },
+          "fail": { "text": "망루 보초에게 일찍 들켜 일제 포격을 맞고 후퇴했다.", "effects": { "gold": -25, "hull": -35, "loyalty": -12, "infamy": 8, "ageDelta": 1 } },
+          "critical_fail": { "text": "예비 탄약고가 피격당해 선원 다수를 잃고 도주했다.", "effects": { "gold": -90, "hull": -55, "loyalty": -28, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "육지 밀수꾼에게 정보를 팔아넘겨 안전한 중개 수수료만 챙긴다",
+        "riskLevel": "낮음",
+        "baseChance": 78,
+        "statBonus": { "stat": "gold", "weight": 0.1 },
+        "outcomes": {
+          "great_success": { "text": "항구 밀수 조직과 동업해 싸움 없이 두둑한 금화를 나눴다.", "effects": { "gold": 115, "hull": 0, "loyalty": 10, "infamy": 8, "ageDelta": 1 } },
+          "success": { "text": "정보 제공 대가로 짭짤한 수고비를 받았다.", "effects": { "gold": 60, "hull": 0, "loyalty": 5, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "밀수꾼이 약속한 은화를 주지 않고 잠적했다.", "effects": { "gold": 0, "hull": 0, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "동인도회사 요원이 짠 함정 수사에 걸려 급히 닻을 끊고 도망쳤다.", "effects": { "gold": -50, "hull": -25, "loyalty": -15, "infamy": 15, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ind_1698_madagascar",
+    "era": "1698년 (인도양 · 마다가스카르)",
+    "region": "인도양 · 세인트마리 섬",
+    "title": "마다가스카르 세인트마리 해적 기지",
+    "historyNote": "17세기 말 마다가스카르 동북쪽 세인트마리 섬은 윌리엄 키드와 인도양 해적들이 전리품을 팔고 배를 수리하던 전설의 낙원이었습니다.",
+    "sceneType": "tavern",
+    "description": "인도양 해적들의 성지 세인트마리 섬에 입항했다. 이곳 상인들은 약탈품을 사들이고 배를 고쳐주지만, 동시에 영국 해적 사냥꾼들의 첩자도 숨어 있다.",
+    "choices": [
+      {
+        "text": "선원들에게 큰 포상금을 풀어 선체를 대대적으로 수리한다",
+        "riskLevel": "낮음",
+        "baseChance": 85,
+        "statBonus": { "stat": "gold", "weight": 0.1 },
+        "outcomes": {
+          "great_success": { "text": "열대 하드우드 목재로 선체를 보강하고 선원들 충성도까지 최고조에 달했다!", "effects": { "gold": -65, "hull": 34, "loyalty": 25, "infamy": 5, "ageDelta": 1 } },
+          "success": { "text": "선체 수리와 선원 휴식을 완벽히 마치고 다시 출항했다.", "effects": { "gold": -55, "hull": 24, "loyalty": 15, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "술집에서 주먹다짐이 번져 수리비가 조금 더 깨졌다.", "effects": { "gold": -85, "hull": 15, "loyalty": -5, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "정박 중 열병이 돌아 수리도 더뎌지고 선원 여럿이 쓰러졌다.", "effects": { "gold": -90, "hull": 5, "loyalty": -22, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "유명 선장들과 내기 도박판에 참가해 일확천금을 노린다",
+        "riskLevel": "도박수",
+        "baseChance": 42,
+        "statBonus": { "stat": "infamy", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "주사위 연속 승리로 테이블 위 금화를 쓸어 담고 보물 지도까지 땄다!", "effects": { "gold": 230, "hull": 0, "loyalty": 15, "infamy": 20, "ageDelta": 1 } },
+          "success": { "text": "운 좋게 두둑한 판돈을 따서 유쾌하게 자리에서 일어났다.", "effects": { "gold": 110, "hull": 0, "loyalty": 8, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "타짜에게 당해 은화를 잔뜩 잃고 씁쓸하게 배로 돌아왔다.", "effects": { "gold": -80, "hull": 0, "loyalty": -12, "infamy": -5, "ageDelta": 1 } },
+          "critical_fail": { "text": "판돈 시비 끝에 칼부림이 나 현상금 사냥꾼에게 쫓겨 도망쳤다.", "effects": { "gold": -140, "hull": -20, "loyalty": -20, "infamy": 15, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ind_1700_monsoon_wreck",
+    "era": "1700년 (인도양 · 계절풍 해역)",
+    "region": "인도양 · 소코트라 인근",
+    "title": "거친 인도양 몬순 태풍과 난파 위기",
+    "historyNote": "인도양의 몬순(계절풍)은 항해 속도를 극대화해 주기도 하지만, 시기를 잘못 맞추면 거대한 폭풍으로 무수한 보물선을 삼켰습니다.",
+    "sceneType": "storm",
+    "description": "하늘이 캄캄해지며 산더미 같은 몬순 파도가 갑판을 덮친다. 선창에 실은 묵직한 은화 상자들 때문에 배가 기울어지고 있다.",
+    "choices": [
+      {
+        "text": "대포와 무거운 화물 일부를 바다에 버려 배를 띄운다",
+        "riskLevel": "낮음",
+        "baseChance": 78,
+        "statBonus": { "stat": "loyalty", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "최소한의 짐만 버리고도 선체가 안정되어 태풍을 멋지게 뚫고 나왔다.", "effects": { "gold": -30, "hull": -5, "loyalty": 12, "infamy": 5, "ageDelta": 1 } },
+          "success": { "text": "아까운 은화를 포기한 덕분에 배와 선원 모두 무사히 살아남았다.", "effects": { "gold": -75, "hull": -10, "loyalty": 5, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "짐을 내던지는 사이 파도에 갑판 난간이 부서졌다.", "effects": { "gold": -85, "hull": -25, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "화물 상자가 굴러 선체 내부를 부수며 겨우 섬 해안에 좌초했다.", "effects": { "gold": -130, "hull": -45, "loyalty": -20, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "한 푼도 버릴 수 없다! 돛을 찢어가며 파도를 정면 돌파한다",
+        "riskLevel": "도박수",
+        "baseChance": 38,
+        "statBonus": { "stat": "hull", "weight": 0.3 },
+        "outcomes": {
+          "great_success": { "text": "전설적인 조타 실력으로 보물을 전부 지킨 채 폭풍 뒤의 보물선까지 발견했다!", "effects": { "gold": 140, "hull": -15, "loyalty": 25, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "선체가 삐걱거렸지만 기적적으로 은화 한 푼 잃지 않고 살아나왔다.", "effects": { "gold": 20, "hull": -25, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "주 돛대가 꺾이며 표류하다가 지나가던 어선의 도움으로 살아났다.", "effects": { "gold": -50, "hull": -42, "loyalty": -15, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "결국 배가 뒤집혀 화물과 선원 상당수를 잃고 뗏목에 의지해 표류했다.", "effects": { "gold": -160, "hull": -65, "loyalty": -35, "infamy": -10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "atl_1588_calais_armada",
+    "era": "1588년 (영국-스페인 해전)",
+    "region": "북대서양 · 영국 해협 칼레 앞바다",
+    "title": "스페인 무적함대와 화공선 야습",
+    "historyNote": "1588년 프랜시스 드레이크 등 영국 사략선 선장들은 불을 붙인 화공선 8척을 스페인 무적함대(아르마다) 한가운데로 보내 전열을 붕괴시켰습니다.",
+    "sceneType": "battle",
+    "description": "칼레 항구 앞에 130척의 스페인 무적함대가 닻을 내렸다. 엘리자베스 여왕의 해군은 오늘 밤 불을 붙인 화공선을 띄워 돌격하려 한다.",
+    "choices": [
+      {
+        "text": "화공선 작전에 선봉으로 나서 혼란 속 스페인 갤리온을 나포한다",
+        "riskLevel": "높음",
+        "baseChance": 48,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "불길을 피해 도망치던 스페인 군자금 함선을 가로채 여왕의 포상과 금화를 휩쓸었다!", "effects": { "gold": 260, "hull": -15, "loyalty": 22, "infamy": 35, "ageDelta": 2 } },
+          "success": { "text": "무적함대 전열이 무너진 틈을 타 전리품과 포상금을 얻었다.", "effects": { "gold": 140, "hull": -18, "loyalty": 12, "infamy": 20, "ageDelta": 1 } },
+          "fail": { "text": "스페인 갤리온의 집중 사격에 선미가 부서져 도망쳤다.", "effects": { "gold": -20, "hull": -35, "loyalty": -12, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "화공선 불꽃이 우리 돛에 옮겨붙어 배를 버릴 뻔했다.", "effects": { "gold": -100, "hull": -58, "loyalty": -28, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "폭풍에 휩쓸려 북해로 떠내려가는 낙오 스페인 배를 뒤쫓는다",
+        "riskLevel": "낮음",
+        "baseChance": 74,
+        "statBonus": { "stat": "loyalty", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "아일랜드 해안에 좌초된 스페인 보물선에서 금화와 귀족 장신구를 건져 올렸다!", "effects": { "gold": 170, "hull": -5, "loyalty": 15, "infamy": 15, "ageDelta": 1 } },
+          "success": { "text": "무사히 난파 화물과 대포를 회수해 이득을 챙겼다.", "effects": { "gold": 90, "hull": 5, "loyalty": 8, "infamy": 8, "ageDelta": 1 } },
+          "fail": { "text": "북대서양 거친 파도에 가로막혀 성과 없이 귀항했다.", "effects": { "gold": -15, "hull": -20, "loyalty": -8, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "폭풍우에 우리 배까지 암초를 들이받아 큰 피해를 입었다.", "effects": { "gold": -65, "hull": -42, "loyalty": -18, "infamy": 0, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "atl_1590_privateer_patent",
+    "era": "1590년 (엘리자베스 시대)",
+    "region": "북대서양 · 플리머스 항구",
+    "title": "여왕의 사략 면허장(Letter of Marque)과 스페인 금선",
+    "historyNote": "영국 엘리자베스 1세는 스페인 선박을 합법적으로 약탈할 수 있는 '사략 면허장'을 발급해 드레이크와 호킨스 같은 해적 영웅들을 후원했습니다.",
+    "sceneType": "pardon",
+    "description": "플리머스 항구 총독이 스페인 보물선 약탈 수익의 20%를 왕실에 바치는 조건으로 합법적인 사략 면허장을 내주겠다고 제안했다.",
+    "choices": [
+      {
+        "text": "면허장을 받아 스페인 아조레스 보물 항로를 공략한다",
+        "riskLevel": "보통",
+        "baseChance": 62,
+        "statBonus": { "stat": "gold", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "아조레스 제도에서 스페인 카락선을 나포해 여왕의 기사 작위급 명예와 금화를 얻었다!", "effects": { "gold": 220, "hull": -10, "loyalty": 18, "infamy": 10, "ageDelta": 2 } },
+          "success": { "text": "왕실에 세금을 바치고도 두둑한 금화가 남았다.", "effects": { "gold": 115, "hull": -10, "loyalty": 10, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "면허장 수수료만 내고 스페인 호송선을 놓쳐 손해를 봤다.", "effects": { "gold": -55, "hull": -10, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "스페인 순찰 전함과 맞닥뜨려 선체가 반파된 채 귀항했다.", "effects": { "gold": -90, "hull": -45, "loyalty": -22, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "왕실 세금 따윈 싫다! 국적 불문 자유 해적으로 나선다",
+        "riskLevel": "높음",
+        "baseChance": 45,
+        "statBonus": { "stat": "infamy", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "영국·스페인·프랑스 상선을 가리지 않고 털어 북대서양의 공포로 군림했다!", "effects": { "gold": 250, "hull": -10, "loyalty": 20, "infamy": 40, "ageDelta": 2 } },
+          "success": { "text": "세금 없이 수익을 독식해 선원들의 주머니를 두둑히 채웠다.", "effects": { "gold": 135, "hull": -12, "loyalty": 12, "infamy": 25, "ageDelta": 1 } },
+          "fail": { "text": "영국 해군까지 적대하게 되면서 항구 보급이 막혀 고전했다.", "effects": { "gold": -40, "hull": -25, "loyalty": -15, "infamy": 15, "ageDelta": 1 } },
+          "critical_fail": { "text": "플리머스 경비대에 포위되어 전 재산을 몰수당할 뻔했다.", "effects": { "gold": -140, "hull": -45, "loyalty": -25, "infamy": 10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "atl_1592_madre_de_deus",
+    "era": "1592년 (북대서양 · 아조레스)",
+    "region": "북대서양 · 플로레스 섬 앞바다",
+    "title": "전설의 보물선 마드레 데 데우스호 포착",
+    "historyNote": "1592년 영국 사략선이 포르투갈 카락선 '마드레 데 데우스'를 나포했을 때 실린 보물은 당시 영국 왕실 1년 예산의 절반에 달했습니다.",
+    "sceneType": "treasure",
+    "description": "동인도에서 돌아오는 1,600톤급 거대 카락선 '마드레 데 데우스'호가 아조레스 해역에 나타났다. 향신료, 진주, 루비, 금화가 배를 가득 채우고 있다.",
+    "choices": [
+      {
+        "text": "거함의 높은 선미에 갈고리를 걸고 선두에서 돌격한다",
+        "riskLevel": "높음",
+        "baseChance": 45,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "왕실 예산 절반에 맞먹는 루비·진주·향신료를 독차지해 전설이 되었다!", "effects": { "gold": 380, "hull": -15, "loyalty": 25, "infamy": 40, "ageDelta": 2 } },
+          "success": { "text": "후추와 보석 꾸러미를 배가 잠길 만큼 실어 왔다.", "effects": { "gold": 190, "hull": -20, "loyalty": 12, "infamy": 22, "ageDelta": 1 } },
+          "fail": { "text": "높은 갑판 위 수비대의 화살과 포탄에 밀려 물러났다.", "effects": { "gold": -30, "hull": -35, "loyalty": -15, "infamy": 10, "ageDelta": 1 } },
+          "critical_fail": { "text": "다른 사략선들과 충돌하며 선체가 크게 부서지고 빈손으로 돌아왔다.", "effects": { "gold": -110, "hull": -55, "loyalty": -28, "infamy": 5, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "밤을 기다려 보물선에서 흘러나온 소형 호송정만 가로챈다",
+        "riskLevel": "낮음",
+        "baseChance": 75,
+        "statBonus": { "stat": "hull", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "선장이 몰래 빼돌리던 보석 상자를 통째로 가로채는 행운을 잡았다!", "effects": { "gold": 170, "hull": 0, "loyalty": 15, "infamy": 15, "ageDelta": 1 } },
+          "success": { "text": "안전하게 고급 향신료 몇 자루를 챙겨 귀항했다.", "effects": { "gold": 90, "hull": 0, "loyalty": 8, "infamy": 8, "ageDelta": 1 } },
+          "fail": { "text": "안개가 너무 짙어 목표물을 놓치고 말았다.", "effects": { "gold": 0, "hull": -5, "loyalty": -6, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "암초에 부딪혀 수리비만 크게 날리고 돌아왔다.", "effects": { "gold": -60, "hull": -32, "loyalty": -15, "infamy": 0, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "atl_1595_north_storm",
+    "era": "1595년 (북대서양 · 비스케이만)",
+    "region": "북대서양 · 비스케이만 폭풍 해역",
+    "title": "비스케이만의 먹구름과 빙산 주의보",
+    "historyNote": "북대서양 비스케이만은 수심이 급격히 얕아지며 사나운 파도가 치기로 악명 높아 수많은 범선이 난파된 해역입니다.",
+    "sceneType": "storm",
+    "description": "먹구름이 바다를 집어삼키며 10미터 높이의 파도가 뱃머리를 내리친다. 선실 아래엔 물이 차오르고 선원들이 공포에 떨고 있다.",
+    "choices": [
+      {
+        "text": "선원들을 독려하며 펌프를 돌리고 돛을 반만 내려 버틴다",
+        "riskLevel": "보통",
+        "baseChance": 64,
+        "statBonus": { "stat": "loyalty", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "완벽한 팀워크로 폭풍을 이겨내고 해안에서 난파된 상선 화물까지 주웠다!", "effects": { "gold": 90, "hull": -8, "loyalty": 20, "infamy": 10, "ageDelta": 1 } },
+          "success": { "text": "모두가 힘을 합쳐 물을 퍼낸 끝에 무사히 항구에 닿았다.", "effects": { "gold": -15, "hull": -15, "loyalty": 10, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "키가 망가지면서 간신히 표류를 멈췄다.", "effects": { "gold": -45, "hull": -32, "loyalty": -12, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "큰 파도에 갑판 절반이 휩쓸리며 배가 침몰 직전까지 갔다.", "effects": { "gold": -100, "hull": -55, "loyalty": -25, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "가장 가까운 아일랜드 해적 은신처만으로 강행 상륙한다",
+        "riskLevel": "높음",
+        "baseChance": 48,
+        "statBonus": { "stat": "hull", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "은신처에 무사히 대피한 데 이어 밀수꾼들에게 비싼 값에 화물을 팔았다!", "effects": { "gold": 120, "hull": -5, "loyalty": 15, "infamy": 10, "ageDelta": 1 } },
+          "success": { "text": "선체가 조금 긁혔지만 폭풍을 피해 목숨을 건졌다.", "effects": { "gold": -20, "hull": -18, "loyalty": 5, "infamy": 5, "ageDelta": 1 } },
+          "fail": { "text": "입구 암초에 부딪혀 선체 수리에 큰 돈을 썼다.", "effects": { "gold": -70, "hull": -35, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "만 입구에서 좌초되어 화물 대부분을 바닷물에 잃었다.", "effects": { "gold": -140, "hull": -52, "loyalty": -24, "infamy": 0, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "global_scurvy_limes",
+    "era": "대항해시대 전 해역",
+    "region": "원양 장기 항해 중",
+    "title": "괴혈병 창궐! 비싼 라임·과일 배급의 기로",
+    "historyNote": "장기 원양 항해 중 비타민C 결핍으로 잇몸이 붓고 쓰러지던 괴혈병은 해적과 해군 모두에게 대포보다 무서운 적이었습니다.",
+    "sceneType": "voyage",
+    "description": "육지를 떠난 지 석 달째, 선원들의 잇몸에서 피가 나고 기력이 떨어지는 괴혈병이 번지기 시작했다. 중립국 보급선이 비싼 값에 신선한 라임과 과일을 팔고 있다.",
+    "choices": [
+      {
+        "text": "은화를 아끼지 말고 신선한 라임과 과일을 대량 구매한다",
+        "riskLevel": "낮음",
+        "baseChance": 88,
+        "statBonus": { "stat": "gold", "weight": 0.08 },
+        "outcomes": {
+          "great_success": { "text": "선원들이 며칠 만에 건강을 회복하고 선장에게 깊은 충성을 맹세했다!", "effects": { "gold": -55, "hull": 5, "loyalty": 26, "infamy": 5, "ageDelta": 1 } },
+          "success": { "text": "비싼 값을 치렀지만 괴혈병을 완전히 막아냈다.", "effects": { "gold": -65, "hull": 0, "loyalty": 15, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "일부 상한 과일이 섞여 있어 회복 속도가 더뎠다.", "effects": { "gold": -70, "hull": 0, "loyalty": 2, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "보급선 상인이 사기꾼이었다! 물탄 포도주만 비싸게 사고 말았다.", "effects": { "gold": -100, "hull": 0, "loyalty": -18, "infamy": 0, "ageDelta": 1 } }
+        }
+      },
+      {
+        "text": "돈이 아깝다! 럼주와 건빵으로 버티며 목적지까지 강행군한다",
+        "riskLevel": "도박수",
+        "baseChance": 35,
+        "statBonus": { "stat": "loyalty", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "기적 같은 순풍을 만나 사흘 만에 육지에 닿으며 위기를 넘겼다!", "effects": { "gold": 20, "hull": 0, "loyalty": 8, "infamy": 10, "ageDelta": 1 } },
+          "success": { "text": "고통스러웠지만 무사히 다음 항구에 도착해 과일을 먹었다.", "effects": { "gold": -10, "hull": -5, "loyalty": -10, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "조타수마저 쓰러져 항해를 제대로 못 하고 선체가 표류했다.", "effects": { "gold": -30, "hull": -22, "loyalty": -26, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "분노하고 병든 선원들이 집단 탈영·반란을 일으켜 배가 엉망이 됐다.", "effects": { "gold": -80, "hull": -30, "loyalty": -42, "infamy": -10, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "global_mutiny_crisis",
+    "era": "전 해역 · 선상 위기",
+    "region": "망망대해 한가운데",
+    "title": "갑판 위 칼날, 선상 반란의 밤",
+    "historyNote": "전리품이 줄어들거나 항해가 길어지면 갑판장과 부선장이 손을 잡고 선장을 몰아내는 선상 반란이 빈번하게 일어났습니다.",
+    "sceneType": "mutiny",
+    "description": "한밤중 선장실 문밖에서 웅성거리는 소리와 칼 뽑는 소리가 들린다. 부선장이 일부 선원들을 선동해 보물 창고 열쇠를 내놓으라고 압박하고 있다!",
+    "choices": [
+      {
+        "text": "쌍권총을 뽑아 들고 갑판으로 나가 주동자를 일거에 제압한다",
+        "riskLevel": "높음",
+        "baseChance": 46,
+        "statBonus": { "stat": "infamy", "weight": 0.25 },
+        "outcomes": {
+          "great_success": { "text": "압도적 기세에 주동자가 무릎 꿇으며 반란을 완전히 진압하고 권위를 세웠다!", "effects": { "gold": 40, "hull": 0, "loyalty": 22, "infamy": 25, "ageDelta": 1 } },
+          "success": { "text": "짧은 칼싸움 끝에 주동자들을 묶고 질서를 되찾았다.", "effects": { "gold": 0, "hull": -5, "loyalty": 10, "infamy": 15, "ageDelta": 1 } },
+          "fail": { "text": "난투극 끝에 반란파를 내쫓았지만 배의 설비와 사기가 크게 상했다.", "effects": { "gold": -50, "hull": -20, "loyalty": -20, "infamy": 5, "ageDelta": 1 } },
+          "critical_fail": { "text": "제압에 실패해 금고를 털리고 구명정에 실려 쫓겨났다가 겨우 되찾았다.", "effects": { "gold": -140, "hull": -30, "loyalty": -38, "infamy": -15, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "은화를 풀어 즉시 특별 보너스를 지급하며 협상으로 달랜다",
+        "riskLevel": "보통",
+        "baseChance": 74,
+        "statBonus": { "stat": "gold", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "통 큰 보너스에 선원들이 환호하며 금세 충성스러운 부하로 돌아왔다!", "effects": { "gold": -60, "hull": 0, "loyalty": 28, "infamy": 5, "ageDelta": 1 } },
+          "success": { "text": "은화로 불만을 잠재우고 유혈 사태 없이 위기를 넘겼다.", "effects": { "gold": -80, "hull": 0, "loyalty": 16, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "돈을 받고도 반란 기운이 완전히 가시지 않아 찝찝한 항해가 이어졌다.", "effects": { "gold": -90, "hull": 0, "loyalty": -8, "infamy": -5, "ageDelta": 1 } },
+          "critical_fail": { "text": "약해 보인 선장을 비웃으며 더 큰 몫을 뜯어내고 배를 떠났다.", "effects": { "gold": -150, "hull": -10, "loyalty": -25, "infamy": -15, "ageDelta": 1 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "global_gallows_escape",
+    "era": "전 해역 · 항구 감옥",
+    "region": "항구 도시 광장",
+    "title": "교수형 집행대 앞에서의 마지막 탈출극",
+    "historyNote": "현상금이 높아진 해적들은 항구에 몰래 상륙했다가 체포되어 광장 교수형 집행대(Gallows)에 서는 운명을 맞기도 했습니다.",
+    "sceneType": "gallows",
+    "description": "보급품을 구하러 잠입한 항구에서 밀고자의 신고로 체포되었다! 내일 새벽 광장 교수대에 오르기 전, 감옥 창살 너머로 부하들의 신호가 보인다.",
+    "choices": [
+      {
+        "text": "간수에게 숨겨둔 은화 뇌물을 건네고 열쇠를 받아 탈옥한다",
+        "riskLevel": "낮음",
+        "baseChance": 76,
+        "statBonus": { "stat": "gold", "weight": 0.15 },
+        "outcomes": {
+          "great_success": { "text": "간수를 완벽히 매수해 무기고 칼까지 챙겨 유유히 항구로 걸어 나왔다!", "effects": { "gold": -75, "hull": 0, "loyalty": 15, "infamy": 20, "ageDelta": 1 } },
+          "success": { "text": "두둑한 은화를 쥐여주고 무사히 배로 복귀했다.", "effects": { "gold": -100, "hull": 0, "loyalty": 8, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "간수가 돈만 챙기고 모른 척하는 바람에 부하들이 쳐들어와 겨우 탈출했다.", "effects": { "gold": -110, "hull": -15, "loyalty": -10, "infamy": 15, "ageDelta": 1 } },
+          "critical_fail": { "text": "독방에 갇혔다가 집행 직전 폭발 소동 속에 간신히 목숨만 건졌다.", "effects": { "gold": -160, "hull": -30, "loyalty": -25, "infamy": 10, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "교수형 집행 당일 부하들의 화약 연막 습격을 믿고 정면 탈출한다",
+        "riskLevel": "도박수",
+        "baseChance": 42,
+        "statBonus": { "stat": "loyalty", "weight": 0.3 },
+        "outcomes": {
+          "great_success": { "text": "광장에 연막탄이 터지며 부하들이 밧줄을 끊어주었다! 전설의 탈옥왕으로 등극!", "effects": { "gold": 50, "hull": -5, "loyalty": 30, "infamy": 45, "ageDelta": 1 } },
+          "success": { "text": "혼란을 틈타 말 한 필을 훔쳐 타고 부두로 질주해 배에 올랐다.", "effects": { "gold": 0, "hull": -15, "loyalty": 15, "infamy": 28, "ageDelta": 1 } },
+          "fail": { "text": "부상을 입은 채 쫓기듯 출항해 수리와 치료에 큰 비용이 들었다.", "effects": { "gold": -60, "hull": -28, "loyalty": -12, "infamy": 15, "ageDelta": 1 } },
+          "critical_fail": { "text": "교수대 발판이 열리기 직전 겨우 줄을 끊고 떨어지며 중상을 입고 배만 겨우 탔다.", "effects": { "gold": -120, "hull": -45, "loyalty": -30, "infamy": 5, "ageDelta": 2 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "global_treasure_island",
+    "era": "전 해역 · 비밀 해역",
+    "region": "미지의 무인도 해안",
+    "title": "낡은 양피지 보물 지도와 암초 만",
+    "historyNote": "전리품을 나눈 해적들이 토벌을 피해 무인도 백사장이나 동굴에 금화를 묻어두고 지도를 남겼다는 전설은 수많은 항해가들을 사로잡았습니다.",
+    "sceneType": "treasure",
+    "description": "지난 약탈에서 손에 넣은 낡은 양피지 지도가 깎아지른 절벽 아래 비밀 동굴을 가리킨다. 하지만 입구 주변에 날카로운 암초들이 도사리고 있다.",
+    "choices": [
+      {
+        "text": "조심스럽게 암초 사이로 배를 대고 동굴 속 보물을 파낸다",
+        "riskLevel": "보통",
+        "baseChance": 58,
+        "statBonus": { "stat": "hull", "weight": 0.2 },
+        "outcomes": {
+          "great_success": { "text": "선대 해적이 숨겨둔 스페인 금화와 보석 왕관이 가득한 상자 3개를 발굴했다!", "effects": { "gold": 260, "hull": -5, "loyalty": 20, "infamy": 20, "ageDelta": 1 } },
+          "success": { "text": "녹슨 상자 속에서 쓸만한 은화와 나침반을 건져냈다.", "effects": { "gold": 120, "hull": -8, "loyalty": 10, "infamy": 10, "ageDelta": 1 } },
+          "fail": { "text": "동굴은 이미 다른 해적이 파간 빈 구덩이였고 암초에 배만 긁혔다.", "effects": { "gold": -10, "hull": -24, "loyalty": -12, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "동굴 천장이 무너지고 밀물 암초에 배가 부딪혀 큰 손해를 봤다.", "effects": { "gold": -80, "hull": -45, "loyalty": -22, "infamy": 0, "ageDelta": 2 } }
+        }
+      },
+      {
+        "text": "보물 지도를 항구 수집가에게 비싼 값에 팔아치운다",
+        "riskLevel": "낮음",
+        "baseChance": 80,
+        "statBonus": { "stat": "gold", "weight": 0.1 },
+        "outcomes": {
+          "great_success": { "text": "귀족 수집가가 지도에 반해 어마어마한 은화를 즉석에서 지불했다!", "effects": { "gold": 140, "hull": 0, "loyalty": 10, "infamy": 5, "ageDelta": 1 } },
+          "success": { "text": "위험 부담 없이 짭짤한 현금을 손에 쥐었다.", "effects": { "gold": 75, "hull": 0, "loyalty": 5, "infamy": 0, "ageDelta": 1 } },
+          "fail": { "text": "가짜 지도라고 의심받아 헐값에 넘길 수밖에 없었다.", "effects": { "gold": 20, "hull": 0, "loyalty": -5, "infamy": 0, "ageDelta": 1 } },
+          "critical_fail": { "text": "지도를 보자고 접근한 사기꾼에게 지도와 지갑까지 소매치기당했다.", "effects": { "gold": -60, "hull": 0, "loyalty": -12, "infamy": -5, "ageDelta": 1 } }
+        }
+      }
+    ]
+  }
+]

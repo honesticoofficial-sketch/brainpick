@@ -31,7 +31,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko" className={notoSansKR.className}>
-      <body className="min-h-screen flex flex-col antialiased">
+      <body className="min-h-[100dvh] flex flex-col antialiased">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

@@ -159,6 +159,23 @@ export default function GamePreview({ slug }: { slug: string }) {
     );
   }
 
+  if (slug === 'pirate-survival') {
+    return (
+      <div className="w-full aspect-[16/10] bg-gradient-to-b from-slate-900 via-indigo-950 to-orange-500/80 p-2 flex items-center justify-center relative overflow-hidden select-none">
+        <svg viewBox="0 0 160 100" className="w-full h-full">
+          <circle cx="122" cy="28" r="14" fill="#fcd34d" opacity="0.85" />
+          <g transform="translate(80, 62)">
+            <path d="M -28 0 L 30 0 L 22 12 L -20 12 Z" fill="#451a03" />
+            <line x1="-2" y1="0" x2="-2" y2="-36" stroke="#1c0a00" strokeWidth="2.5" />
+            <path d="M -14 -32 L 12 -28 L 8 -6 L -16 -8 Z" fill="#fef3c7" />
+            <path d="M -2 -36 L 14 -33 L -2 -30 Z" fill="#dc2626" />
+          </g>
+          <path d="M 0 68 Q 20 62 40 68 T 80 68 T 120 68 T 160 68 L 160 100 L 0 100 Z" fill="#0f2433" />
+        </svg>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-[16/10] bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white">
       <Sparkles className="w-8 h-8 opacity-85" />

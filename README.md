@@ -68,6 +68,13 @@ src/
     └── color-sense/            # 7번 테스트: 절대 색감 테스트 (30초 시각 감각 테스트)
         ├── ColorSenseGame.tsx
         └── SEOContent.tsx
+    └── pirate-survival/        # 8번 테스트: 해적으로 살아남기 (세계사 해양 생존 RPG)
+        ├── eaEvents.json
+        ├── worldEvents.json
+        ├── pirateData.ts
+        ├── PirateSceneSVG.tsx
+        ├── PirateSurvivalGame.tsx
+        └── SEOContent.tsx
 ```
 
 ---
@@ -83,6 +90,17 @@ src/
 ---
 
 ## 📝 작업 히스토리 (최근 업데이트)
+
+### Chapter 16 (2026-12-01) — 8호 게임 '해적으로 살아남기(pirate-survival)' 추가
+- `src/app/layout.tsx`, `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
+  - 인앱 브라우저 주소창 대응 `min-h-[100dvh]` 레이아웃 적용
+  - `pirate-survival` 등록 (`personality`, `anchor` 아이콘, `isNew: true`), 16:10 해적선 미리보기 및 상세 라우트 연결
+- `src/tests/pirate-survival/`:
+  - `eaEvents.json`: 조선 남해안·동중국해 실제 역사 이벤트 15종(왕직, 을묘왜변, 척계광, 조운선, 거북선, 정지룡, 정성공, 하멜 표류, 울돌목, 펑후 해전 등) 원형 그대로 탑재
+  - `worldEvents.json`: 카리브해·남중국해·지중해·인도양·북대서양 및 전 해역 공통 위기 이벤트 25종 구축 (총 40개 이벤트)
+  - `PirateSceneSVG.tsx`: 외부 이미지 URL 없이 6대 해역별 하늘·바다 팔레트 + 파도 애니메이션과 12종 상황별(`voyage`, `storm`, `battle`, `eastern_fleet`, `tavern`, `treasure`, `mutiny`, `pardon`, `shipwreck`, `gallows`, `ending_glory`, `ending_death`) 레트로 목판화 SVG 일러스트 구현
+  - `pirateData.ts`, `PirateSurvivalGame.tsx`: 슬롯머신 출항(나이 15~45세, 6대 해역, 12종 출신 배경, 4대 스탯), 위험도 힌트 기반 선택지, 주사위 확률 4단계 판정(`대성공/성공/실패/치명적 실패`), `historyNote`, 55세 이후 은퇴 선택 및 내구도·충성도·은화 바닥 시 사망 엔딩, 결과 복사 지원
+  - `SEOContent.tsx`: 세계사 해양 생존 가이드(1,200자+) 작성
 
 ### Chapter 15 (2026-12-01) — 7호 게임 '절대 색감 테스트(color-sense)' 추가
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`:

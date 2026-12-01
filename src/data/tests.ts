@@ -84,4 +84,13 @@ export const tests: TestInfo[] = [
     icon: 'eye',
     isNew: true,
   },
+  {
+    id: 'pirate-survival',
+    slug: 'pirate-survival',
+    title: '해적으로 살아남기',
+    description: '조선 남해안부터 카리브해까지! 실제 세계사 속 바다에서 살아남는 확률 생존 게임',
+    category: 'personality',
+    icon: 'anchor',
+    isNew: true,
+  },
 ];

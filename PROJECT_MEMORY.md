@@ -31,6 +31,15 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 16 — 8호 게임 '해적으로 살아남기(pirate-survival)' 추가 (2026-12-01)
+- `src/app/layout.tsx`: 모바일 인앱 브라우저 대응 `min-h-[100dvh]` 적용
+- `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `pirate-survival` 등록 (`personality`, `anchor`, `isNew: true`)
+- `src/tests/pirate-survival/eaEvents.json` & `worldEvents.json`: 조선 남해안·동중국해 실제 역사 이벤트 15종 + 서양·세계 해적사 이벤트 25종(총 40개) 탑재
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`: 6개 해역별 색상 팔레트/파도 애니메이션 및 12종 `sceneType` 레트로 목판화 SVG 그래픽 구현 (외부 이미지 URL 미사용)
+- `src/tests/pirate-survival/pirateData.ts` & `PirateSurvivalGame.tsx`: 출항 슬롯머신(15~45세, 6대 해역, 12종 출신, 4대 스탯), 주사위 4단계 확률 판정, `historyNote` 표시, 은퇴·사망 엔딩 및 결과 복사 구현
+- `src/tests/pirate-survival/SEOContent.tsx`: 1,200자+ SEO 가이드 작성
+- 40개 이벤트 스키마 검증, `npx eslint` (0 errors, 0 warnings) 및 `npm run build` (16개 정적 페이지) 통과 확인 완료
+
 ### Chapter 15 — 7호 게임 '절대 색감 테스트(color-sense)' 추가 (2026-12-01)
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`: `color-sense` 등록 (`sense` 카테고리, `eye`, `isNew: true`)
 - `src/tests/color-sense/ColorSenseGame.tsx`: 30초 타임어택, 2×2~8×8 확장 그리드(`max-w-md w-full aspect-square`), HSL 명도·채도 차이 점진 감소, 오답 시 -2초 패널티, 4단계 등급 판정, `localStorage` 최고 기록 저장, 결과 복사 및 재도전 구현 (Next.js 16 `cacheComponents` 규칙 준수: 초기 렌더 `Math.random()` 미사용)

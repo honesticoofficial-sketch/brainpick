@@ -91,6 +91,17 @@ src/
 
 ## 📝 작업 히스토리 (최근 업데이트)
 
+### Chapter 17 (2026-12-01) — '해적으로 살아남기' HTML5 Canvas 애니메이션 · 하드코어 육성/즉사 시스템 고도화
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`:
+  - HTML5 Canvas 60fps 실시간 다중 파도 + 함선 흔들림 물리 모션 + 해역별 대기/해무/번개 조명 + 상황별 실시간 파티클(포연·불꽃·빗줄기·금화·기포) 구현
+  - 함선 개조 등급(`Lv.1` 단돛 조각배 → `Lv.2` 쌍돛 범선 → `Lv.3` 3단 돛 대형 전함)에 따른 선박 외형 실시간 진화 렌더링
+- `src/tests/pirate-survival/eaEvents.json`, `worldEvents.json`, `pirateData.ts`, `PirateSurvivalGame.tsx`, `SEOContent.tsx`:
+  - 기존 `'실패'` 판정 삭제 → **`대성공` · `생존` · `치명상` · `사망(즉사)`** 4단계 하드코어 판정 및 구체적 사망 사유(`deathReason`) 40개 이벤트 전면 적용
+  - **5대 스탯(선장 체력 HP · 함선 내구도 · 선원 충성도 · 은화 · 악명)** + 선택지 즉사 위험 경고 배지 도입
+  - 매 턴 은화를 소모하는 **선단 정비/육성 패널 3종**(선체 수리 `-30`, 선원 포상·휴식 `-25`, 함선 개조 `-120`) 및 턴 경과 난이도 상승 밸런스 추가
+  - 0.6초 주사위/나침반 회전 긴장 연출, 피격 시 화면 흔들림 + 붉은 핏빛 비네트, 대성공 시 황금빛 광채 연출
+  - 사망 엔딩 붉은 핏빛 테두리 묘비명 카드(사망 나이·원인·함선 등급·생존 턴 수) 및 클립보드 결과 복사 반영
+
 ### Chapter 16 (2026-12-01) — 8호 게임 '해적으로 살아남기(pirate-survival)' 추가
 - `src/app/layout.tsx`, `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`:
   - 인앱 브라우저 주소창 대응 `min-h-[100dvh]` 레이아웃 적용

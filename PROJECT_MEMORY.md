@@ -31,6 +31,12 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 17 — '해적으로 살아남기' Canvas 연출·즉사 판정·함선 육성 고도화 (2026-12-01)
+- `src/tests/pirate-survival/PirateSceneSVG.tsx`: HTML5 Canvas 실시간 다중 파도, 함선 물리 흔들림, 해역별 조명/해무/번개, 상황별 파티클(불꽃·포연·비·금화·심해 기포), 함선 등급(Lv.1~3) 외형 진화 렌더링으로 업그레이드
+- `eaEvents.json` & `worldEvents.json` & `pirateData.ts`: `'실패'` 판정 제거 후 **`대성공 / 생존 / 치명상 / 사망(즉사)`** 4단계 + `hp` 스탯 + `deathReason` 40개 이벤트 전면 적용, 후반부 턴 난이도 보정 및 함선 등급 성공률 영구 보너스(+7%/+14%) 추가
+- `PirateSurvivalGame.tsx` & `SEOContent.tsx`: 5대 스탯 HUD, 0.6초 나침반 회전, 피격 Screen Shake + 붉은 핏빛 비네트, 대성공 황금빛 광채, 매 턴 정비·육성 버튼 3종(선체 수리·포상 휴식·함선 개조), 붉은 테두리 사망 묘비명 카드 및 이모지 없는 복사 텍스트 업데이트
+- `npx eslint` (0 errors, 0 warnings) 및 `npm run build` (16개 정적 페이지) 통과 확인 완료
+
 ### Chapter 16 — 8호 게임 '해적으로 살아남기(pirate-survival)' 추가 (2026-12-01)
 - `src/app/layout.tsx`: 모바일 인앱 브라우저 대응 `min-h-[100dvh]` 적용
 - `src/data/tests.ts`, `src/app/test/[slug]/page.tsx`, `src/components/GamePreview.tsx`, `src/components/TestIcon.tsx`: `pirate-survival` 등록 (`personality`, `anchor`, `isNew: true`)

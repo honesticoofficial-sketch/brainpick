@@ -166,6 +166,7 @@ export default function PirateSurvivalGame() {
     useState<PirateEncyclopediaData>(DEFAULT_ENCYCLOPEDIA);
   const [showEncyclopedia, setShowEncyclopedia] = useState(false);
   const [showReplayModal, setShowReplayModal] = useState(false);
+  const [showThreatTooltip, setShowThreatTooltip] = useState(false);
   const [mobileUpgradeOpen, setMobileUpgradeOpen] = useState(false);
   const [runMissions, setRunMissions] = useState<HiddenMissionSpec[]>([]);
   const [missionChanceBonus, setMissionChanceBonus] = useState(0);
@@ -424,6 +425,7 @@ export default function PirateSurvivalGame() {
     setLogs([]);
     setVoyageLogs([]);
     setShowReplayModal(false);
+    setShowThreatTooltip(false);
     setOutcome(null);
     setDeathReason(null);
     setEnding(null);
@@ -943,6 +945,7 @@ export default function PirateSurvivalGame() {
     setCurrentEvent(nextEvt);
     setOutcome(null);
     setSelectedChoiceText(null);
+    setShowThreatTooltip(false);
   };
 
   const survivalYears = Math.max(0, age - startAge);
@@ -1631,10 +1634,26 @@ export default function PirateSurvivalGame() {
                   <span className="text-xs font-extrabold text-amber-300">
                     {currentEvent.region}
                   </span>
-                  {turn >= 3 && (
-                    <span className="text-[11px] font-extrabold text-rose-300 bg-rose-500/20 border border-rose-500/35 px-2.5 py-0.5 rounded-full">
-                      후반부 위협 -{Math.min(28, (turn - 2) * 3)}%
-                    </span>
+                  {turn >= 3 && Math.min(28, (turn - 2) * 3) > 0 && (
+                    <div className="relative group">
+                      <button
+                        type="button"
+                        onClick={() => setShowThreatTooltip((v) => !v)}
+                        title="항해 턴이 누적되어 적의 경계가 삼엄해졌습니다 (성공률 보정)"
+                        aria-label="해역 위기 보정 안내"
+                        className="text-[11px] font-extrabold text-rose-300 bg-rose-500/20 border border-rose-500/35 px-2.5 py-0.5 rounded-full hover:bg-rose-500/30 transition-colors cursor-help"
+                      >
+                        해역 위기 보정 -{Math.min(28, (turn - 2) * 3)}%
+                      </button>
+                      <div
+                        role="tooltip"
+                        className={`${
+                          showThreatTooltip ? 'block' : 'hidden group-hover:block'
+                        } absolute right-0 top-full mt-1.5 z-40 w-60 rounded-xl bg-slate-950/95 border border-rose-400/50 px-3 py-2 text-[11px] font-semibold text-rose-100 leading-snug shadow-xl pointer-events-none`}
+                      >
+                        항해 턴이 누적되어 적의 경계가 삼엄해졌습니다 (성공률 보정)
+                      </div>
+                    </div>
                   )}
                 </div>
                 <h3 className="text-base sm:text-lg font-black text-[#FFFFFF] leading-snug mb-1.5">

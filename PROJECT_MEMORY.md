@@ -31,6 +31,11 @@
 
 ## 3. 작업 챕터 기록
 
+### Chapter 25 — '해적으로 살아남기' 50종 본문 4선택지 복선 연결·역사 노트 75자 압축·위기 보정 툴팁·휴식/후퇴 스탯 일관성 (2026-12-01)
+- `eaEvents.json`(15종), `worldEvents.json`(25종), `bossEvents.json`(10종): 전체 50종 `description`을 각 4개 선택지(직접 돌파·거래/매각·뇌물/협상·정비/후퇴)의 복선이 담긴 3~4문장으로 전면 리라이팅, 전체 `historyNote` 공백 포함 75자 이내(`maxHist: 75`) 1~2문장으로 압축, 단순 휴식·보급·정비·후퇴·회피·탈출 선택지의 `great_success`/`success` `gold` 증가분을 `0`으로 교정해 `hp`/`hull`/`loyalty` 보상과 텍스트 일치화
+- `PirateSurvivalGame.tsx`: 턴 누적 패널티 0%일 때 배지 숨김, `turn >= 3` 시 `해역 위기 보정 -X%` 배지 및 호버/터치(`showThreatTooltip`) 안내 툴팁(`"항해 턴이 누적되어 적의 경계가 삼엄해졌습니다 (성공률 보정)"`) 구현
+- `npx eslint src/tests/pirate-survival "src/app/test/[slug]/page.tsx" --max-warnings=0` 및 `npm run build` (16/16 페이지) 통과 확인
+
 ### Chapter 24 — '해적으로 살아남기' 일체형 시작 히어로·700~850px 무잘림 레이아웃·단판 로그라이크 미션·주점 선실 아트·회상 앨범 모달 (2026-12-01)
 - `PirateSurvivalGame.tsx` & `PirateSceneSVG.tsx`: `idle` 시작 화면 단일 `#0B1120 border-slate-800 rounded-2xl` 다크 히어로 컨테이너 통합(`grid-cols-12 items-stretch`, `noFrame` + 우측 경계 그라데이션 페이드, 영구 계승 문구 제거), `playing` 화면 `lg:h-[calc(100dvh-72px)] lg:max-h-[820px] lg:min-h-[560px]` 비전체화면 대응(`flex-1 min-h-[160px]` 가변 장면·컴팩트 정비 패널), `tavern` 실내 씬 오크나무 판벽·오크통·흔들리는 랜턴·창밖 밤바다·보물지도/단검/촛불/거품 럼주 소품 전면 리뉴얼
 - `pirateData.ts`, `AchievementEncyclopediaModal.tsx`, `eaEvents.json`, `worldEvents.json`, `bossEvents.json`: 영구 계승 완전 제거(`generateInitialSetup()` 무인자 공정 초기화) 및 10종 단판 즉시 보상 미션(`first_miracle`, `gambler_comeback` 포함) 정비, `낮음`/`보통` 안전 선택지 117건 `instant_death: null` 처리(`hasInstantDeath`는 고위험 83건 전용), `ChoiceRequirement.consume` 및 지불/뇌물 선택지 `gold <= 0` 최종 보정
